@@ -385,6 +385,17 @@ function displayResults(data) {
             ${missingChips}
           </div>
         </div>
+
+        <div class="card-action-bar" style="margin-top: 10px;">
+          <button type="button" class="btn-interview-kit" onclick="openInterviewKit('${escapeHtml(c.name)}', ${i})">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+            <span>🎯 محاكاة وتوليد المقابلة التقنية (AI Interview Simulator)</span>
+          </button>
+        </div>
       </div>
     `;
   }).join('');
@@ -1437,20 +1448,87 @@ function sendChatPrompt(promptText) {
   }
 }
 
+let chatAttachedCV = { text: '', filename: '' };
+
+async function handleChatFileSelected(event) {
+  const fileInput = event.target;
+  if (!fileInput || !fileInput.files || fileInput.files.length === 0) return;
+  const file = fileInput.files[0];
+
+  const badge = document.getElementById('chatAttachedBadge');
+  const nameEl = document.getElementById('chatAttachedFileName');
+  const statusEl = document.getElementById('chatAttachedStatus');
+
+  if (nameEl) nameEl.textContent = file.name;
+  if (statusEl) statusEl.textContent = '(Extracting text...)';
+  if (badge) badge.style.display = 'flex';
+
+  const formData = new FormData();
+  formData.append('file', file);
+
+  try {
+    const res = await fetch('/api/chat/upload-cv', {
+      method: 'POST',
+      body: formData
+    });
+    const data = await res.json();
+    if (data.success && data.text) {
+      chatAttachedCV = {
+        text: data.text,
+        filename: data.filename
+      };
+      if (statusEl) statusEl.textContent = `(${data.word_count} words - Ready to audit)`;
+      const textarea = document.getElementById('chatInputText');
+      if (textarea && !textarea.value.trim()) {
+        textarea.value = 'يرجى فحص السيرة الذاتية وتحديد ما ينقصها وما هو المطلوب للتأهل للوظيفة.';
+      }
+    } else {
+      alert(data.error || 'Failed to extract text from file.');
+      removeChatAttachedFile();
+    }
+  } catch (err) {
+    console.error('Chat file upload failed:', err);
+    alert('Error uploading file: ' + err.message);
+    removeChatAttachedFile();
+  }
+}
+
+function removeChatAttachedFile() {
+  chatAttachedCV = { text: '', filename: '' };
+  const badge = document.getElementById('chatAttachedBadge');
+  if (badge) badge.style.display = 'none';
+  const fileInput = document.getElementById('chatFileInput');
+  if (fileInput) fileInput.value = '';
+}
+
 async function submitChatMessage(isVoiceNote = false) {
   const input = document.getElementById('chatInputText');
   const body = document.getElementById('chatMessagesBody');
   const select = document.getElementById('chatModelSelect');
   if (!input || !body) return;
 
-  const message = input.value.trim();
-  if (!message) return;
+  let message = input.value.trim();
+  const cvTextToSend = chatAttachedCV.text;
+  const attachedFileName = chatAttachedCV.filename;
+
+  if (!message && !cvTextToSend) return;
+
+  if (!message && cvTextToSend) {
+    message = 'يرجى فحص السيرة الذاتية وتحديد ما ينقصها وما هو المطلوب للتأهل للوظيفة.';
+  }
 
   input.value = '';
 
-  // Append user bubble with voice note badge if recorded via mic
-  appendChatBubble('user', message, '', isVoiceNote);
-  chatHistory.push({ role: 'user', content: message });
+  // Append user bubble with voice note badge or file attachment badge
+  let displayUserText = message;
+  if (attachedFileName) {
+    displayUserText = `📎 [${attachedFileName}]\n${message}`;
+  }
+  appendChatBubble('user', displayUserText, '', isVoiceNote);
+  chatHistory.push({ role: 'user', content: displayUserText });
+
+  // Clear attached CV state after submission
+  removeChatAttachedFile();
 
   // Add temporary loading typing indicator
   const typingId = 'typingIndicator_' + Date.now();
@@ -1460,7 +1538,7 @@ async function submitChatMessage(isVoiceNote = false) {
   typingBubble.innerHTML = `
     <div class="msg-bubble" style="color:var(--text-muted); font-style:italic;">
       <span class="status-pulse-dot" style="width:6px; height:6px; display:inline-block; margin-right:4px;"></span>
-      AI Recruiter is thinking...
+      AI Recruiter is analyzing...
     </div>
   `;
   body.appendChild(typingBubble);
@@ -1481,6 +1559,7 @@ async function submitChatMessage(isVoiceNote = false) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         message: message,
+        cv_text: cvTextToSend,
         history: chatHistory,
         model: model,
         context: context
@@ -1515,12 +1594,11 @@ function appendChatBubble(role, text, modelName = '', isVoiceNote = false) {
   const formatted = formatChatText(text);
 
   if (role === 'assistant') {
-    const safeText = escapeHtml(text).replace(/'/g, "\\'");
     msgDiv.innerHTML = `
       <div class="msg-bubble">
         ${formatted}
         <div class="msg-footer">
-          <button type="button" class="btn-speak-msg" onclick="speakMessageText(this, '${safeText}')" title="Read Aloud">
+          <button type="button" class="btn-speak-msg" title="Read Aloud (استماع صوتي)">
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
               <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
               <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
@@ -1529,6 +1607,14 @@ function appendChatBubble(role, text, modelName = '', isVoiceNote = false) {
         </div>
       </div>
     `;
+
+    const speakBtn = msgDiv.querySelector('.btn-speak-msg');
+    if (speakBtn) {
+      speakBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        speakMessageText(speakBtn, text);
+      });
+    }
   } else {
     const voiceBadgeHtml = isVoiceNote ? `
       <div class="voice-note-badge">
@@ -1570,11 +1656,77 @@ function formatChatText(text) {
   return str;
 }
 
+function cleanTextForSpeech(str) {
+  if (!str) return '';
+  return str
+    .replace(/^#+\s+/gm, '') // Remove markdown headers
+    .replace(/\*\*(.*?)\*\*/g, '$1') // Remove bold
+    .replace(/\*(.*?)\*/g, '$1') // Remove italics
+    .replace(/[`~_]/g, '') // Remove formatting chars
+    .replace(/[-•]\s+/g, '') // Remove bullet points
+    .replace(/[\u{1F300}-\u{1F6FF}\u{1F900}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/gu, '') // Remove emojis
+    .trim();
+}
+
+let currentChatAudio = null;
+let currentSpeakingBtn = null;
+
+function fallbackWebSpeech(text, isAr, onEndCallback) {
+  if (!window.speechSynthesis) {
+    if (onEndCallback) onEndCallback();
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = isAr ? 'ar-SA' : 'en-US';
+  utterance.rate = 1.0;
+  utterance.onend = () => { if (onEndCallback) onEndCallback(); };
+  utterance.onerror = () => { if (onEndCallback) onEndCallback(); };
+  window.speechSynthesis.speak(utterance);
+}
+
 // Speak Chat Response via TTS
 async function speakMessageText(btn, text) {
   if (!text) return;
 
-  const originalSvg = btn.innerHTML;
+  const originalSvg = `
+    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+    </svg>
+  `;
+  const playingSvg = `
+    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#2563eb" stroke-width="2">
+      <rect x="6" y="4" width="4" height="16"></rect>
+      <rect x="14" y="4" width="4" height="16"></rect>
+    </svg>
+  `;
+
+  // If this button is already playing, stop playback
+  if (currentSpeakingBtn === btn && ((currentChatAudio && !currentChatAudio.paused) || (window.speechSynthesis && window.speechSynthesis.speaking))) {
+    if (currentChatAudio) {
+      currentChatAudio.pause();
+      currentChatAudio = null;
+    }
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    btn.innerHTML = originalSvg;
+    btn.classList.remove('playing');
+    currentSpeakingBtn = null;
+    return;
+  }
+
+  // Stop any other active voice playback
+  if (currentChatAudio) {
+    currentChatAudio.pause();
+    currentChatAudio = null;
+  }
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+  if (currentSpeakingBtn) {
+    currentSpeakingBtn.innerHTML = originalSvg;
+    currentSpeakingBtn.classList.remove('playing');
+  }
+
+  // Loading animation on button
   btn.innerHTML = `
     <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
       <circle cx="12" cy="12" r="10"></circle>
@@ -1582,25 +1734,476 @@ async function speakMessageText(btn, text) {
     </svg>
   `;
 
-  const isAr = /[\u0600-\u06FF]/.test(text);
+  const cleanSpeechText = cleanTextForSpeech(text).slice(0, 500);
+  const isAr = /[\u0600-\u06FF]/.test(cleanSpeechText);
 
   try {
     const res = await fetch('/api/voice/speak', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        text: text.slice(0, 300),
+        text: cleanSpeechText,
         language: isAr ? 'ar' : 'en'
       })
     });
     const data = await res.json();
-    btn.innerHTML = originalSvg;
 
-    if (data.audio_base64) {
-      loadAiVoiceAudio(data.audio_base64);
+    if (data && data.audio_base64) {
+      currentSpeakingBtn = btn;
+      btn.innerHTML = playingSvg;
+      btn.classList.add('playing');
+
+      currentChatAudio = new Audio(data.audio_base64);
+      currentChatAudio.onended = () => {
+        btn.innerHTML = originalSvg;
+        btn.classList.remove('playing');
+        currentChatAudio = null;
+        currentSpeakingBtn = null;
+      };
+      currentChatAudio.onerror = () => {
+        fallbackWebSpeech(cleanSpeechText, isAr, () => {
+          btn.innerHTML = originalSvg;
+          btn.classList.remove('playing');
+          currentSpeakingBtn = null;
+        });
+      };
+      await currentChatAudio.play().catch(playErr => {
+        console.warn('Audio play failed, falling back to Web Speech Synthesis:', playErr);
+        fallbackWebSpeech(cleanSpeechText, isAr, () => {
+          btn.innerHTML = originalSvg;
+          btn.classList.remove('playing');
+          currentSpeakingBtn = null;
+        });
+      });
+    } else {
+      currentSpeakingBtn = btn;
+      btn.innerHTML = playingSvg;
+      btn.classList.add('playing');
+      fallbackWebSpeech(cleanSpeechText, isAr, () => {
+        btn.innerHTML = originalSvg;
+        btn.classList.remove('playing');
+        currentSpeakingBtn = null;
+      });
     }
   } catch (err) {
-    btn.innerHTML = originalSvg;
-    console.warn('TTS playback failed:', err);
+    console.warn('TTS request failed, using browser speech fallback:', err);
+    currentSpeakingBtn = btn;
+    btn.innerHTML = playingSvg;
+    btn.classList.add('playing');
+    fallbackWebSpeech(cleanSpeechText, isAr, () => {
+      btn.innerHTML = originalSvg;
+      btn.classList.remove('playing');
+      currentSpeakingBtn = null;
+    });
   }
 }
+
+// ============================================================================
+// AI Technical Interview Simulator Modal Controller
+// ============================================================================
+let activeInterviewKitData = null;
+let currentInterviewLang = 'ar';
+
+async function openInterviewKit(candidateName, candidateIndex) {
+  const modal = document.getElementById('interviewModal');
+  const nameEl = document.getElementById('interviewCandidateName');
+  const subEl = document.getElementById('interviewCandidateSubtitle');
+  const loading = document.getElementById('interviewLoading');
+  const content = document.getElementById('interviewContentWrap');
+
+  if (!modal) return;
+  modal.style.display = 'flex';
+  nameEl.textContent = `Technical Interview Kit: ${candidateName}`;
+  subEl.textContent = 'Generating targeted questions based on candidate profile and resume gaps...';
+  loading.style.display = 'block';
+  content.style.display = 'none';
+
+  const jobDesc = document.getElementById('jobDescription') ? document.getElementById('jobDescription').value.trim() : '';
+
+  // Get candidate resume text if available
+  let resumeText = '';
+  if (currentRankedResults && currentRankedResults[candidateIndex]) {
+    const c = currentRankedResults[candidateIndex];
+    resumeText = c.text || c.raw_text || '';
+  }
+
+  try {
+    const res = await fetch('/api/interview/generate-kit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        candidate_name: candidateName,
+        job_description: jobDesc,
+        resume_text: resumeText,
+        language: currentInterviewLang
+      })
+    });
+
+    const data = await res.json();
+    loading.style.display = 'none';
+
+    if (data.success && data.kit) {
+      activeInterviewKitData = data.kit;
+      content.style.display = 'block';
+      renderInterviewKitContent();
+    } else {
+      alert(data.error || 'Failed to generate interview kit.');
+      closeInterviewModal();
+    }
+  } catch (err) {
+    loading.style.display = 'none';
+    console.error('Interview kit error:', err);
+    alert('Error generating interview kit: ' + err.message);
+    closeInterviewModal();
+  }
+}
+
+function closeInterviewModal() {
+  const modal = document.getElementById('interviewModal');
+  if (modal) modal.style.display = 'none';
+  if (currentChatAudio) {
+    currentChatAudio.pause();
+    currentChatAudio = null;
+  }
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+}
+
+function switchInterviewLang(lang) {
+  currentInterviewLang = lang;
+  const btnAr = document.getElementById('btnInterviewLangAr');
+  const btnEn = document.getElementById('btnInterviewLangEn');
+
+  if (btnAr && btnEn) {
+    if (lang === 'ar') {
+      btnAr.classList.add('active');
+      btnEn.classList.remove('active');
+    } else {
+      btnEn.classList.add('active');
+      btnAr.classList.remove('active');
+    }
+  }
+
+  renderInterviewKitContent();
+}
+
+function renderInterviewKitContent() {
+  if (!activeInterviewKitData) return;
+
+  const summaryEl = document.getElementById('interviewSummaryCard');
+  const listEl = document.getElementById('interviewQuestionsList');
+  const isAr = currentInterviewLang === 'ar';
+
+  if (summaryEl) {
+    summaryEl.textContent = isAr ? activeInterviewKitData.summary_ar : activeInterviewKitData.summary_en;
+  }
+
+  if (listEl) {
+    listEl.innerHTML = (activeInterviewKitData.questions || []).map(q => {
+      const qText = isAr ? q.question_ar : q.question_en;
+      const catText = isAr ? q.category_ar : q.category_en;
+      const modelAnswer = isAr ? q.model_answer_ar : q.model_answer_en;
+      const rubric = isAr ? q.rubric_ar : q.rubric_en;
+
+      return `
+        <div class="interview-q-card">
+          <div class="q-card-header">
+            <div class="q-badge-group">
+              <span class="q-cat-badge">${escapeHtml(catText)}</span>
+              <span class="q-target-badge">🎯 ${escapeHtml(q.target_competency || 'Core')}</span>
+            </div>
+            <button type="button" class="btn-listen-q" onclick="speakInterviewQuestion(this, ${q.id})">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              </svg>
+              <span>${isAr ? 'استماع' : 'Listen'}</span>
+            </button>
+          </div>
+
+          <div class="q-text">${escapeHtml(qText)}</div>
+
+          <button type="button" class="q-accordion-btn" onclick="toggleModelAnswer('ans_${q.id}')">
+            <span>👁️ ${isAr ? 'عرض الإجابة النموذجية ومعايير التقييم' : 'Show Model Answer & Grading Rubric'}</span>
+          </button>
+
+          <div id="ans_${q.id}" class="q-model-answer" style="display: none;">
+            <strong>💡 ${isAr ? 'الإجابة المتوقعة (Model Answer):' : 'Expected Answer:'}</strong>
+            <p style="margin: 4px 0 8px;">${escapeHtml(modelAnswer)}</p>
+            <div class="q-rubric-box">
+              <strong>⚖️ ${isAr ? 'معيار التقييم (Grading Rubric):' : 'Grading Rubric:'}</strong>
+              <p style="margin: 4px 0 0;">${escapeHtml(rubric)}</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+}
+
+function toggleModelAnswer(id) {
+  const el = document.getElementById(id);
+  if (el) {
+    el.style.display = (el.style.display === 'none' || !el.style.display) ? 'block' : 'none';
+  }
+}
+
+async function speakInterviewQuestion(btn, questionId) {
+  if (!activeInterviewKitData) return;
+  const q = activeInterviewKitData.questions.find(item => item.id === questionId);
+  if (!q) return;
+
+  const isAr = currentInterviewLang === 'ar';
+  const text = isAr ? q.question_ar : q.question_en;
+  speakMessageText(btn, text);
+}
+
+// ============================================================================
+// Step 4: AI Resume Builder from Scratch Controller
+// ============================================================================
+let currentGeneratedCvData = null;
+
+function autofillBuilderFromJob() {
+  const jobDesc = document.getElementById('jobDescription') ? document.getElementById('jobDescription').value.trim() : '';
+  if (!jobDesc) {
+    alert('يرجى كتابة أو اختيار وصف وظيفي في الخطوة 1 أولاً لاستيراد مهاراته.');
+    return;
+  }
+
+  const roleInput = document.getElementById('builderTargetRole');
+  const skillsInput = document.getElementById('builderSkills');
+
+  const jLower = jobDesc.toLowerCase();
+  if (jLower.includes('data engineer')) {
+    if (roleInput) roleInput.value = 'Data Engineer';
+  } else if (jLower.includes('machine learning') || jLower.includes('data scientist')) {
+    if (roleInput) roleInput.value = 'Machine Learning Engineer';
+  } else if (jLower.includes('frontend') || jLower.includes('react')) {
+    if (roleInput) roleInput.value = 'Frontend React Developer';
+  } else if (jLower.includes('devops') || jLower.includes('cloud')) {
+    if (roleInput) roleInput.value = 'Cloud & DevOps Engineer';
+  }
+
+  // Extract common tech keywords
+  const techTerms = [
+    'Python', 'SQL', 'PostgreSQL', 'PySpark', 'Spark', 'Apache Spark', 'Kafka', 'Apache Kafka',
+    'Airflow', 'Apache Airflow', 'AWS', 'GCP', 'Azure', 'Docker', 'Kubernetes', 'Snowflake',
+    'BigQuery', 'dbt', 'Databricks', 'Git', 'Linux', 'ETL', 'React', 'TypeScript', 'Next.js',
+    'Node.js', 'scikit-learn', 'TensorFlow', 'pandas', 'NumPy', 'Flask', 'FastAPI'
+  ];
+
+  const matched = [];
+  techTerms.forEach(t => {
+    const regex = new RegExp('\\b' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
+    if (regex.test(jobDesc) && !matched.includes(t)) {
+      matched.push(t);
+    }
+  });
+
+  if (matched.length > 0 && skillsInput) {
+    skillsInput.value = matched.join(', ');
+  }
+
+  alert(`تم استيراد مهارات الوظيفة المستهدفة بنجاح (${matched.length} مهارة مطابقة)!`);
+}
+
+async function handleGenerateCvSubmit() {
+  const btn = document.getElementById('btnGenerateCvMain');
+  const fullName = document.getElementById('builderFullName').value.trim();
+  const targetRole = document.getElementById('builderTargetRole').value.trim();
+  const email = document.getElementById('builderEmail').value.trim();
+  const phone = document.getElementById('builderPhone').value.trim();
+  const seniority = document.getElementById('builderSeniority').value;
+  const location = document.getElementById('builderLocation').value.trim();
+  const skills = document.getElementById('builderSkills').value.trim();
+  const education = document.getElementById('builderEducation').value.trim();
+  const rawNotes = document.getElementById('builderRawNotes').value.trim();
+  const lang = document.getElementById('builderLangSelect').value;
+  const targetJob = document.getElementById('jobDescription') ? document.getElementById('jobDescription').value.trim() : '';
+
+  if (!fullName) {
+    alert('يرجى إدخال الاسم الكامل.');
+    return;
+  }
+
+  const originalBtnHtml = btn.innerHTML;
+  btn.innerHTML = `
+    <span class="status-pulse-dot" style="width:8px; height:8px; display:inline-block; margin-right:6px;"></span>
+    <span>جاري صياغة السيرة الذاتية وتطبيق معايير الـ ATS...</span>
+  `;
+  btn.disabled = true;
+
+  try {
+    const res = await fetch('/api/cv/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        full_name: fullName,
+        target_role: targetRole,
+        email: email,
+        phone: phone,
+        seniority: seniority,
+        location: location,
+        skills: skills,
+        education: education,
+        raw_notes: rawNotes,
+        target_job: targetJob,
+        language: lang
+      })
+    });
+
+    const data = await res.json();
+    btn.innerHTML = originalBtnHtml;
+    btn.disabled = false;
+
+    if (data.success) {
+      currentGeneratedCvData = data;
+      document.getElementById('builderEmptyPreview').style.display = 'none';
+      document.getElementById('builderActivePreview').style.display = 'block';
+      renderCvPaperPreview(data.preview_sections, data.language);
+
+      // Scroll smoothly to preview
+      document.getElementById('builderPreviewPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    } else {
+      alert(data.error || 'Failed to generate CV.');
+    }
+  } catch (err) {
+    btn.innerHTML = originalBtnHtml;
+    btn.disabled = false;
+    alert('Error generating CV: ' + err.message);
+  }
+}
+
+function renderCvPaperPreview(sec, lang) {
+  const container = document.getElementById('cvPaperPreview');
+  if (!container || !sec) return;
+  const isAr = (lang || '').startsWith('ar');
+
+  const skillsHtml = (sec.skills || []).map(s => `<span class="cv-paper-skill-chip">${escapeHtml(s)}</span>`).join('');
+
+  const expHtml = (sec.experiences || []).map(exp => `
+    <div class="cv-paper-exp-item">
+      <div class="cv-paper-exp-header">
+        <span>${escapeHtml(exp.title)} — ${escapeHtml(exp.company)}</span>
+        <span class="cv-paper-exp-period">${escapeHtml(exp.period)}</span>
+      </div>
+      <ul class="cv-paper-bullets">
+        ${(exp.bullets || []).map(b => `<li>${escapeHtml(b)}</li>`).join('')}
+      </ul>
+    </div>
+  `).join('');
+
+  const prjHtml = (sec.projects || []).map(p => `
+    <div class="cv-paper-exp-item">
+      <div class="cv-paper-exp-header">
+        <span>${escapeHtml(p.name)}</span>
+        <span class="cv-paper-exp-period" style="color:#2563eb;">[${escapeHtml(p.stack)}]</span>
+      </div>
+      <p style="margin: 2px 0 0 16px; font-size: 0.82rem; color: #334155;">${escapeHtml(p.description)}</p>
+    </div>
+  `).join('');
+
+  container.innerHTML = `
+    <h3 class="cv-paper-name">${escapeHtml(sec.full_name)}</h3>
+    <div class="cv-paper-contact">${escapeHtml(sec.contact_line)}<br>${escapeHtml(sec.links_line)}</div>
+
+    <div class="cv-paper-section-title">${isAr ? 'الملخص المهني' : 'Professional Summary'}</div>
+    <div class="cv-paper-summary">${escapeHtml(sec.summary)}</div>
+
+    <div class="cv-paper-section-title">${isAr ? 'المهارات التقنية الأساسية' : 'Core Technical Skills'}</div>
+    <div class="cv-paper-skills-wrap">${skillsHtml}</div>
+
+    <div class="cv-paper-section-title">${isAr ? 'الخبرات المهنية' : 'Professional Work Experience'}</div>
+    <div>${expHtml}</div>
+
+    <div class="cv-paper-section-title">${isAr ? 'المشاريع الهندسية والعملية' : 'Engineering Projects'}</div>
+    <div>${prjHtml}</div>
+
+    <div class="cv-paper-section-title">${isAr ? 'التعليم والمؤهلات' : 'Education & Credentials'}</div>
+    <div style="font-size: 0.84rem; color: #334155; margin-left: 16px;">• ${escapeHtml(sec.education)}</div>
+  `;
+}
+
+function injectAndScreenGeneratedCv() {
+  if (!currentGeneratedCvData || !currentGeneratedCvData.raw_text) {
+    alert('يرجى إنشاء السيرة الذاتية أولاً.');
+    return;
+  }
+
+  // Switch to Text Candidates tab in Step 2
+  switchCandidateTab('text');
+
+  // Add a new candidate row with generated CV text
+  const candName = currentGeneratedCvData.full_name || 'Generated Candidate';
+  addCandidateRow(candName, currentGeneratedCvData.raw_text);
+
+  // Trigger automated screening directly
+  runScreening();
+
+  // Scroll up to results section
+  setTimeout(() => {
+    const resultsSec = document.getElementById('resultsSection');
+    if (resultsSec) {
+      resultsSec.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, 300);
+}
+
+async function exportGeneratedCvDocx() {
+  if (!currentGeneratedCvData) {
+    alert('يرجى إنشاء السيرة الذاتية أولاً.');
+    return;
+  }
+
+  try {
+    const res = await fetch('/api/cv/export-docx', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(currentGeneratedCvData)
+    });
+
+    if (!res.ok) throw new Error('Export request failed');
+    const blob = await res.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    const cleanName = (currentGeneratedCvData.full_name || 'Candidate').replace(/[^\w\-]/g, '_');
+    a.download = `${cleanName}_Resume.docx`;
+    document.body.appendChild(a);
+    a.click();
+    window.URL.revokeObjectURL(url);
+    a.remove();
+  } catch (err) {
+    alert('Failed to export Word document: ' + err.message);
+  }
+}
+
+function copyGeneratedCvText() {
+  if (!currentGeneratedCvData || !currentGeneratedCvData.raw_text) {
+    alert('يرجى إنشاء السيرة الذاتية أولاً.');
+    return;
+  }
+
+  navigator.clipboard.writeText(currentGeneratedCvData.raw_text).then(() => {
+    alert('تم نسخ السيرة الذاتية بنجاح إلى الحافظة! (CV text copied to clipboard)');
+  }).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = currentGeneratedCvData.raw_text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    alert('تم نسخ السيرة الذاتية بنجاح! (Copied)');
+  });
+}
+
+function scrollToCvBuilder() {
+  const section = document.getElementById('cvBuilderSection');
+  if (section) {
+    section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    section.classList.add('builder-highlight-pulse');
+    setTimeout(() => {
+      section.classList.remove('builder-highlight-pulse');
+    }, 2800);
+  }
+}
+

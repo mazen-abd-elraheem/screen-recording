@@ -229,3 +229,226 @@ class TestResumeValidation:
         assert data["ranked"][0]["name"] == "Mazen"
         assert len(data["rejected"]) == 1
         assert data["rejected"][0]["name"] == "InvoiceDoc"
+
+
+class TestChatAndCvGapAnalysis:
+    def test_audit_cv_and_identify_gaps(self):
+        """Verify that gap analysis correctly detects missing competencies and structure."""
+        from resume_parser import audit_cv_and_identify_gaps
+
+        job = "Looking for a Data Engineer with Apache Spark, Kafka, Airflow, and Snowflake."
+        cv = """
+        John Doe
+        Email: john@example.com | Phone: +1-555-0199
+        Experienced Python developer with 3 years building SQL databases and basic ETL pipelines.
+        Education: BSc in Computer Science.
+        Skills: Python, SQL, Git, Linux.
+        """
+        audit = audit_cv_and_identify_gaps(cv, job)
+        assert audit["job_alignment"] is not None
+        missing = audit["job_alignment"]["missing_skills"]
+        # Spark, Kafka, Airflow or Snowflake should be in missing
+        assert any(k in ["spark", "kafka", "airflow", "snowflake"] for k in [m.lower() for m in missing])
+        assert len(audit["actionable_steps"]) > 0
+
+    def test_generate_gap_analysis_markdown_arabic_and_english(self):
+        """Verify markdown generation for both Arabic and English."""
+        from resume_parser import audit_cv_and_identify_gaps, generate_gap_analysis_markdown
+
+        job = "Python Machine Learning scikit-learn Docker"
+        cv = "Python developer with Docker experience. Email: dev@example.com Phone: 123456"
+
+        audit = audit_cv_and_identify_gaps(cv, job)
+        ar_report = generate_gap_analysis_markdown(audit, language="ar")
+        en_report = generate_gap_analysis_markdown(audit, language="en")
+
+        assert "تحليل السيرة الذاتية" in ar_report
+        assert "المطلوب" in ar_report
+        assert "Resume Gap Analysis" in en_report
+
+    def test_api_chat_upload_cv_text_file(self):
+        """Test POST /api/chat/upload-cv parses uploaded file."""
+        import io
+        from app import app
+        client = app.test_client()
+
+        file_bytes = b"Alex Rivera\nEmail: alex@example.com Phone: 555-1234\nExperience: Senior React and TypeScript developer with 5 years."
+        data = {
+            "file": (io.BytesIO(file_bytes), "alex_resume.txt")
+        }
+        res = client.post("/api/chat/upload-cv", data=data, content_type="multipart/form-data")
+        assert res.status_code == 200
+        payload = res.get_json()
+        assert payload["success"] is True
+        assert "Alex Rivera" in payload["text"]
+        assert payload["word_count"] > 10
+
+    def test_api_ollama_chat_cv_gap_analysis_response(self):
+        """Test POST /api/ollama/chat generates gap analysis for submitted CV."""
+        from app import app
+        client = app.test_client()
+
+        payload = {
+            "message": "ايه اللي ناقص في الـ CV بتاعي ومحتاج أعمل ايه؟",
+            "cv_text": "Software developer with Python and Flask. Missing machine learning and cloud.",
+            "context": {
+                "job_description": "Data Scientist with Python, scikit-learn, TensorFlow, and AWS cloud."
+            }
+        }
+        res = client.post("/api/ollama/chat", json=payload)
+        assert res.status_code == 200
+        data = res.get_json()
+        assert data["success"] is True
+        reply = data["reply"]
+        assert "تحليل" in reply or "المهارات" in reply or "المطلوب" in reply
+
+    def test_api_ollama_chat_ats_general_question(self):
+        """Test POST /api/ollama/chat answers general ATS inquiry without requiring candidates."""
+        from app import app
+        client = app.test_client()
+
+        payload = {
+            "message": "ما هي أفضل نصائح لتخطي فحص الـ ATS؟",
+            "context": {"job_description": "", "ranked": []}
+        }
+        res = client.post("/api/ollama/chat", json=payload)
+        assert res.status_code == 200
+        data = res.get_json()
+        assert data["success"] is True
+        assert "ATS" in data["reply"] or "السير الذاتية" in data["reply"]
+
+
+class TestInterviewKitService:
+    def test_generate_interview_kit_unit(self):
+        """Verify that interview kit generates questions for gaps and strengths."""
+        from interview_service import generate_interview_kit
+
+        job = "Looking for a Data Engineer with Apache Spark, Kafka, Airflow, and Snowflake."
+        cv = "Python and SQL developer with 3 years building web apps. Education: BSc Computer Science."
+        kit = generate_interview_kit(
+            candidate_name="Omar",
+            job_desc=job,
+            resume_text=cv,
+            language="ar"
+        )
+        assert kit["candidate_name"] == "Omar"
+        assert kit["total_questions"] >= 3
+        # Should have gap questions for missing spark/kafka/airflow/snowflake
+        gap_qs = [q for q in kit["questions"] if q["type"] == "gap_probing"]
+        assert len(gap_qs) > 0
+        first_q = gap_qs[0]
+        assert "question_ar" in first_q
+        assert "question_en" in first_q
+        assert "model_answer_ar" in first_q
+        assert "rubric_ar" in first_q
+
+    def test_api_generate_interview_kit_endpoint(self):
+        """Verify POST /api/interview/generate-kit returns structured JSON kit."""
+        from app import app
+        client = app.test_client()
+
+        payload = {
+            "candidate_name": "Mazen Abd Elraheem",
+            "job_description": "Data Engineer with PySpark, Kafka, Airflow, and AWS.",
+            "resume_text": "Experienced Data Engineer in PySpark, Kafka, and Airflow.",
+            "language": "ar"
+        }
+        res = client.post("/api/interview/generate-kit", json=payload)
+        assert res.status_code == 200
+        data = res.get_json()
+        assert data["success"] is True
+        assert "kit" in data
+        assert len(data["kit"]["questions"]) >= 2
+
+
+class TestCvBuilderService:
+    def test_generate_cv_from_scratch_english(self):
+        """Verify generation of full ATS-compliant English CV from scratch."""
+        from cv_builder_service import generate_cv_from_scratch
+        from resume_parser import is_valid_resume
+
+        data = {
+            "full_name": "Tariq Mansour",
+            "email": "tariq@example.com",
+            "phone": "+1 (555) 019-3829",
+            "target_role": "Data Engineer",
+            "seniority": "Senior",
+            "skills": ["Python", "SQL", "Apache Spark", "Airflow", "Kafka", "AWS", "Docker"],
+            "education": "B.Sc. in Computer Science - Cairo University",
+            "language": "en"
+        }
+        res = generate_cv_from_scratch(data)
+        assert res["success"] is True
+        raw_text = res["raw_text"]
+        assert "Tariq Mansour" in raw_text
+        assert "PROFESSIONAL SUMMARY" in raw_text
+        assert "CORE TECHNICAL COMPETENCIES" in raw_text
+        assert "PROFESSIONAL WORK EXPERIENCE" in raw_text
+
+        # Verify that our genuine resume validator recognizes it as a valid CV
+        is_valid, reason, _ = is_valid_resume(raw_text)
+        assert is_valid is True, f"Generated CV failed validation: {reason}"
+
+    def test_generate_cv_from_scratch_arabic(self):
+        """Verify generation of full Arabic CV from scratch."""
+        from cv_builder_service import generate_cv_from_scratch
+        from resume_parser import is_valid_resume
+
+        data = {
+            "full_name": "طارق منصور",
+            "email": "tariq@example.com",
+            "phone": "+20 100 123 4567",
+            "target_role": "مهندس بيانات",
+            "seniority": "أول",
+            "skills": ["بايثون", "سيكوال", "Spark", "Airflow", "Kafka"],
+            "education": "بكالوريوس علوم الحاسب - جامعة القاهرة",
+            "language": "ar"
+        }
+        res = generate_cv_from_scratch(data)
+        assert res["success"] is True
+        raw_text = res["raw_text"]
+        assert "طارق منصور" in raw_text
+        assert "الملخص المهني" in raw_text
+        assert "المهارات التقنية" in raw_text
+
+        # Verify validator
+        is_valid, reason, _ = is_valid_resume(raw_text)
+        assert is_valid is True, f"Generated Arabic CV failed validation: {reason}"
+
+    def test_create_docx_resume_stream(self):
+        """Verify generating in-memory Word document (.docx)."""
+        from cv_builder_service import generate_cv_from_scratch, create_docx_resume
+
+        cv = generate_cv_from_scratch({
+            "full_name": "Sarah Miller",
+            "target_role": "Data Engineer",
+            "skills": ["Python", "SQL", "Spark"]
+        })
+        stream = create_docx_resume(cv)
+        stream_bytes = stream.read()
+        assert len(stream_bytes) > 2000
+        # Check standard zip/docx header PK\x03\x04
+        assert stream_bytes.startswith(b"PK\x03\x04")
+
+    def test_api_cv_generate_and_export_endpoints(self):
+        """Test API endpoints /api/cv/generate and /api/cv/export-docx."""
+        from app import app
+        client = app.test_client()
+
+        # 1. Generate endpoint
+        gen_res = client.post("/api/cv/generate", json={
+            "full_name": "Karim Adel",
+            "target_role": "Frontend React Developer",
+            "skills": ["React", "TypeScript", "Next.js", "Tailwind CSS"],
+            "language": "en"
+        })
+        assert gen_res.status_code == 200
+        gen_data = gen_res.get_json()
+        assert gen_data["success"] is True
+        assert "Karim Adel" in gen_data["raw_text"]
+
+        # 2. Export Word docx endpoint
+        exp_res = client.post("/api/cv/export-docx", json=gen_data)
+        assert exp_res.status_code == 200
+        assert exp_res.mimetype == "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        assert len(exp_res.data) > 2000

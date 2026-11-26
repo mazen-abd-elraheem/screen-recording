@@ -30,6 +30,16 @@
         </div>
       </div>
       <div class="header-nav-actions">
+        <button type="button" class="header-action-btn builder-header-btn" onclick="scrollToCvBuilder()" title="انتقل مباشرة لصانع السيرة الذاتية (الخطوة 4)">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+            <polyline points="10 9 9 9 8 9"></polyline>
+          </svg>
+          <span>✨ صانع الـ CV [الخطوة 4]</span>
+        </button>
         <button type="button" class="header-action-btn tutorial-header-btn" onclick="openVoiceTutorial()" title="Listen to Bilingual Voice Tutorial Guide">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
@@ -90,6 +100,12 @@
             <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
           </svg>
           <span>Clear All</span>
+        </button>
+        <button type="button" class="preset-btn builder-jump-btn" id="btnJumpCvBuilder" onclick="scrollToCvBuilder()" title="النزول مباشرة إلى قسم إنشاء السيرة الذاتية من الصفر">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+          <span>⚡ صانع الـ CV من الصفر [4]</span>
         </button>
         <button type="button" class="preset-btn tutorial-btn" id="btnVoiceTutorial" onclick="openVoiceTutorial()" title="Listen to Voice Tutorial Guide">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
@@ -467,6 +483,140 @@
         </div>
       </section>
     </main>
+
+    <!-- ================================================================= -->
+    <!-- Step 4: AI Resume Builder from Scratch (صانع السيرة الذاتية الذكي) -->
+    <!-- ================================================================= -->
+    <section class="card cv-builder-card" id="cvBuilderSection">
+      <div class="card-header" style="flex-wrap: wrap; gap: 10px;">
+        <div class="card-title">
+          <span class="step-num">4</span>
+          <div>
+            <h2>AI Resume Builder (صانع السيرة الذاتية الذكي من الصفر)</h2>
+            <div class="builder-header-desc">أنشئ سيرة ذاتية احترافية متوافقة مع أنظمة الـ ATS وتستهدف أي دور وظيفي بضغطة زر واحدة</div>
+          </div>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <button type="button" class="btn-autofill-job" onclick="autofillBuilderFromJob()" title="Autofill Target Role and Required Skills from Step 1">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+            <span>⚡ استيراد مهارات الوظيفة تلقائياً (Autofill from Step 1)</span>
+          </button>
+          <select id="builderLangSelect" class="builder-select" style="width: auto; padding: 4px 8px; font-size: 0.8rem;">
+            <option value="en" selected>English CV (ATS Standard)</option>
+            <option value="ar">سيرة ذاتية بالعربية</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="builder-workspace">
+        <!-- Left: Guided Input Form -->
+        <div class="builder-form-panel">
+          <div class="form-row-2">
+            <div class="form-group-builder">
+              <label for="builderFullName">Full Name (الاسم الكامل):</label>
+              <input type="text" id="builderFullName" class="builder-input" placeholder="e.g. Mazen Abd Elraheem" value="Mazen Abd Elraheem">
+            </div>
+            <div class="form-group-builder">
+              <label for="builderTargetRole">Target Role (المسمى الوظيفي المستهدف):</label>
+              <input type="text" id="builderTargetRole" class="builder-input" placeholder="e.g. Senior Data Engineer" value="Data Engineer">
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group-builder">
+              <label for="builderEmail">Email (البريد الإلكتروني):</label>
+              <input type="email" id="builderEmail" class="builder-input" placeholder="mazen@example.com" value="mazen.engineer@example.com">
+            </div>
+            <div class="form-group-builder">
+              <label for="builderPhone">Phone (رقم الهاتف):</label>
+              <input type="text" id="builderPhone" class="builder-input" placeholder="+1 (555) 019-2834" value="+1 (555) 019-2834">
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group-builder">
+              <label for="builderSeniority">Seniority Level (المستوى الوظيفي):</label>
+              <select id="builderSeniority" class="builder-select">
+                <option value="Senior" selected>Senior (متقدم 4+ سنوات)</option>
+                <option value="Mid-Level">Mid-Level (متوسط 2-4 سنوات)</option>
+                <option value="Junior / Entry">Junior / Entry Level (مبتدئ / حديث تخرج)</option>
+                <option value="Lead / Staff">Lead / Principal (قائد فريق تقني)</option>
+              </select>
+            </div>
+            <div class="form-group-builder">
+              <label for="builderLocation">Location (المدينة / الدولة):</label>
+              <input type="text" id="builderLocation" class="builder-input" placeholder="e.g. Cairo, Egypt or Remote" value="Cairo, Egypt">
+            </div>
+          </div>
+
+          <div class="form-group-builder">
+            <label for="builderSkills">Key Technical Skills & Tools (المهارات والأدوات التقنية):</label>
+            <textarea id="builderSkills" class="builder-textarea" rows="2" placeholder="e.g. Python, SQL, Apache Spark, Airflow, Kafka, AWS, Docker, Git">Python, SQL, PySpark, Apache Airflow, Kafka, PostgreSQL, AWS, Docker, Git</textarea>
+          </div>
+
+          <div class="form-group-builder">
+            <label for="builderEducation">Education & Degree (التعليم والمؤهل الأكاديمي):</label>
+            <input type="text" id="builderEducation" class="builder-input" placeholder="e.g. B.Sc. in Computer Science - Cairo University (2021)" value="B.Sc. in Computer Science & Information Systems - Cairo University">
+          </div>
+
+          <div class="form-group-builder">
+            <label for="builderRawNotes">Achievements / Project Highlights (إنجازات أو ملاحظات إضافية - اختياري):</label>
+            <textarea id="builderRawNotes" class="builder-textarea" rows="2" placeholder="e.g. Led migration of monolithic database to distributed streaming pipeline, built automated reporting system..."></textarea>
+          </div>
+
+          <button type="button" class="btn-generate-cv-main" id="btnGenerateCvMain" onclick="handleGenerateCvSubmit()">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+            <span>🚀 إنشاء السيرة الذاتية من الصفر (Generate ATS Resume)</span>
+          </button>
+        </div>
+
+        <!-- Right: Live Preview & Action Hub -->
+        <div class="builder-preview-panel" id="builderPreviewPanel">
+          <div class="builder-empty-preview" id="builderEmptyPreview">
+            <div class="builder-empty-icon">📄</div>
+            <h4 style="margin: 0 0 6px; color: var(--navy-900);">No Resume Generated Yet</h4>
+            <p style="margin: 0; font-size: 0.85rem; max-width: 320px;">
+              Fill in your details on the left, or click <strong>"استيراد مهارات الوظيفة"</strong> to craft a bespoke ATS-ready CV instantly.
+            </p>
+          </div>
+
+          <div class="builder-active-preview" id="builderActivePreview" style="display: none;">
+            <div class="preview-action-toolbar">
+              <button type="button" class="btn-screen-direct" onclick="injectAndScreenGeneratedCv()" title="Inject into Step 2 and run screening instantly">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
+                <span>🚀 إرسال للفحص التلقائي في الخطوة 2</span>
+              </button>
+
+              <div style="display: flex; gap: 6px; align-items: center;">
+                <button type="button" class="btn-preview-export" onclick="exportGeneratedCvDocx()" title="Download as Microsoft Word document">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                  </svg>
+                  <span>Word (.docx)</span>
+                </button>
+                <button type="button" class="btn-preview-export" onclick="copyGeneratedCvText()" title="Copy Clean Text to Clipboard">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                  <span>نسخ (Copy)</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Formatted Paper Document Preview -->
+            <div class="cv-paper-preview" id="cvPaperPreview"></div>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
 
   <!-- Voice Tutorial Speaker Modal -->
@@ -605,7 +755,15 @@
 
         <!-- Quick Question Chips -->
         <div class="chat-quick-suggestions">
-          <span class="suggestion-title">Quick Inquiries:</span>
+          <span class="suggestion-title">Inquiries & CV Gap Analysis:</span>
+          <button type="button" class="suggestion-chip" onclick="sendChatPrompt('ما الذي ينقص السيرة الذاتية وما هو المطلوب لتطويرها؟')">
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+            <span>تحليل ما ينقص الـ CV والمطلوب</span>
+          </button>
+          <button type="button" class="suggestion-chip" onclick="sendChatPrompt('ما هي أهم النصائح لاجتياز أنظمة فحص السير الذاتية ATS؟')">
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+            <span>نصائح اجتياز الـ ATS</span>
+          </button>
           <button type="button" class="suggestion-chip" onclick="sendChatPrompt('Generate 4 technical interview questions for the top candidate')">
             <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
             <span>Interview questions for winner</span>
@@ -614,15 +772,21 @@
             <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
             <span>Compare top 2 candidates</span>
           </button>
-          <button type="button" class="suggestion-chip" onclick="sendChatPrompt('Why did the top candidate rank #1 over the others?')">
-            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>
-            <span>Why did winner rank #1?</span>
-          </button>
         </div>
       </div>
 
       <!-- Chat Input Area -->
       <div class="chat-footer">
+        <!-- Attached CV File Badge -->
+        <div class="chat-attached-badge" id="chatAttachedBadge" style="display: none;">
+          <div class="chat-attached-file-info">
+            <span class="chat-attached-icon">📄</span>
+            <span class="chat-attached-name" id="chatAttachedFileName">resume.pdf</span>
+            <span class="chat-attached-status" id="chatAttachedStatus">(Ready to audit)</span>
+          </div>
+          <button type="button" class="btn-remove-attach" onclick="removeChatAttachedFile()" title="Remove file (إلغاء الإرفاق)">&times;</button>
+        </div>
+
         <!-- Live Voice Recording Banner -->
         <div class="chat-recording-banner" id="chatRecordingBanner" style="display: none;">
           <div class="chat-rec-left">
@@ -646,8 +810,14 @@
         </div>
 
         <div class="chat-input-wrapper">
-          <textarea id="chatInputText" class="chat-textarea" rows="1" placeholder="Ask about candidates or interview questions..." onkeydown="handleChatKeyDown(event)"></textarea>
+          <input type="file" id="chatFileInput" accept=".pdf,.docx,.txt" style="display: none;" onchange="handleChatFileSelected(event)">
+          <textarea id="chatInputText" class="chat-textarea" rows="1" placeholder="Ask anything about CVs, interview questions, or paste/attach a CV..." onkeydown="handleChatKeyDown(event)"></textarea>
           <div class="chat-input-actions">
+            <button type="button" class="btn-chat-attach" id="btnChatAttach" onclick="document.getElementById('chatFileInput').click()" title="Attach CV file (إرفاق سيرة ذاتية .pdf, .docx, .txt)">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+              </svg>
+            </button>
             <button type="button" class="btn-chat-mic" id="btnChatMic" onclick="toggleChatVoiceRecording()" title="Record Voice Message (تسجيل صوتي)">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
@@ -663,6 +833,41 @@
               </svg>
             </button>
           </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive AI Interview Simulator Modal -->
+  <div class="interview-modal-backdrop" id="interviewModal" style="display: none;">
+    <div class="interview-modal-content">
+      <div class="interview-modal-header">
+        <div class="modal-title-wrap">
+          <div class="modal-icon">🎯</div>
+          <div>
+            <h3 id="interviewCandidateName">Technical Interview Simulator</h3>
+            <p id="interviewCandidateSubtitle" class="modal-subtitle">Probing gaps and validating competencies</p>
+          </div>
+        </div>
+        <div class="modal-header-actions">
+          <div class="lang-toggle-wrap">
+            <button type="button" class="btn-lang-toggle active" id="btnInterviewLangAr" onclick="switchInterviewLang('ar')">عربي</button>
+            <button type="button" class="btn-lang-toggle" id="btnInterviewLangEn" onclick="switchInterviewLang('en')">English</button>
+          </div>
+          <button type="button" class="btn-close-modal" onclick="closeInterviewModal()">&times;</button>
+        </div>
+      </div>
+
+      <div class="interview-modal-body" id="interviewModalBody">
+        <div class="interview-loading" id="interviewLoading" style="display: none; text-align: center; padding: 30px;">
+          <span class="status-pulse-dot" style="width: 10px; height: 10px; display: inline-block;"></span>
+          <p style="margin-top: 10px; color: var(--text-muted);">Analyzing candidate gaps and formulating deep technical questions...</p>
+        </div>
+        <div class="interview-content-wrap" id="interviewContentWrap" style="display: none;">
+          <!-- Summary card -->
+          <div class="interview-summary-card" id="interviewSummaryCard"></div>
+          <!-- Questions list -->
+          <div class="interview-questions-list" id="interviewQuestionsList"></div>
         </div>
       </div>
     </div>

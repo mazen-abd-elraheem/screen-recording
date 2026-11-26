@@ -5,11 +5,20 @@ Flask backend serving an interactive UI for screening and ranking resumes.
 
 import os
 import sys
+import re
 import requests
-from flask import Flask, render_template, request, jsonify
+from flask import Flask, render_template, request, jsonify, send_file
 from main import rank_resumes, screen_candidates
-from resume_parser import extract_text_from_file, analyze_keyword_matches, is_valid_resume
+from resume_parser import (
+    extract_text_from_file,
+    analyze_keyword_matches,
+    is_valid_resume,
+    audit_cv_and_identify_gaps,
+    generate_gap_analysis_markdown
+)
 from voice_service import process_voice_command, generate_audio_speech, transcribe_audio_file
+from interview_service import generate_interview_kit
+from cv_builder_service import generate_cv_from_scratch, create_docx_resume
 
 # Ensure UTF-8 output
 if hasattr(sys.stdout, "reconfigure"):
@@ -20,6 +29,9 @@ if hasattr(sys.stdout, "reconfigure"):
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024  # 16 MB max upload
+app.config["TEMPLATES_AUTO_RELOAD"] = True
+app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 0
+app.jinja_env.auto_reload = True
 
 PRESET_JOBS = [
     {
@@ -443,6 +455,84 @@ def voice_transcribe():
         return jsonify({"success": False, "error": str(e)}), 500
 
 
+@app.route("/api/interview/generate-kit", methods=["POST"])
+def api_generate_interview_kit():
+    """
+    Generate tailored technical interview questions, model answers, and grading rubrics
+    based on the candidate's exact CV gap analysis and job requirements.
+    """
+    try:
+        data = request.get_json(force=True) if request.is_json else request.form
+        candidate_name = (data.get("candidate_name") or data.get("name") or "Candidate").strip()
+        job_desc = (data.get("job_description") or "").strip()
+        resume_text = (data.get("resume_text") or data.get("cv_text") or "").strip()
+        language = data.get("language", "ar")
+
+        # If resume_text not passed, try to look up candidate in preset jobs or fallback
+        if not resume_text:
+            for job in PRESET_JOBS:
+                for c in job.get("candidates", []):
+                    if c.get("name", "").strip().lower() == candidate_name.lower():
+                        resume_text = c.get("text", "")
+                        if not job_desc:
+                            job_desc = job.get("job_desc", "")
+                        break
+                if resume_text:
+                    break
+
+        if not job_desc:
+            job_desc = "Software / Data Engineer with Python, SQL, and Cloud infrastructure."
+
+        kit = generate_interview_kit(
+            candidate_name=candidate_name,
+            job_desc=job_desc,
+            resume_text=resume_text,
+            language=language
+        )
+        return jsonify({
+            "success": True,
+            "kit": kit
+        })
+
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
+@app.route("/api/cv/generate", methods=["POST"])
+def api_generate_cv_from_scratch():
+    """
+    Generate a full, ATS-optimized, metric-driven CV from scratch based on user input.
+    """
+    try:
+        data = request.get_json(force=True) if request.is_json else request.form
+        result = generate_cv_from_scratch(data)
+        return jsonify(result)
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
+@app.route("/api/cv/export-docx", methods=["POST"])
+def api_export_cv_docx():
+    """
+    Export the generated CV as an ATS-formatted Microsoft Word (.docx) document.
+    """
+    try:
+        data = request.get_json(force=True) if request.is_json else request.form
+        cv_data = data.get("cv") or data
+        full_name = cv_data.get("full_name") or cv_data.get("preview_sections", {}).get("full_name") or "Candidate"
+        clean_name = re.sub(r"[^\w\-]", "_", full_name)
+
+        docx_stream = create_docx_resume(cv_data)
+        return send_file(
+            docx_stream,
+            as_attachment=True,
+            download_name=f"{clean_name}_Resume.docx",
+            mimetype="application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        )
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
 # ============================================================================
 # Voice Tutorial Speaker & Ollama Chatbot Service
 # ============================================================================
@@ -518,75 +608,301 @@ TUTORIAL_STEPS_AR = [
 OLLAMA_BASE_URL = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434")
 
 
-def generate_smart_recruitment_reply(user_query: str, job_desc: str, candidates: list) -> str:
+@app.route("/api/chat/upload-cv", methods=["POST"])
+def chat_upload_cv():
     """
-    Intelligent analytical fallback when Ollama is starting or warming up.
-    Extracts relevant context from the candidate leaderboard and formulates structured advice.
+    Directly parse and extract text from an uploaded CV file (.pdf, .docx, .txt) for the chat assistant.
     """
-    q_lower = user_query.lower()
+    try:
+        if "file" not in request.files:
+            return jsonify({"success": False, "error": "لم يتم إرفاق أي ملف (No file uploaded)."}), 400
+        file = request.files["file"]
+        if not file or not file.filename:
+            return jsonify({"success": False, "error": "اسم الملف غير صالح (Invalid file)."}), 400
 
-    if not candidates:
+        fname = file.filename
+        extracted_text = extract_text_from_file(file, fname)
+        if not extracted_text.strip():
+            return jsonify({"success": False, "error": "الملف فارغ أو تعذر قراءة النصوص منه (File contains no readable text)."}), 400
+
+        is_valid, reason, details = is_valid_resume(extracted_text)
+        return jsonify({
+            "success": True,
+            "filename": fname,
+            "text": extracted_text,
+            "is_valid_cv": is_valid,
+            "validation_reason": reason,
+            "word_count": len(extracted_text.split())
+        })
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
+def generate_smart_recruitment_reply(user_query: str, job_desc: str, candidates: list, cv_text: str = "") -> str:
+    """
+    Intelligent analytical engine for recruitment, CV audit, gap analysis, and talent consulting.
+    Handles general CV questions, specific CV audits (uploaded/pasted/selected candidate),
+    and candidate screening insights with bilingual support (Arabic and English).
+    """
+    clean_query = (user_query or "").strip()
+    q_lower = clean_query.lower()
+    is_ar = bool(re.search(r"[\u0600-\u06FF]", clean_query))
+
+    # 1. Direct CV provided or attached for gap analysis
+    effective_cv = cv_text.strip() if cv_text else ""
+    if not effective_cv and len(clean_query.split()) >= 30 and any(k in q_lower for k in ["experience", "education", "skills", "خبرة", "مهارات", "تعليم"]):
+        effective_cv = clean_query
+
+    if effective_cv:
+        audit = audit_cv_and_identify_gaps(effective_cv, job_desc)
+        return generate_gap_analysis_markdown(audit, language="ar" if is_ar else "en")
+
+    # 2. Check if user is asking about a specific candidate in the leaderboard
+    if candidates:
+        for c in candidates:
+            c_name = c.get("name", "")
+            if c_name and c_name.lower() in q_lower:
+                c_score = c.get("score_percent", "N/A")
+                matched = c.get("matched_keywords", [])
+                missing = c.get("missing_keywords", [])
+                negated = c.get("negated_keywords", [])
+
+                if is_ar:
+                    return (
+                        f"### 📋 تقرير تقييم المرشح: **{c_name}** (نسبة التوافق: {c_score})\n\n"
+                        f"- **✅ المهارات المطابقة للوظيفة**: {', '.join(matched[:6]) or 'لا توجد'}\n"
+                        f"- **❌ المهارات الناقصة والمطلوبة**: {', '.join(missing[:6]) or 'مستوفٍ لكافة المتطلبات'}\n"
+                        f"- **⚠️ المهارات المنفية**: {', '.join(negated) or 'لا يوجد مهارات منفية'}\n\n"
+                        f"🚀 **المطلوب من {c_name} للتأهل بنسبة 100%**:\n"
+                        f"1. إثبات الكفاءة في التقنيات الناقصة ({', '.join(missing[:3]) or 'الخبرات المعمارية المتقدمة'}).\n"
+                        f"2. توثيق مشاريع عملية تثبت التطبيق الفعلي لتلك المهارات.\n"
+                        f"3. مناقشة أسباب استبعاد أو نفي المهارات المذكورة في المقابلة التقنية."
+                    )
+                else:
+                    return (
+                        f"### 📋 Candidate Assessment Report: **{c_name}** ({c_score} Match)\n\n"
+                        f"- **✅ Matched Competencies**: {', '.join(matched[:6]) or 'None'}\n"
+                        f"- **❌ Missing Requirements**: {', '.join(missing[:6]) or 'All core requirements satisfied'}\n"
+                        f"- **⚠️ Disclaimed / Negated**: {', '.join(negated) or 'None'}\n\n"
+                        f"🚀 **What Is Required For Full Qualification**:\n"
+                        f"1. Demonstrate practical competency in missing stack ({', '.join(missing[:3]) or 'system architecture'}).\n"
+                        f"2. Add production project references showcasing hands-on deployment.\n"
+                        f"3. Address any disclaimed technologies during technical interview screening."
+                    )
+
+    # 3. Gap Analysis Intent without attached CV
+    if any(k in q_lower for k in ["ناقص", "نواقص", "مطلوب", "فحص", "تقييم cv", "gap", "missing", "audit", "analyze cv", "evaluate cv"]):
+        if candidates:
+            top = candidates[0]
+            top_name = top.get("name", "Top Candidate")
+            top_score = top.get("score_percent", "N/A")
+            top_matched = top.get("matched_keywords", [])
+            top_missing = top.get("missing_keywords", [])
+            top_negated = top.get("negated_keywords", [])
+
+            if is_ar:
+                return (
+                    f"### 🔍 تحليل النواقص والمطلوب للمرشح المتصدر: **{top_name}** ({top_score})\n\n"
+                    f"- **✅ المهارات المتوفرة المطابقة**: {', '.join(top_matched[:6]) or 'غير محددة'}\n"
+                    f"- **❌ المهارات الناقصة للوظيفة**: {', '.join(top_missing[:5]) or 'لا توجد نواقص جوهرية'}\n"
+                    f"- **⚠️ مهارات منفية أو مذكورة سلبياً**: {', '.join(top_negated) or 'لا يوجد'}\n\n"
+                    f"🚀 **ما هو المطلوب بالضبط لتحسين الـ CV؟**\n"
+                    f"1. **إضافة المهارات المفقودة**: إدراج مشاريع أو شهادات تغطي ({', '.join(top_missing[:3]) or 'التقنيات المتقدمة'}).\n"
+                    f"2. **تدقيق الـ ATS**: التأكد من ذكر الكلمات المفتاحية للوظيفة بوضوح واستخدام صيغ الأفعال القيادية.\n"
+                    f"3. **أرقام وإنجازات مقاسة**: تعزيز قسم الخبرات بنسب مئوية وأرقام محددة.\n\n"
+                    f"💡 *ملاحظة: يمكنك إرفاق أي سيرة ذاتية أخرى عبر أيقونة المشبك 📎 أسفل الشات لتحليلها فوراً!*"
+                )
+            else:
+                return (
+                    f"### 🔍 Gap & Requirements Analysis for Leader: **{top_name}** ({top_score})\n\n"
+                    f"- **✅ Matched Competencies**: {', '.join(top_matched[:6]) or 'None'}\n"
+                    f"- **❌ Missing Job Requirements**: {', '.join(top_missing[:5]) or 'None'}\n"
+                    f"- **⚠️ Negated Competencies**: {', '.join(top_negated) or 'None'}\n\n"
+                    f"🚀 **Actionable Requirements To Qualify**:\n"
+                    f"1. **Address Missing Stack**: Bridge knowledge gaps in ({', '.join(top_missing[:3]) or 'advanced tooling'}).\n"
+                    f"2. **ATS Optimization**: Incorporate exact keyword synonyms from the target job posting.\n"
+                    f"3. **Quantify Impact**: Include measurable metrics and KPIs in recent work experience.\n\n"
+                    f"💡 *Tip: You can attach any CV file using the paperclip 📎 button below to audit it directly!*"
+                )
+        else:
+            if is_ar:
+                return (
+                    "### 🔍 فحص ما ينقص السيرة الذاتية وتحديد المطلوب\n\n"
+                    "لأقوم بفحص سيرتك الذاتية وتحديد النواقص والمطلوب بدقة، يرجى تزويدي بالـ CV بإحدى الطرق التالية:\n\n"
+                    "1. **📎 إرفاق ملف CV**: اضغط على أيقونة المشبك أسفل الشات لرفع ملفك بصيغة (PDF أو Word DOCX أو TXT).\n"
+                    "2. **📝 لصق نص السيرة الذاتية**: يمكنك نسخ ولصق محتوى الـ CV هنا في الشات مباشرة.\n"
+                    "3. **🎯 اختيار وظيفة وسير ذاتية**: اختر أحد النماذج الجاهزة أو ارفع السير الذاتية في الشاشة الرئيسية وسأقوم بمقارنتها فوراً.\n\n"
+                    "💡 **سأقوم فوراً بـ:**\n"
+                    "- استخراج المهارات الناقصة مقارنة بالوظيفة المستهدفة.\n"
+                    "- فحص هيكل الـ CV واكتمال الأقسام وتوافقها مع الـ ATS.\n"
+                    "- تقديم خطة عمل بنقاط محددة بما هو مطلوب للتأهل بنسبة 100%!"
+                )
+            else:
+                return (
+                    "### 🔍 CV Gap & Requirements Analysis\n\n"
+                    "To audit your resume and identify missing requirements, please provide your CV using any of these options:\n\n"
+                    "1. **📎 Attach CV File**: Click the paperclip icon below to upload a PDF, Word DOCX, or TXT file.\n"
+                    "2. **📝 Paste CV Text**: Paste your resume content directly into this chat.\n"
+                    "3. **🎯 Select Job Preset**: Choose a job preset or upload candidates in the main window to screen them.\n\n"
+                    "💡 **The AI will immediately evaluate:**\n"
+                    "- Missing technical requirements vs. the target job description.\n"
+                    "- CV structural completeness and ATS compliance.\n"
+                    "- Exact action steps required to achieve a top match score!"
+                )
+
+    # 4. ATS Optimization Inquiries
+    if any(k in q_lower for k in ["ats", "نظام ats", "تتبع المتقدمين", "اجتياز ats"]):
+        if is_ar:
+            return (
+                "### 🎯 نصائح ذهبية لاجتياز أنظمة فحص السير الذاتية (ATS)\n\n"
+                "1. **التنسيق البسيط والنظيف**: استخدم تصميماً عمودياً واحداً (Single Column) وتجنب الجداول المعقدة، والرسومات، ومربعات النصوص.\n"
+                "2. **مطابقة الكلمات المفتاحية**: استخرج المهارات والتقنيات المذكورة في الوصف الوظيفي (مثل Python, Spark, Docker) واذكرها بنفس التسميات.\n"
+                "3. **عناوين الأقسام القياسية**: استخدم مسميات واضحة مثل `الخبرات المهنية / Work Experience`، `المهارات / Skills`، `التعليم / Education`.\n"
+                "4. **النتائج المقاسة بالأرقام**: اكتب مهامك باستخدام معادلة الإنجاز: (حققت النتيجة X مقاسة بـ Y من خلال عمل Z).\n"
+                "5. **صيغة الملف المناسبة**: احفظ السيرة الذاتية كـ PDF أو Word (.docx) وتأكد أن النصوص قابلة للتحديد والنسخ.\n\n"
+                "💡 *يمكنك إرفاق الـ CV الخاص بك هنا لأقوم بفحص توافقه مع الـ ATS فوراً!*"
+            )
+        else:
+            return (
+                "### 🎯 Key Guidelines to Pass Applicant Tracking Systems (ATS)\n\n"
+                "1. **Clean & Standard Layout**: Use a single-column format. Avoid complex tables, multi-column sidebars, and graphics.\n"
+                "2. **Targeted Keyword Alignment**: Extract core competencies directly from the job description (e.g., Python, Kafka, AWS) and match exact spelling.\n"
+                "3. **Standard Section Headers**: Use recognized titles like `Work Experience`, `Skills`, `Education`, and `Projects`.\n"
+                "4. **Quantified Impact (XYZ Formula)**: Express achievements with numbers (e.g., 'Improved data pipeline throughput by 35% processing 50M records daily').\n"
+                "5. **ATS-Safe File Formats**: Export clean, text-selectable PDF or Word (.docx) files.\n\n"
+                "💡 *Attach your CV via the paperclip 📎 button below for an instant ATS structure audit!*"
+            )
+
+    # 5. How to write CV sections (Experience, Projects, Skills)
+    if any(k in q_lower for k in ["خبرة", "خبرات", "مشاريع", "مشروع", "مهارات", "ملخص", "experience", "project", "projects", "skill", "summary"]):
+        if is_ar:
+            return (
+                "### ✍️ كيفية كتابة وتنسيق أقسام السيرة الذاتية باحترافية\n\n"
+                "1. **الملخص المهني (Summary)**: 3 إلى 4 أسطر في بداية الـ CV تلخص سنوات خبرتك، مجالك التقني، وأبرز قيمة تضيفها للشركة.\n"
+                "2. **قسم الخبرات (Work Experience)**: ابدأ كل نقطة بفعل قيادي (Designed, Developed, Orchestrated, Optimized) واذكر النتيجة بالأرقام بدلاً من سرد المسؤوليات فقط.\n"
+                "3. **قسم المشاريع (Projects)**: اذكر اسم المشروع، المشكلة التي حلها، التقنيات المستخدمة (Tech Stack)، ورابط كود المشروع على GitHub.\n"
+                "4. **قسم المهارات (Skills)**: قسّم المهارات إلى فئات: (لغات البرمجة، أطر العمل، قواعد البيانات، الأدوات السحابية).\n"
+                "5. **تجنب النفي**: تجنب عبارات مثل 'معرفة بسيطة بـ...' أو 'لا أملك خبرة في...' لأن محركات الفرز تستبعدها فوراً.\n\n"
+                "💡 *يمكنك إرسال أي قسم من سيرتك الذاتية هنا لمراجعته وإعادة صياغته!*"
+            )
+        else:
+            return (
+                "### ✍️ Professional Best Practices for Key CV Sections\n\n"
+                "1. **Professional Summary**: 3-4 impactful sentences summarizing your engineering specialty, years of experience, and key value proposition.\n"
+                "2. **Work Experience**: Lead every bullet point with strong action verbs (Architected, Engineered, Optimized, Delivered) accompanied by quantifiable KPIs.\n"
+                "3. **Projects Portfolio**: Clearly describe the business problem, architectural stack utilized, and include clickable GitHub/demo links.\n"
+                "4. **Categorized Skills**: Organize technical tools by domain (Languages, Frameworks, Cloud & DevOps, Databases) for instant recruiter readability.\n"
+                "5. **Avoid Negative Qualifiers**: Never write 'basic knowledge of' or 'limited exposure to' as ATS engines apply disqualification penalties.\n\n"
+                "💡 *Feel free to paste any section here to receive immediate feedback and enhancement suggestions!*"
+            )
+
+    # 6. Interview Questions Intent
+    if any(k in q_lower for k in ["interview", "question", "questions", "مقابلة", "اسئلة", "أسئلة"]):
+        if candidates:
+            top = candidates[0]
+            top_name = top.get("name", "Top Candidate")
+            top_score = top.get("score_percent", "N/A")
+            top_matched = top.get("matched_keywords", [])
+            top_missing = top.get("missing_keywords", [])
+            missing_str = ", ".join(top_missing[:3]) if top_missing else "advanced architectural system design"
+
+            if is_ar:
+                return (
+                    f"### 🎯 أسئلة المقابلة التقنية المستهدفة للمرشح المتصدر: **{top_name}** ({top_score})\n\n"
+                    f"1. **التحقق من المهارات الأساسية**: في مشاريعك السابقة، كيف وظفت مهاراتك في ({', '.join(top_matched[:2]) or 'تخصصك'}) لحل مشكلات التوسع والأداء؟\n"
+                    f"2. **اختبار النواقص ({missing_str})**: لاحظنا عدم ذكر خبرة كافية في ({missing_str})، هل تعاملت مع بدائل مماثلة أو ما هي خطتك لتعلمها سريعاً؟\n"
+                    f"3. **البنية المعمارية والموثوقية**: اشرح كيف تتعامل مع معالجة الأخطاء والمراقبة (Monitoring) والاختبار الآلي لضمان استقرار الأنظمة؟\n"
+                    f"4. **العمل الجماعي**: كيف تترجم المتطلبات الوظيفية من أصحاب المصلحة إلى حلول تقنية عملية وقابلة للتطبيق؟"
+                )
+            else:
+                return (
+                    f"### 🎯 Targeted Technical Interview Questions for **{top_name}** ({top_score} Match):\n\n"
+                    f"1. **Core Competency Validation**: In your previous projects, how did you utilize {', '.join(top_matched[:2]) or 'your core skills'} to solve scalability bottlenecks?\n"
+                    f"2. **Gap Assessment ({missing_str})**: We noticed limited explicit experience in {missing_str}. Have you worked with related alternatives or how quickly have you onboarded onto similar tools?\n"
+                    f"3. **Architecture & Reliability**: Describe how you handle error recovery, monitoring, and automated testing across your deployment pipeline.\n"
+                    f"4. **Cross-Functional Collaboration**: How do you translate high-level business requirements into resilient technical deliverables?"
+                )
+        else:
+            if is_ar:
+                return (
+                    "### 🎯 أهم أسئلة المقابلات التقنية لمهندسي البرمجيات والبيانات\n\n"
+                    "1. **تصميم الأنظمة (System Design)**: كيف تبني بنية تحتية قابلة للتوسع (Scalable) وتتعامل مع تدفق البيانات العالي دون توقف؟\n"
+                    "2. **تحسين الأداء (Optimization)**: ما هي استراتيجياتك لتحسين استعلامات SQL ومعالجة اختناقات الذاكرة والمعالجة الموزعة؟\n"
+                    "3. **إدارة الأخطاء والموثوقية**: كيف تضمن عدم فقدان البيانات (Data Integrity) أثناء انقطاع الاتصال أو فشل أحد الخدمات؟\n"
+                    "4. **الحوسبة السحابية وDevOps**: كيف تقوم بنشر وتأمين الحاويات (Docker/Kubernetes) وتفعيل خطوط الأتمتة CI/CD؟\n\n"
+                    "💡 *اختر وظيفة ومرشحين من الشاشة الرئيسية لتوليد أسئلة مخصصة لكل مرشح بناءً على نواقصه بدقة!*"
+                )
+            else:
+                return (
+                    "### 🎯 Top Technical Interview Questions for Engineering Candidates\n\n"
+                    "1. **System Scalability**: How do you architect distributed pipelines to handle sudden throughput spikes with minimal latency?\n"
+                    "2. **Performance Optimization**: What strategies do you implement to optimize slow database queries and resolve execution bottlenecks?\n"
+                    "3. **Fault Tolerance**: How do you maintain data consistency and idempotency during service outages and network partitions?\n"
+                    "4. **Cloud & CI/CD**: How do you manage containerized workloads (Docker/Kubernetes) and automate deployment verification?\n\n"
+                    "💡 *Select a job preset or screen candidates to generate candidate-specific questions automatically!*"
+                )
+
+    # 7. Comparison Intent
+    if any(k in q_lower for k in ["compare", "comparison", "مقارنة", "قارن", "الفرق"]):
+        if candidates and len(candidates) >= 2:
+            top = candidates[0]
+            second = candidates[1]
+            top_name = top.get("name", "Top Candidate")
+            top_score = top.get("score_percent", "N/A")
+            top_matched = top.get("matched_keywords", [])
+            top_missing = top.get("missing_keywords", [])
+
+            sec_name = second.get("name", "Second Candidate")
+            sec_score = second.get("score_percent", "N/A")
+            sec_matched = second.get("matched_keywords", [])
+            sec_missing = second.get("missing_keywords", [])
+
+            if is_ar:
+                return (
+                    f"### ⚖️ مقارنة شاملة بين المتصدرين: {top_name} مقابل {sec_name}\n\n"
+                    f"- **المركز الأول: {top_name} ({top_score})**\n"
+                    f"  - **نقاط القوة**: تغطية مهارات أساسية ({', '.join(top_matched[:4]) or 'المهارات المطلوبة'}).\n"
+                    f"  - **نقاط للتحقق**: يفتقر إلى ({', '.join(top_missing[:3]) or 'لا يوجد'}).\n\n"
+                    f"- **المركز الثاني: {sec_name} ({sec_score})**\n"
+                    f"  - **نقاط القوة**: توفر مهارات ({', '.join(sec_matched[:4]) or 'مهارات فرعية'}).\n"
+                    f"  - **سبب الترتيب الأدنى**: نسبة تغطية تقنية أقل ونواقص في ({', '.join(sec_missing[:3]) or 'متطلبات أساسية'}).\n\n"
+                    f"🏆 **التوصية**: المرشح **{top_name}** هو الأنسب للوظيفة الحالية لتطابقه الأقوى مع المتطلبات التقنية."
+                )
+            else:
+                return (
+                    f"### ⚖️ Comparative Evaluation: {top_name} vs. {sec_name}\n\n"
+                    f"- **Rank #1: {top_name} ({top_score})**\n"
+                    f"  - **Key Strengths**: Verified competencies in {', '.join(top_matched[:4]) or 'core requirements'}.\n"
+                    f"  - **Areas to Probe**: Missing {', '.join(top_missing[:3]) or 'none'}.\n\n"
+                    f"- **Rank #2: {sec_name} ({sec_score})**\n"
+                    f"  - **Key Strengths**: Demonstrated skills in {', '.join(sec_matched[:4]) or 'related tools'}.\n"
+                    f"  - **Reason for Lower Rank**: Lower competency coverage and missing {', '.join(sec_missing[:3]) or 'core stack'}.\n\n"
+                    f"🏆 **Recommendation**: **{top_name}** demonstrates stronger overall alignment and is recommended for initial interviews."
+                )
+        elif candidates:
+            return f"يوجد مرشح واحد حالياً في القائمة ({candidates[0].get('name', 'المرشح الأول')}). أضف مرشحين آخرين لإجراء مقارنة تفصيلية."
+
+    # 8. Friendly Greeting / General Overview
+    if is_ar:
         return (
-            "No candidates have been evaluated yet. Please select a job preset or input candidate resumes, "
-            "then run screening to enable in-depth AI talent analysis."
+            "### 🤖 مرحباً بك في المساعد الذكي لمراجعة السير الذاتية والتوظيف!\n\n"
+            "أنا هنا لمساعدتك في كل ما يتعلق بالسير الذاتية والتوظيف ومطابقة الوظائف:\n\n"
+            "- 🔍 **تحليل النواقص والمطلوب**: أرفق أي سيرة ذاتية وسأحدد لك المهارات الناقصة وهيكل الـ CV وما هو المطلوب للتأهل.\n"
+            "- 🎯 **نصائح الـ ATS وتنسيق الـ CV**: اسألني عن كيفية كتابة أي قسم (الخبرات، المشاريع، المهارات، الملخص المهني).\n"
+            "- 🎙️ **الاستماع الصوتي**: يمكنك الاستماع لأي رد بالضغط على أيقونة السماعة 🔉 بجانب الرسالة.\n"
+            "- 📊 **توليد أسئلة المقابلات والمقارنات**: فحص وتحليل مرشحي الوظيفة وترتيبهم وتوليد أسئلة مقابلة مخصصة.\n\n"
+            "💡 *كيف يمكنني مساعدتك اليوم؟ يمكنك إرفاق سيرة ذاتية عبر المشبك 📎 أو كتابة سؤالك مباشرة!*"
         )
-
-    top = candidates[0]
-    top_name = top.get("name", "Top Candidate")
-    top_score = top.get("score_percent", "N/A")
-    top_matched = top.get("matched_keywords", [])
-    top_missing = top.get("missing_keywords", [])
-    top_negated = top.get("negated_keywords", [])
-
-    # Check for Interview Questions intent
-    if any(k in q_lower for k in ["interview", "question", "questions", "ask", "test"]):
-        missing_str = ", ".join(top_missing[:3]) if top_missing else "advanced architectural system design"
+    else:
         return (
-            f"Here are 4 targeted technical interview questions for **{top_name}** (Ranked #1 with {top_score} match):\n\n"
-            f"1. **Core Competency Validation**: In your previous projects, how did you utilize {', '.join(top_matched[:2]) or 'your core skills'} to solve scalability or performance bottlenecks?\n"
-            f"2. **Gap Assessment ({missing_str})**: We noticed limited explicit experience in {missing_str}. Have you worked with related alternatives or how quickly have you onboarded onto similar tools?\n"
-            f"3. **Architecture & Reliability**: Describe how you handle error recovery, monitoring, and automated testing across your deployment pipeline.\n"
-            f"4. **Cross-Functional Leadership**: How do you collaborate with non-technical stakeholders to translate business requirements into technical deliverables?"
+            "### 🤖 Welcome to your AI Recruiter & Resume Consultant!\n\n"
+            "I am ready to assist you with everything related to CV analysis, candidate screening, and hiring:\n\n"
+            "- 🔍 **Gap & Requirements Analysis**: Attach any CV to identify missing skills, structural gaps, and required fixes.\n"
+            "- 🎯 **ATS Optimization & Formatting**: Ask how to structure work experience, projects, summary, and skills.\n"
+            "- 🎙️ **Voice Readout**: Click the speaker icon 🔉 on any response to hear it read aloud.\n"
+            "- 📊 **Interview Questions & Comparison**: Generate targeted interview questions and candidate comparisons.\n\n"
+            "💡 *How can I help you today? Feel free to attach a CV via the paperclip 📎 or type your question!*"
         )
-
-    # Check for Comparison intent
-    if any(k in q_lower for k in ["compare", "comparison", "difference", "vs", "versus"]):
-        if len(candidates) < 2:
-            return f"Only one candidate ({top_name}) is currently evaluated. Add more candidates to see a side-by-side comparison."
-        second = candidates[1]
-        sec_name = second.get("name", "Second Candidate")
-        sec_score = second.get("score_percent", "N/A")
-        sec_matched = second.get("matched_keywords", [])
-
-        return (
-            f"### Comparative Assessment: {top_name} vs. {sec_name}\n\n"
-            f"- **Rank #1: {top_name} ({top_score})**\n"
-            f"  - **Key Strengths**: Verified mastery of {', '.join(top_matched[:4]) or 'core skills'}.\n"
-            f"  - **Areas to Probe**: Missing {', '.join(top_missing[:3]) or 'none'}.\n\n"
-            f"- **Rank #2: {sec_name} ({sec_score})**\n"
-            f"  - **Key Strengths**: Found {', '.join(sec_matched[:4]) or 'relevant skills'}.\n"
-            f"  - **Reason for Ranking Lower**: Lower technical competency coverage and missing key requirements.\n\n"
-            f"**Recommendation**: {top_name} demonstrates stronger alignment with the required tech stack and is the recommended frontrunner."
-        )
-
-    # Check for Why winner / Why ranked intent
-    if any(k in q_lower for k in ["why", "winner", "reason", "rank", "score"]):
-        return (
-            f"### Why {top_name} Ranked #1 ({top_score} Match):\n\n"
-            f"1. **High Technical Competency Coverage (80% Weight)**: Verified {len(top_matched)} key technical competencies: {', '.join(top_matched[:5]) or 'core job skills'}.\n"
-            f"2. **Contextual Alignment (20% Weight)**: Strong domain terminology density matching the job description without length penalty dilution.\n"
-            f"3. **Zero Disqualification Flags**: No disclaimed or negated competencies detected.\n\n"
-            f"This combination places {top_name} at the top of the candidate pool."
-        )
-
-    # Default overview
-    return (
-        f"### Screening Pool Summary\n\n"
-        f"Currently evaluating {len(candidates)} candidate(s). The top-ranked applicant is **{top_name}** with a match score of **{top_score}**.\n\n"
-        f"- **Matched Core Skills**: {', '.join(top_matched[:5]) or 'None'}\n"
-        f"- **Missing Skills to Verify**: {', '.join(top_missing[:4]) or 'None'}\n\n"
-        f"You can ask me to generate customized interview questions, compare specific candidates, or suggest job requirement adjustments."
-    )
 
 
 # In-memory cache for static tutorial guides to eliminate redundant TTS synthesis
@@ -669,8 +985,12 @@ def ollama_chat():
     try:
         data = request.get_json(force=True) if request.is_json else request.form
         user_message = (data.get("message") or "").strip()
-        if not user_message:
+        cv_text = (data.get("cv_text") or "").strip()
+        if not user_message and not cv_text:
             return jsonify({"success": False, "error": "Message is empty."}), 400
+
+        if not user_message and cv_text:
+            user_message = "يرجى فحص السيرة الذاتية المرفقة وتحديد ما ينقصها وما هو المطلوب للتأهل للوظيفة."
 
         model = data.get("model") or "mistral:latest"
         history = data.get("history") or []
@@ -683,6 +1003,27 @@ def ollama_chat():
         context_lines = []
         if job_desc:
             context_lines.append(f"Target Job Description:\n{job_desc[:1200]}")
+        if cv_text:
+            context_lines.append(f"Direct Candidate CV Provided for Analysis:\n{cv_text[:3500]}")
+            # Compute deterministic ground-truth facts to anchor LLM and eliminate hallucinations
+            try:
+                ground_audit = audit_cv_and_identify_gaps(cv_text, job_desc)
+                align = ground_audit.get("job_alignment") or {}
+                matched_str = ", ".join(align.get("matched_skills", [])) or "None"
+                missing_str = ", ".join(align.get("missing_skills", [])) or "None"
+                negated_str = ", ".join(align.get("negated_skills", [])) or "None"
+                struct_missing = ", ".join(ground_audit.get("struct_missing", [])) or "None"
+                context_lines.append(
+                    f"=== VERIFIED GROUND TRUTH FACTS (DO NOT CONTRADICT OR INVENT BEYOND THIS) ===\n"
+                    f"- Strictly Verified Matched Skills: [{matched_str}]\n"
+                    f"- Strictly Verified Missing Skills: [{missing_str}]\n"
+                    f"- Negated/Disclaimed Skills: [{negated_str}]\n"
+                    f"- Missing Structural Sections: [{struct_missing}]\n"
+                    f"=============================================================================="
+                )
+            except Exception:
+                pass
+
         if candidates_ranked:
             context_lines.append("Current Candidate Rankings & Breakdown:")
             for idx, c in enumerate(candidates_ranked[:5], start=1):
@@ -698,15 +1039,22 @@ def ollama_chat():
         screening_context_str = "\n".join(context_lines)
 
         system_instruction = (
-            "You are an expert AI Recruitment Consultant and Talent Evaluator embedded inside the "
-            "Automated Resume Screening System. Your role is to provide hiring managers with clear, "
-            "objective, insightful advice on candidate qualifications, interview questions, and job requirements.\n\n"
+            "You are an expert AI Recruitment Consultant, Talent Evaluator, and Senior Resume Auditor. "
+            "Your role is to help users and hiring managers with candidate qualifications, resume reviews, "
+            "interview questions, and career advice.\n\n"
             f"--- SCREENING DATA CONTEXT ---\n{screening_context_str}\n------------------------------\n"
-            "Guidelines:\n"
-            "- Be concise, professional, and actionable.\n"
-            "- If asked to compare candidates, refer directly to their matched skills, missing competencies, and disclaimed skills.\n"
-            "- If asked for interview questions, generate 3-5 specific technical questions targeting the candidate's missing competencies.\n"
-            "- Respond in the same language as the user (English or Arabic)."
+            "STRICT ANTI-HALLUCINATION & FACTUAL ACCURACY RULES (CRITICAL):\n"
+            "1. Grounding Rule: Base your assessment EXCLUSIVELY on the verified ground truth facts and resume text provided above. Never assume, fabricate, or extrapolate unstated skills, tools, degrees, previous employers, or certifications.\n"
+            "2. Negative Constraint: If a skill or qualification is not explicitly present in the text, you MUST declare it as MISSING. Never infer familiarity (e.g. knowing Python does NOT imply knowing PySpark unless explicitly written).\n"
+            "3. If asked about information not found in the context, explicitly state that it is not present in the document rather than guessing.\n\n"
+            "Output Guidelines:\n"
+            "- When analyzing any CV or candidate, provide a clear 3-part structured breakdown:\n"
+            "  1. 🎯 Matched vs. Missing Job Competencies (strictly citing verified skills).\n"
+            "  2. 🏗️ CV Structure & ATS Audit (summary, experience formatting, measurable KPIs, missing sections).\n"
+            "  3. 🚀 Concrete Actionable Steps (truthful, realistic steps required to reach 100% match).\n"
+            "- Answer any general CV or recruitment questions (e.g. ATS optimization, writing experience/projects, interview tips) with high-value, professional advice.\n"
+            "- Always respond in the EXACT same language as the user (Arabic if the user writes Arabic, English if English).\n"
+            "- Format with clean Markdown headers and bullet points."
         )
 
         # Prepare messages array for Ollama API
@@ -728,10 +1076,11 @@ def ollama_chat():
                 "stream": False,
                 "options": {
                     "num_ctx": 2048,
-                    "temperature": 0.7
+                    "temperature": 0.15,
+                    "top_p": 0.85
                 }
             }
-            res = requests.post(f"{OLLAMA_BASE_URL}/api/chat", json=ollama_payload, timeout=40)
+            res = requests.post(f"{OLLAMA_BASE_URL}/api/chat", json=ollama_payload, timeout=6)
             if res.status_code == 200:
                 res_data = res.json()
                 assistant_reply = res_data.get("message", {}).get("content", "")
@@ -746,7 +1095,7 @@ def ollama_chat():
             pass
 
         # Intelligent Fallback Recruitment Analyst Engine
-        fallback_reply = generate_smart_recruitment_reply(user_message, job_desc, candidates_ranked)
+        fallback_reply = generate_smart_recruitment_reply(user_message, job_desc, candidates_ranked, cv_text=cv_text)
         return jsonify({
             "success": True,
             "reply": fallback_reply,

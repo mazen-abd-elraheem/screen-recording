@@ -270,3 +270,169 @@ def is_valid_resume(text: str) -> tuple[bool, str, dict]:
 
     return (True, "تم التحقق من هيكل السيرة الذاتية بنجاح.", details)
 
+
+# ============================================================================
+# In-Depth CV Gap Analysis & Actionable Recommendations Engine
+# ============================================================================
+
+def audit_cv_and_identify_gaps(cv_text: str, job_desc: str = "") -> dict:
+    """
+    Perform comprehensive dual analysis on a candidate CV:
+    1. Structural & ATS Quality Audit (Sections, Contact Info, Quantifiable Metrics).
+    2. Target Job Alignment (Matched skills, Missing required competencies, Negated skills).
+    3. Actionable Improvement Plan (Exact changes required to qualify).
+    """
+    clean_text = (cv_text or "").strip()
+    text_lower = clean_text.lower()
+    words = clean_text.split()
+    word_count = len(words)
+
+    # 1. Structural Elements Detection
+    has_email = bool(re.search(r"[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+", clean_text))
+    has_phone = bool(re.search(r"(\+?\d{1,3}[-.\s]?)?\(?\d{2,4}\)?[-.\s]?\d{3,4}[-.\s]?\d{3,5}", clean_text))
+    has_linkedin_github = bool(re.search(r"(linkedin\.com|github\.com|portfolio|gitlab\.com)", text_lower))
+    has_summary = any(re.search(p, text_lower) for p in [r"\bsummary\b", r"\bprofile\b", r"\bobjective\b", r"\babout me\b", r"ملخص", r"نبذ[ةه]", r"الهدف المهني"])
+    has_experience = any(re.search(p, text_lower) for p in CV_EXPERIENCE_KEYWORDS)
+    has_education = any(re.search(p, text_lower) for p in CV_EDUCATION_KEYWORDS)
+    has_skills = any(re.search(p, text_lower) for p in CV_SKILLS_KEYWORDS)
+    has_projects = any(re.search(p, text_lower) for p in [r"\bprojects?\b", r"مشاريع", r"مشروع", r"portfolio"])
+    has_certifications = any(re.search(p, text_lower) for p in [r"\bcertificat(e|ion|ions)\b", r"\bcertified\b", r"شهادات", r"شهادة", r"دورات"])
+    has_metrics = bool(re.search(r"(\b\d+%\b|\$\d+|\b\d+\s*(users|clients|projects|million|k|tb|gb|queries)\b|\b\d+\s*(سنة|سنوات|مستخدم|مشروع)\b)", text_lower))
+
+    # Calculate structural completeness score (0-100%)
+    structural_items = [
+        ("بيانات التواصل (Email & Phone)", has_email and has_phone),
+        ("روابط مهنية (LinkedIn / GitHub)", has_linkedin_github),
+        ("الملخص المهني (Professional Summary)", has_summary),
+        ("سجل الخبرات المهنية (Work Experience)", has_experience),
+        ("المهارات التقنية (Skills & Tools)", has_skills),
+        ("التعليم والمؤهلات (Education)", has_education),
+        ("المشاريع العملية (Projects / Portfolio)", has_projects),
+        ("إنجازات مقاسة بأرقام (Quantifiable Metrics/KPIs)", has_metrics),
+    ]
+    struct_found = [label for label, exists in structural_items if exists]
+    struct_missing = [label for label, exists in structural_items if not exists]
+    structural_score = int((len(struct_found) / len(structural_items)) * 100)
+
+    # 2. Target Job Alignment
+    job_alignment = None
+    if job_desc and job_desc.strip():
+        kw_analysis = analyze_keyword_matches(job_desc, clean_text, top_n=20)
+        job_alignment = {
+            "matched_skills": kw_analysis.get("matched", []),
+            "missing_skills": kw_analysis.get("missing", []),
+            "negated_skills": kw_analysis.get("negated", []),
+            "total_job_competencies": kw_analysis.get("total_job_competencies", 0),
+            "skill_score_percent": kw_analysis.get("skill_score_percent", "0%"),
+            "skills_ratio": kw_analysis.get("skills_ratio", "")
+        }
+
+    # 3. Actionable Recommendations List
+    actionable_steps = []
+    if job_alignment and job_alignment["missing_skills"]:
+        missing_top = ", ".join(job_alignment["missing_skills"][:5])
+        actionable_steps.append(f"إضافة المهارات التقنية الأساسية المطلوبة للوظيفة: {missing_top}.")
+    if job_alignment and job_alignment["negated_skills"]:
+        neg_top = ", ".join(job_alignment["negated_skills"][:3])
+        actionable_steps.append(f"تعديل العبارات السلبية أو المقيدة المتعلقة بـ ({neg_top}) لتجنب استبعادك في الفرز الآلي.")
+    if not has_summary:
+        actionable_steps.append("كتابة ملخص مهني احترافي (Professional Summary) في بداية الـ CV من 3-4 أسطر يبرز تخصصك وسنوات خبرتك.")
+    if not has_projects:
+        actionable_steps.append("إضافة قسم للمشاريع العملية (Projects) مع شرح للأدوات المستخدمة ورابط GitHub/Portfolio.")
+    if not has_metrics:
+        actionable_steps.append("تعزيز قسم الخبرات بنتائج وأرقام مقاسة (مثل: تحسين الأداء بنسبة 25%، معالجة 10 آلاف معاملة) لاجتياز فحص الـ ATS.")
+    if not (has_email and has_phone):
+        actionable_steps.append("التأكد من وضوح بيانات التواصل (البريد الإلكتروني المهني ورقم الهاتف والمدينة).")
+
+    return {
+        "word_count": word_count,
+        "structural_score": structural_score,
+        "struct_found": struct_found,
+        "struct_missing": struct_missing,
+        "job_alignment": job_alignment,
+        "actionable_steps": actionable_steps,
+        "has_experience": has_experience,
+        "has_education": has_education,
+        "has_skills": has_skills,
+        "has_projects": has_projects,
+        "has_summary": has_summary,
+        "has_contact": (has_email and has_phone)
+    }
+
+
+def generate_gap_analysis_markdown(audit: dict, language: str = "ar") -> str:
+    """Format the CV gap analysis into clear, human-readable markdown."""
+    is_ar = language.startswith("ar")
+    job = audit.get("job_alignment")
+    struct_missing = audit.get("struct_missing", [])
+    actionable = audit.get("actionable_steps", [])
+
+    if is_ar:
+        lines = ["### 📋 تحليل السيرة الذاتية وتحديد النواقص والمطلوب\n"]
+
+        # Job requirements gap
+        if job:
+            matched = ", ".join(job["matched_skills"]) or "لا توجد مهارات مطابقة واضحة"
+            missing = ", ".join(job["missing_skills"]) or "لا توجد نواقص في المهارات الأساسية"
+            negated = ", ".join(job["negated_skills"]) if job.get("negated_skills") else None
+
+            lines.append(f"🎯 **تطابق المهارات مع الوظيفة**: {job.get('skills_ratio', '')} ({job.get('skill_score_percent', '')})")
+            lines.append(f"- **✅ المهارات المتوفرة المطابقة**: {matched}")
+            lines.append(f"- **❌ المهارات والتقنيات الناقصة للوظيفة**: {missing}")
+            if negated:
+                lines.append(f"- **⚠️ مهارات منفية أو مذكورة سلبياً**: {negated}")
+            lines.append("")
+
+        # Structural audit
+        lines.append(f"🏗️ **اكتمال هيكل السيرة الذاتية (ATS Audit)**: {audit.get('structural_score', 0)}%")
+        if struct_missing:
+            lines.append("- **عناصر مفقودة في السيرة الذاتية**:")
+            for item in struct_missing:
+                lines.append(f"  • {item}")
+        else:
+            lines.append("- **هيكل الـ CV متكامل** ويشمل كافة الأقسام الرئيسية (تواصل، ملخص، خبرات، تعليم، مهارات، مشاريع).")
+        lines.append("")
+
+        # Actionable plan
+        lines.append("🚀 **ما هو المطلوب بالضبط لتحسين الـ CV والتأهل للوظيفة؟**")
+        if actionable:
+            for idx, step in enumerate(actionable, start=1):
+                lines.append(f"{idx}. {step}")
+        else:
+            lines.append("1. سيرتك الذاتية متكاملة وجاهزة للتقديم مباشرة!")
+
+        return "\n".join(lines)
+    else:
+        # English report
+        lines = ["### 📋 Resume Gap Analysis & Actionable Roadmap\n"]
+
+        if job:
+            matched = ", ".join(job["matched_skills"]) or "None detected"
+            missing = ", ".join(job["missing_skills"]) or "None, all core requirements present!"
+            negated = ", ".join(job["negated_skills"]) if job.get("negated_skills") else None
+
+            lines.append(f"🎯 **Job Skill Alignment**: {job.get('skills_ratio', '')} ({job.get('skill_score_percent', '')})")
+            lines.append(f"- **✅ Matched Competencies**: {matched}")
+            lines.append(f"- **❌ Missing Job Requirements**: {missing}")
+            if negated:
+                lines.append(f"- **⚠️ Disclaimed / Negated Competencies**: {negated}")
+            lines.append("")
+
+        lines.append(f"🏗️ **CV Structural Completeness**: {audit.get('structural_score', 0)}%")
+        if struct_missing:
+            lines.append("- **Missing Structure / ATS Sections**:")
+            for item in struct_missing:
+                lines.append(f"  • {item}")
+        else:
+            lines.append("- **Structural integrity is excellent** with all standard sections represented.")
+        lines.append("")
+
+        lines.append("🚀 **What Is Required To Reach 100% Qualification?**")
+        if actionable:
+            for idx, step in enumerate(actionable, start=1):
+                lines.append(f"{idx}. {step}")
+        else:
+            lines.append("1. Your resume strongly matches all specified criteria and is ready for submission.")
+
+        return "\n".join(lines)
+
