@@ -756,6 +756,15 @@
         <!-- Quick Question Chips -->
         <div class="chat-quick-suggestions">
           <span class="suggestion-title">Inquiries & CV Gap Analysis:</span>
+          <button type="button" class="suggestion-chip suggestion-chip-cv-builder" onclick="triggerChatVoiceCvCreation()" title="سجل صوتك أو اكتب متطلباتك لإنشاء سيرة ذاتية فوراً">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+              <line x1="12" y1="19" x2="12" y2="23"></line>
+              <line x1="8" y1="23" x2="16" y2="23"></line>
+            </svg>
+            <span class="chip-voice-text">🎙️ إنشاء CV بالصوت أو الشات</span>
+          </button>
           <button type="button" class="suggestion-chip" onclick="sendChatPrompt('ما الذي ينقص السيرة الذاتية وما هو المطلوب لتطويرها؟')">
             <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
             <span>تحليل ما ينقص الـ CV والمطلوب</span>

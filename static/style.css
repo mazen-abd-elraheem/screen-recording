@@ -3042,6 +3042,162 @@ body.saas-theme {
   }
 }
 
+/* ==========================================================================
+   In-Chat Voice & AI CV Card Styles
+   ========================================================================== */
+.suggestion-chip-cv-builder {
+  border-color: #3b82f6 !important;
+  background: #eff6ff !important;
+}
+
+.suggestion-chip-cv-builder:hover {
+  background: #dbeafe !important;
+  border-color: #2563eb !important;
+  transform: translateY(-1px);
+}
+
+.chip-voice-text {
+  font-weight: 700;
+  color: #1d4ed8;
+}
+
+.chat-cv-card {
+  margin-top: 10px;
+  background: #ffffff;
+  border: 1.5px solid #bfdbfe;
+  border-radius: 8px;
+  padding: 12px;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.08);
+}
+
+.chat-cv-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+}
+
+.chat-cv-icon-wrap {
+  width: 34px;
+  height: 34px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #2563eb;
+  flex-shrink: 0;
+}
+
+.chat-cv-meta {
+  flex: 1;
+}
+
+.chat-cv-name {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.chat-cv-role {
+  font-size: 0.78rem;
+  color: #475569;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chat-cv-badge {
+  background: #dbeafe;
+  color: #1e40af;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.chat-cv-contact-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.72rem;
+  color: #64748b;
+  margin-bottom: 8px;
+}
+
+.chat-cv-skills-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.chat-cv-chip {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+
+.chat-cv-actions-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed #e2e8f0;
+}
+
+.btn-chat-cv-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 5px 9px;
+  border-radius: 5px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #1e293b;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-chat-cv-docx {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #1e40af;
+}
+
+.btn-chat-cv-docx:hover {
+  background: #dbeafe;
+  border-color: #3b82f6;
+}
+
+.btn-chat-cv-screen {
+  background: #1e3a8a;
+  border-color: #1e3a8a;
+  color: #ffffff;
+}
+
+.btn-chat-cv-screen:hover {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+
+.btn-chat-cv-copy:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+}
+
+
 
 
 

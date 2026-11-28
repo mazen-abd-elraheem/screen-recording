@@ -383,3 +383,192 @@ def create_docx_resume(cv_dict: Dict[str, Any]) -> io.BytesIO:
     doc.save(output_stream)
     output_stream.seek(0)
     return output_stream
+
+
+def parse_freeform_or_voice_requirements(text: str, target_job_context: str = "", language: str = "auto") -> Dict[str, Any]:
+    """
+    Intelligently extracts CV parameters from unstructured voice transcripts or chat prompts.
+    Performs smart auto-completion for missing sections based on the target role and job context.
+    """
+    raw_text = (text or "").strip()
+
+    # 1. Language detection
+    if language in ["ar", "en"]:
+        is_ar = (language == "ar")
+    else:
+        ar_matches = len(re.findall(r'[\u0600-\u06FF]', raw_text))
+        is_ar = (ar_matches > 3)
+    lang = "ar" if is_ar else "en"
+
+    # 2. Extract Candidate Name
+    full_name = ""
+    name_match_ar = re.search(r'(?:اسمي|أنا|انا|الاسم(?:\s*هو)?)\s*[:\-]?\s*([^\s,،\.]+[\s]+[^\s,،\.]+)', raw_text, re.IGNORECASE)
+    if name_match_ar:
+        full_name = name_match_ar.group(1).strip()
+    else:
+        name_match_en = re.search(r'(?:my name is|i am|name is|candidate name:?)\s*[:\-]?\s*([A-Za-z]+(?:\s+[A-Za-z]+)?)', raw_text, re.IGNORECASE)
+        if name_match_en:
+            full_name = name_match_en.group(1).strip()
+
+    if not full_name:
+        full_name = "م. أحمد عبد الرحمن" if is_ar else "Alex Morgan"
+
+    # 3. Extract Target Role
+    target_role = ""
+    role_patterns = [
+        (r'data\s*engineer|مهندس\s*بيانات', "Data Engineer" if not is_ar else "مهندس بيانات (Data Engineer)"),
+        (r'machine\s*learning|ml\s*engineer|مهندس\s*تعلم\s*آلي', "Machine Learning Engineer" if not is_ar else "مهندس تعلم آلي (ML Engineer)"),
+        (r'software\s*engineer|مهندس\s*برمجيات', "Software Engineer" if not is_ar else "مهندس برمجيات (Software Engineer)"),
+        (r'frontend|front-end|مطور\s*واجهات', "Frontend Developer" if not is_ar else "مطور واجهات (Frontend Developer)"),
+        (r'backend|back-end|مطور\s*خلفيات', "Backend Developer" if not is_ar else "مطور خلفيات برمجية (Backend Developer)"),
+        (r'full\s*stack|مطور\s*شامل', "Full Stack Developer" if not is_ar else "مطور ويب شامل (Full Stack)"),
+        (r'devops|cloud\s*engineer|مهندس\s*سحابي', "DevOps & Cloud Engineer" if not is_ar else "مهندس سحابي وعمليات (DevOps Engineer)"),
+        (r'data\s*scientist|عالم\s*بيانات', "Data Scientist" if not is_ar else "عالم بيانات (Data Scientist)")
+    ]
+
+    for pat, role_name in role_patterns:
+        if re.search(pat, raw_text, re.IGNORECASE):
+            target_role = role_name
+            break
+
+    if not target_role and target_job_context:
+        for pat, role_name in role_patterns:
+            if re.search(pat, target_job_context, re.IGNORECASE):
+                target_role = role_name
+                break
+
+    if not target_role:
+        target_role = "Data Engineer" if not is_ar else "مهندس برمجيات وبيانات (Data Engineer)"
+
+    # 4. Extract Seniority
+    seniority = "Senior"
+    if re.search(r'junior|مبتدئ|حديث\s*تخرج|entry', raw_text, re.IGNORECASE):
+        seniority = "Junior / Entry"
+    elif re.search(r'mid|متوسط', raw_text, re.IGNORECASE):
+        seniority = "Mid-Level"
+    elif re.search(r'lead|principal|قائد|رئيسي', raw_text, re.IGNORECASE):
+        seniority = "Lead / Principal"
+    else:
+        years_match = re.search(r'(\d+)\s*(?:سنوات|سنة|years|yrs)', raw_text, re.IGNORECASE)
+        if years_match:
+            y = int(years_match.group(1))
+            if y >= 5:
+                seniority = "Senior"
+            elif y >= 2:
+                seniority = "Mid-Level"
+            else:
+                seniority = "Junior / Entry"
+
+    # 5. Extract Skills & Competencies
+    skills_extracted = extract_competencies(raw_text)
+    common_techs = [
+        "python", "sql", "pyspark", "spark", "airflow", "kafka", "docker", "kubernetes", 
+        "aws", "gcp", "azure", "postgresql", "mysql", "mongodb", "redis", "react", 
+        "typescript", "javascript", "node.js", "next.js", "fastapi", "flask", "django",
+        "git", "ci/cd", "pandas", "numpy", "scikit-learn", "tensorflow", "pytorch", "etl"
+    ]
+    raw_lower = raw_text.lower()
+    for tech in common_techs:
+        if tech in raw_lower and tech not in skills_extracted:
+            skills_extracted.append(tech)
+
+    # Arabic transliterations to standard technical skill names
+    ar_tech_map = {
+        "بايثون": "python",
+        "سبارك": "spark",
+        "بايسبارك": "pyspark",
+        "كافكا": "kafka",
+        "بوستجريس": "postgresql",
+        "بوستجري": "postgresql",
+        "سيكول": "sql",
+        "اس كيو ال": "sql",
+        "ماي اس كيو ال": "mysql",
+        "دوكر": "docker",
+        "كوبرنيتس": "kubernetes",
+        "ايرفلو": "airflow",
+        "رياكت": "react",
+        "تايب سكريبت": "typescript",
+        "جافا سكريبت": "javascript",
+        "جافا": "java",
+        "فلاسك": "flask",
+        "فاست ايه بي اي": "fastapi",
+        "ديجانجو": "django",
+        "تعلم آلي": "machine learning",
+        "ماشين ليرنينج": "machine learning",
+        "علم بيانات": "data science",
+        "داتا ساينس": "data science",
+        "هندسة بيانات": "data engineering",
+        "داتا انجنير": "data engineering",
+        "لينكس": "linux",
+        "جيت": "git",
+        "باندا": "pandas",
+        "بانداس": "pandas",
+        "نمباي": "numpy",
+        "تنسرفلو": "tensorflow",
+        "بايتورش": "pytorch"
+    }
+    for ar_term, en_tech in ar_tech_map.items():
+        if ar_term in raw_lower and en_tech not in skills_extracted:
+            skills_extracted.append(en_tech)
+
+    if target_job_context:
+        job_skills = extract_competencies(target_job_context)
+        for js in job_skills:
+            if js not in skills_extracted:
+                skills_extracted.append(js)
+
+    if len(skills_extracted) < 3:
+        if "data" in target_role.lower():
+            default_techs = ["python", "sql", "apache spark", "airflow", "kafka", "postgresql", "aws", "docker"]
+        elif "frontend" in target_role.lower():
+            default_techs = ["react", "typescript", "javascript", "next.js", "tailwind css", "html5", "git"]
+        elif "machine learning" in target_role.lower():
+            default_techs = ["python", "scikit-learn", "tensorflow", "pytorch", "pandas", "numpy", "docker", "fastapi"]
+        else:
+            default_techs = ["python", "sql", "git", "docker", "restful api", "ci/cd", "linux"]
+        
+        for dt in default_techs:
+            if dt not in skills_extracted:
+                skills_extracted.append(dt)
+
+    # 6. Extract Education
+    edu_match = re.search(r'(?:بكالوريوس|ماجستير|دكتوراه|b\.?sc|bachelor|master|phd|degree|جامعة|كلية)\s*([^\n,،\.]+)', raw_text, re.IGNORECASE)
+    if edu_match:
+        education = edu_match.group(0).strip()
+    else:
+        education = "بكالوريوس في علوم الحاسب والمعلومات - جامعة القاهرة" if is_ar else "B.Sc. in Computer Science & Information Systems - State University"
+
+    # 7. Contact Info
+    email_match = re.search(r'[\w\.-]+@[\w\.-]+\.\w+', raw_text)
+    phone_match = re.search(r'[\+]?[(]?[0-9]{1,4}[)]?[-\s\./0-9]{7,15}', raw_text)
+
+    clean_n = re.sub(r'[^a-zA-Z0-9]', '', full_name.lower()) or "candidate"
+    email = email_match.group(0) if email_match else f"{clean_n}.tech@example.com"
+    phone = phone_match.group(0) if phone_match else ("+20 100 234 5678" if is_ar else "+1 (555) 019-2834")
+    location = "القاهرة، مصر" if is_ar else "San Francisco, CA (or Remote)"
+
+    return {
+        "full_name": full_name,
+        "target_role": target_role,
+        "seniority": seniority,
+        "email": email,
+        "phone": phone,
+        "location": location,
+        "skills": ", ".join(skills_extracted),
+        "education": education,
+        "raw_notes": raw_text,
+        "target_job": target_job_context,
+        "language": lang
+    }
+
+
+def generate_cv_from_voice_or_chat(text: str, target_job_context: str = "", language: str = "auto") -> Dict[str, Any]:
+    """
+    End-to-end generator: parses spoken/chat input and creates an ATS-ready CV.
+    """
+    parsed_input = parse_freeform_or_voice_requirements(text, target_job_context, language)
+    cv_data = generate_cv_from_scratch(parsed_input)
+    cv_data["source"] = "voice_chat"
+    cv_data["original_prompt"] = text
+    return cv_data
+

@@ -18,7 +18,12 @@ from resume_parser import (
 )
 from voice_service import process_voice_command, generate_audio_speech, transcribe_audio_file
 from interview_service import generate_interview_kit
-from cv_builder_service import generate_cv_from_scratch, create_docx_resume
+from cv_builder_service import (
+    generate_cv_from_scratch,
+    create_docx_resume,
+    generate_cv_from_voice_or_chat,
+    parse_freeform_or_voice_requirements
+)
 
 # Ensure UTF-8 output
 if hasattr(sys.stdout, "reconfigure"):
@@ -511,6 +516,45 @@ def api_generate_cv_from_scratch():
         return jsonify({"success": False, "error": str(e)}), 500
 
 
+@app.route("/api/cv/generate-voice", methods=["POST"])
+def api_generate_cv_from_voice():
+    """
+    Generate an ATS-ready CV directly from unstructured voice transcripts or chat prompts.
+    """
+    try:
+        data = request.get_json(force=True) if request.is_json else request.form
+        text = (data.get("text") or data.get("prompt") or "").strip()
+        job_context = (data.get("target_job") or data.get("job_description") or "").strip()
+        language = (data.get("language") or "auto").strip()
+        if not text:
+            return jsonify({"success": False, "error": "No voice text or prompt provided."}), 400
+
+        cv_data = generate_cv_from_voice_or_chat(text, job_context, language)
+
+        audio_b64 = None
+        try:
+            is_ar = (cv_data.get("language") == "ar")
+            summary_speech = (
+                f"تم إنشاء السيرة الذاتية بنجاح لـ {cv_data.get('full_name')} في دور {cv_data.get('target_role')}."
+                if is_ar else
+                f"Successfully generated ATS resume for {cv_data.get('full_name')} as {cv_data.get('target_role')}."
+            )
+            audio_obj = generate_audio_speech(summary_speech, language="ar" if is_ar else "en")
+            if audio_obj.get("success"):
+                audio_b64 = audio_obj.get("audio_base64")
+        except Exception:
+            pass
+
+        return jsonify({
+            "success": True,
+            "cv_data": cv_data,
+            "raw_text": cv_data.get("raw_text"),
+            "audio_base64": audio_b64
+        })
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
 @app.route("/api/cv/export-docx", methods=["POST"])
 def api_export_cv_docx():
     """
@@ -998,6 +1042,57 @@ def ollama_chat():
 
         job_desc = context.get("job_description", "")
         candidates_ranked = context.get("ranked", [])
+
+        # Check for CV generation intent (spoken voice note or chat message)
+        action = data.get("action") or ""
+        cv_intent_pattern = r"(?:اعمل(?:ي)?|اصنع|انشئ|سوي|بناء|توليد|كتابة|جهز(?:لي)?)\s*(?:لي\s*)?(?:سيرة(?:\s*ذاتية)?|cv|resume|سي\s*في|سيفي)|(?:create|build|generate|make|write)\s*(?:a\s*)?(?:cv|resume)|(?:voice\s*cv)|(?:سيرة\s*ذاتية\s*بالصوت)|(?:سي\s*في\s*بالصوت)|(?:سيفي\s*بالصوت)"
+        is_cv_build_request = bool(action == "generate_voice_cv" or re.search(cv_intent_pattern, user_message, re.IGNORECASE))
+
+        if is_cv_build_request:
+            cv_result = generate_cv_from_voice_or_chat(user_message, job_desc)
+            is_ar = (cv_result.get("language") == "ar")
+            if is_ar:
+                reply_text = (
+                    f"🎉 **تم إنشاء السيرة الذاتية الاحترافية بنجاح بناءً على تسجيلك الصوتي/طلبك!**\n\n"
+                    f"• **المرشح:** {cv_result.get('full_name')}\n"
+                    f"• **المسمى الوظيفي المستهدف:** {cv_result.get('target_role')}\n"
+                    f"• **المستوى الوظيفي:** {cv_result.get('seniority')}\n"
+                    f"• **المهارات الأساسية المستخرجة:** {cv_result.get('sections', {}).get('skills', '')}\n\n"
+                    f"📄 **الملخص المهني المتوافق مع الـ ATS:**\n> {cv_result.get('sections', {}).get('summary', '')}\n\n"
+                    f"💡 صُممت السيرة الذاتية وفق نموذج Google XYZ ومطابقة خوارزميات الـ ATS العالمية.\n"
+                    f"يمكنك فحص السيرة فوراً في الخطوة 2 أو تحميلها كملف Word (.docx) أو نسخها عبر الأزرار التفاعلية أدناه:"
+                )
+                spoken_summary = f"تم إنشاء سيرتك الذاتية بنجاح لدور {cv_result.get('target_role')}. السيرة مطابقة تماماً لمعايير الـ ATS وجاهزة للفحص أو التحميل."
+            else:
+                reply_text = (
+                    f"🎉 **ATS-Optimized Resume Generated Successfully!**\n\n"
+                    f"• **Candidate:** {cv_result.get('full_name')}\n"
+                    f"• **Target Role:** {cv_result.get('target_role')}\n"
+                    f"• **Seniority:** {cv_result.get('seniority')}\n"
+                    f"• **Core Skills Extracted:** {cv_result.get('sections', {}).get('skills', '')}\n\n"
+                    f"📄 **ATS Executive Summary:**\n> {cv_result.get('sections', {}).get('summary', '')}\n\n"
+                    f"💡 Formulated utilizing Google's XYZ action-verb model with integrated target competencies.\n"
+                    f"You can instantly screen it against the job in Step 2 or download as a Word document (.docx) using the buttons below:"
+                )
+                spoken_summary = f"Successfully generated your ATS-optimized resume for {cv_result.get('target_role')}. Ready to screen or download."
+
+            audio_b64 = None
+            try:
+                audio_obj = generate_audio_speech(spoken_summary, language="ar" if is_ar else "en")
+                if audio_obj.get("success"):
+                    audio_b64 = audio_obj.get("audio_base64")
+            except Exception:
+                pass
+
+            return jsonify({
+                "success": True,
+                "reply": reply_text,
+                "is_cv_generation": True,
+                "cv_data": cv_result,
+                "audio_base64": audio_b64,
+                "model": "AI Voice Resume Builder Engine",
+                "source": "cv_builder"
+            })
 
         # Build context briefing for system prompt
         context_lines = []

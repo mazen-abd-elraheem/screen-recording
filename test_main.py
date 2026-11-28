@@ -452,3 +452,66 @@ class TestCvBuilderService:
         assert exp_res.status_code == 200
         assert exp_res.mimetype == "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
         assert len(exp_res.data) > 2000
+
+
+class TestVoiceAndChatCvBuilder:
+    """Test Suite for Voice & Chat CV Builder extraction, generation, and API."""
+
+    def test_parse_freeform_voice_requirements_arabic(self):
+        from cv_builder_service import parse_freeform_or_voice_requirements
+        spoken = "اسمي محمد محمود، مهندس بيانات خبرة 4 سنوات في بايثون وسبارك وكافكا وبوستجريس، ومعايا بكالوريوس حاسبات"
+        parsed = parse_freeform_or_voice_requirements(spoken, target_job_context="Data Engineer Spark Kafka ETL")
+        assert parsed["full_name"] == "محمد محمود"
+        assert "بيانات" in parsed["target_role"] or "Data Engineer" in parsed["target_role"]
+        assert parsed["seniority"] in ["Senior", "Mid-Level"]
+        assert "python" in parsed["skills"].lower()
+        assert "spark" in parsed["skills"].lower()
+        assert parsed["language"] == "ar"
+
+    def test_parse_freeform_voice_requirements_english(self):
+        from cv_builder_service import parse_freeform_or_voice_requirements
+        spoken = "My name is Sarah Connor. I am a Senior Frontend Developer with 5 years experience in React, TypeScript, and Next.js."
+        parsed = parse_freeform_or_voice_requirements(spoken)
+        assert parsed["full_name"] == "Sarah Connor"
+        assert "Frontend Developer" in parsed["target_role"]
+        assert parsed["seniority"] == "Senior"
+        assert "react" in parsed["skills"].lower()
+        assert parsed["language"] == "en"
+
+    def test_generate_cv_from_voice_or_chat_e2e(self):
+        from cv_builder_service import generate_cv_from_voice_or_chat
+        from resume_parser import is_valid_resume
+        spoken = "اعملي سي في بايثون وسبارك وكافكا وداتا إنجينيرينج"
+        cv = generate_cv_from_voice_or_chat(spoken, target_job_context="Data Engineer ETL pipeline")
+        assert cv["success"] is True
+        assert len(cv["raw_text"]) > 200
+        valid, msg, details = is_valid_resume(cv["raw_text"])
+        assert valid is True
+
+    def test_api_cv_generate_voice_endpoint(self):
+        from app import app
+        client = app.test_client()
+        res = client.post("/api/cv/generate-voice", json={
+            "text": "اسمي كريم عادل، مهندس برمجيات خبرة سنتين في بايثون وفلاسك وجيت",
+            "target_job": "Software Engineer Python Flask"
+        })
+        assert res.status_code == 200
+        data = res.get_json()
+        assert data["success"] is True
+        assert data["cv_data"]["full_name"] == "كريم عادل"
+        assert "raw_text" in data
+
+    def test_api_ollama_chat_cv_generation_intent(self):
+        from app import app
+        client = app.test_client()
+        res = client.post("/api/ollama/chat", json={
+            "message": "اعملي سي في مهندس بيانات عندي خبرة في بايثون وسبارك",
+            "context": {"job_description": "Data Engineer Spark Kafka"}
+        })
+        assert res.status_code == 200
+        data = res.get_json()
+        assert data["success"] is True
+        assert data.get("is_cv_generation") is True
+        assert "cv_data" in data
+        assert "Data Engineer" in data["cv_data"]["target_role"] or "بيانات" in data["cv_data"]["target_role"]
+

@@ -1571,8 +1571,19 @@ async function submitChatMessage(isVoiceNote = false) {
     if (typingNode) typingNode.remove();
 
     if (data.success && data.reply) {
-      appendChatBubble('assistant', data.reply, data.model);
+      appendChatBubble('assistant', data.reply, data.model, false, data.cv_data, data.audio_base64);
       chatHistory.push({ role: 'assistant', content: data.reply });
+
+      // If voice reply returned and auto-play enabled, play it automatically
+      const autoPlayToggle = document.getElementById('autoPlayVoiceToggle');
+      if (data.audio_base64 && autoPlayToggle && autoPlayToggle.checked) {
+        try {
+          const snd = new Audio('data:audio/wav;base64,' + data.audio_base64);
+          snd.play().catch(e => console.log('Audio autoplay prevented:', e));
+        } catch (e) {
+          console.log('Audio error:', e);
+        }
+      }
     } else {
       appendChatBubble('assistant', data.error || 'Failed to generate response. Please verify Ollama is active.');
     }
@@ -1584,7 +1595,7 @@ async function submitChatMessage(isVoiceNote = false) {
   }
 }
 
-function appendChatBubble(role, text, modelName = '', isVoiceNote = false) {
+function appendChatBubble(role, text, modelName = '', isVoiceNote = false, cvData = null, audioBase64 = null) {
   const body = document.getElementById('chatMessagesBody');
   if (!body) return;
 
@@ -1594,9 +1605,71 @@ function appendChatBubble(role, text, modelName = '', isVoiceNote = false) {
   const formatted = formatChatText(text);
 
   if (role === 'assistant') {
+    let cvCardHtml = '';
+    if (cvData) {
+      const isAr = (cvData.language === 'ar');
+      const skillsList = cvData.sections && cvData.sections.skills ? cvData.sections.skills : [];
+      const skillsArr = Array.isArray(skillsList) ? skillsList : String(skillsList).split(/[,;\n]+/).filter(s => s.trim().length > 0);
+      const skillChips = skillsArr.slice(0, 7).map(s => `<span class="chat-cv-chip">${escapeHtml(s.trim())}</span>`).join('');
+
+      cvCardHtml = `
+        <div class="chat-cv-card">
+          <div class="chat-cv-header">
+            <div class="chat-cv-icon-wrap">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+                <polyline points="10 9 9 9 8 9"></polyline>
+              </svg>
+            </div>
+            <div class="chat-cv-meta">
+              <h4 class="chat-cv-name">${escapeHtml(cvData.full_name || 'Candidate')}</h4>
+              <div class="chat-cv-role">${escapeHtml(cvData.target_role || 'Target Role')} <span class="chat-cv-badge">${escapeHtml(cvData.seniority || 'Senior')}</span></div>
+            </div>
+          </div>
+
+          <div class="chat-cv-contact-bar">
+            <span>📧 ${escapeHtml(cvData.email || '')}</span>
+            <span>📱 ${escapeHtml(cvData.phone || '')}</span>
+            <span>📍 ${escapeHtml(cvData.location || '')}</span>
+          </div>
+
+          <div class="chat-cv-skills-row">
+            ${skillChips}
+          </div>
+
+          <div class="chat-cv-actions-bar">
+            <button type="button" class="btn-chat-cv-action btn-chat-cv-docx">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+              </svg>
+              <span>📥 Word (.docx)</span>
+            </button>
+            <button type="button" class="btn-chat-cv-action btn-chat-cv-screen">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+              </svg>
+              <span>🎯 ${isAr ? 'فحص ومطابقة في الخطوة 2' : 'Screen in Step 2'}</span>
+            </button>
+            <button type="button" class="btn-chat-cv-action btn-chat-cv-copy">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span>📋 ${isAr ? 'نسخ الـ CV' : 'Copy Text'}</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
     msgDiv.innerHTML = `
       <div class="msg-bubble">
         ${formatted}
+        ${cvCardHtml}
         <div class="msg-footer">
           <button type="button" class="btn-speak-msg" title="Read Aloud (استماع صوتي)">
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
@@ -1612,8 +1685,42 @@ function appendChatBubble(role, text, modelName = '', isVoiceNote = false) {
     if (speakBtn) {
       speakBtn.addEventListener('click', (e) => {
         e.stopPropagation();
+        if (audioBase64) {
+          try {
+            const snd = new Audio('data:audio/wav;base64,' + audioBase64);
+            snd.play();
+            return;
+          } catch (e) {}
+        }
         speakMessageText(speakBtn, text);
       });
+    }
+
+    // Attach event listeners for CV actions
+    if (cvData) {
+      const docxBtn = msgDiv.querySelector('.btn-chat-cv-docx');
+      if (docxBtn) {
+        docxBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          exportGeneratedCvDocx(cvData);
+        });
+      }
+
+      const screenBtn = msgDiv.querySelector('.btn-chat-cv-screen');
+      if (screenBtn) {
+        screenBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          injectAndScreenGeneratedCv(cvData);
+        });
+      }
+
+      const copyBtn = msgDiv.querySelector('.btn-chat-cv-copy');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          copyGeneratedCvText(cvData);
+        });
+      }
     }
   } else {
     const voiceBadgeHtml = isVoiceNote ? `
@@ -2123,8 +2230,9 @@ function renderCvPaperPreview(sec, lang) {
   `;
 }
 
-function injectAndScreenGeneratedCv() {
-  if (!currentGeneratedCvData || !currentGeneratedCvData.raw_text) {
+function injectAndScreenGeneratedCv(targetCvData = null) {
+  const cvObj = targetCvData || currentGeneratedCvData;
+  if (!cvObj || !cvObj.raw_text) {
     alert('يرجى إنشاء السيرة الذاتية أولاً.');
     return;
   }
@@ -2133,8 +2241,14 @@ function injectAndScreenGeneratedCv() {
   switchCandidateTab('text');
 
   // Add a new candidate row with generated CV text
-  const candName = currentGeneratedCvData.full_name || 'Generated Candidate';
-  addCandidateRow(candName, currentGeneratedCvData.raw_text);
+  const candName = cvObj.full_name || 'Generated Candidate';
+  addCandidateRow(candName, cvObj.raw_text);
+
+  // If chat modal is open, toggle it off so user can view the leaderboard immediately
+  const chatBackdrop = document.getElementById('chatBackdrop');
+  if (chatBackdrop && chatBackdrop.style.display !== 'none') {
+    toggleOllamaChat();
+  }
 
   // Trigger automated screening directly
   runScreening();
@@ -2148,8 +2262,9 @@ function injectAndScreenGeneratedCv() {
   }, 300);
 }
 
-async function exportGeneratedCvDocx() {
-  if (!currentGeneratedCvData) {
+async function exportGeneratedCvDocx(targetCvData = null) {
+  const cvObj = targetCvData || currentGeneratedCvData;
+  if (!cvObj) {
     alert('يرجى إنشاء السيرة الذاتية أولاً.');
     return;
   }
@@ -2158,7 +2273,7 @@ async function exportGeneratedCvDocx() {
     const res = await fetch('/api/cv/export-docx', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(currentGeneratedCvData)
+      body: JSON.stringify(cvObj)
     });
 
     if (!res.ok) throw new Error('Export request failed');
@@ -2166,7 +2281,7 @@ async function exportGeneratedCvDocx() {
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    const cleanName = (currentGeneratedCvData.full_name || 'Candidate').replace(/[^\w\-]/g, '_');
+    const cleanName = (cvObj.full_name || 'Candidate').replace(/[^\w\-]/g, '_');
     a.download = `${cleanName}_Resume.docx`;
     document.body.appendChild(a);
     a.click();
@@ -2177,23 +2292,39 @@ async function exportGeneratedCvDocx() {
   }
 }
 
-function copyGeneratedCvText() {
-  if (!currentGeneratedCvData || !currentGeneratedCvData.raw_text) {
+function copyGeneratedCvText(targetCvData = null) {
+  const cvObj = targetCvData || currentGeneratedCvData;
+  if (!cvObj || !cvObj.raw_text) {
     alert('يرجى إنشاء السيرة الذاتية أولاً.');
     return;
   }
 
-  navigator.clipboard.writeText(currentGeneratedCvData.raw_text).then(() => {
+  navigator.clipboard.writeText(cvObj.raw_text).then(() => {
     alert('تم نسخ السيرة الذاتية بنجاح إلى الحافظة! (CV text copied to clipboard)');
   }).catch(() => {
     const ta = document.createElement('textarea');
-    ta.value = currentGeneratedCvData.raw_text;
+    ta.value = cvObj.raw_text;
     document.body.appendChild(ta);
     ta.select();
     document.execCommand('copy');
     document.body.removeChild(ta);
     alert('تم نسخ السيرة الذاتية بنجاح! (Copied)');
   });
+}
+
+function triggerChatVoiceCvCreation() {
+  const input = document.getElementById('chatInputText');
+  appendChatBubble('assistant', '🎤 **جاهز لتسجيل متطلبات سيرتك الذاتية صوتياً!**\n\nاضغط على أيقونة الميكروفون 🎙️ بالأسفل وتحدث بكل حرية:\n• اذكر اسمك، والمسمى الوظيفي المستهدف.\n• المهارات التقنية وأدوات العمل التي تتقنها.\n• سنوات الخبرة أو التعليم والمشاريع.\n\nبمجرد إنهاء التسجيل، سأقوم فوراً بإنشاء سيرة ذاتية كاملة واحترافية متوافقة 100% مع معايير الـ ATS وتصديرها لك كملف Word!');
+
+  if (input) {
+    input.placeholder = "تحدث بالمايك أو اكتب متطلبات الـ CV هنا...";
+    input.focus();
+  }
+
+  // Trigger voice recording automatically after brief moment
+  setTimeout(() => {
+    startChatVoiceRecording();
+  }, 450);
 }
 
 function scrollToCvBuilder() {
