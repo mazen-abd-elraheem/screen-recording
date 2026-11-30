@@ -1,22 +1,23 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Automated Resume Screening & Ranking | Enterprise ATS Platform</title>
-  <meta name="description" content="AI & NLP powered resume screening platform with interactive voice recording and calibrated candidate ranking.">
+  <title>Automated Resume Screening | Calibrated ATS Platform</title>
+  <meta name="description" content="NLP resume screening, voice command evaluation, technical interview generation, and ATS resume builder.">
+  <script>document.documentElement.classList.add('js');</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/style.css?v=3.5">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css?v=4.0">
 </head>
 <body class="saas-theme">
-  <!-- Top Executive Navigation Bar -->
-  <header class="app-header">
+  <!-- Sticky Top Navigation Bar -->
+  <header class="app-header" id="appHeader">
     <div class="header-container">
-      <div class="brand">
-        <div class="brand-icon">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <a href="#heroStage" class="brand" onclick="scrollToAnchor('#heroStage', event)">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
             <polyline points="14 2 14 8 20 8"></polyline>
             <line x1="16" y1="13" x2="8" y2="13"></line>
@@ -25,598 +26,786 @@
           </svg>
         </div>
         <div class="brand-text">
-          <h1>Automated Resume Screening</h1>
-          <p class="subtitle">Universal NLP Engine • Porter Stemmer • Calibrated Scoring • Multi-Modal Voice</p>
+          <span class="brand-name" data-i18n="brand_name">TalentRank ATS</span>
+          <span class="brand-sub" data-i18n="brand_sub">NLP Screening &amp; Voice Engine</span>
         </div>
-      </div>
-      <div class="header-nav-actions">
-        <button type="button" class="header-action-btn builder-header-btn" onclick="scrollToCvBuilder()" title="انتقل مباشرة لصانع السيرة الذاتية (الخطوة 4)">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+      </a>
+
+      <nav class="header-nav-actions" aria-label="Primary navigation">
+        <button type="button" class="header-action-btn" onclick="scrollToAnchor('#workspaceAnchor')">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+          </svg>
+          <span data-i18n="nav_workspace">Workspace</span>
+        </button>
+        <button type="button" class="header-action-btn" onclick="scrollToCvBuilder()">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
             <polyline points="14 2 14 8 20 8"></polyline>
-            <line x1="16" y1="13" x2="8" y2="13"></line>
-            <line x1="16" y1="17" x2="8" y2="17"></line>
-            <polyline points="10 9 9 9 8 9"></polyline>
+            <line x1="12" y1="18" x2="12" y2="12"></line>
+            <line x1="9" y1="15" x2="15" y2="15"></line>
           </svg>
-          <span>✨ صانع الـ CV [الخطوة 4]</span>
+          <span data-i18n="nav_builder">Resume Builder</span>
         </button>
-        <button type="button" class="header-action-btn tutorial-header-btn" onclick="openVoiceTutorial()" title="Listen to Bilingual Voice Tutorial Guide">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="header-action-btn" onclick="openVoiceTutorial()">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
             <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
           </svg>
-          <span>Voice Tutorial</span>
+          <span data-i18n="nav_tutorial">Voice Guide</span>
         </button>
-        <button type="button" class="header-action-btn chat-header-btn" onclick="toggleOllamaChat()" title="Open Ollama AI Recruiter Chat">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+        <div class="ui-lang-switch" role="group" aria-label="Interface language">
+          <button type="button" class="ui-lang-btn active" id="uiLangEnBtn" onclick="setUiLanguage('en')">EN</button>
+          <button type="button" class="ui-lang-btn" id="uiLangArBtn" onclick="setUiLanguage('ar')">AR</button>
+        </div>
+        <button type="button" class="header-action-btn chat-header-btn" onclick="toggleOllamaChat()">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-            <circle cx="8" cy="10" r="1"></circle>
-            <circle cx="12" cy="10" r="1"></circle>
-            <circle cx="16" cy="10" r="1"></circle>
           </svg>
-          <span>AI Recruiter Chat</span>
-          <span class="header-chat-pulse"></span>
+          <span data-i18n="nav_chat">AI Recruiter</span>
+          <span class="header-chat-pulse" aria-hidden="true"></span>
+        </button>
+      </nav>
+
+      <!-- Mobile Header Controls -->
+      <div class="header-mobile-controls">
+        <div class="ui-lang-switch" role="group" aria-label="Interface language">
+          <button type="button" class="ui-lang-btn active" id="uiLangEnBtnMob" onclick="setUiLanguage('en')">EN</button>
+          <button type="button" class="ui-lang-btn" id="uiLangArBtnMob" onclick="setUiLanguage('ar')">AR</button>
+        </div>
+        <button type="button" class="mobile-menu-btn" id="mobileNavBtn" onclick="toggleMobileDrawer()" aria-expanded="false" aria-controls="mobileNavDrawer" aria-label="Toggle navigation menu">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div class="mobile-nav-drawer" id="mobileNavDrawer" hidden>
+      <div class="mobile-nav-links">
+        <button type="button" class="mobile-nav-item" onclick="scrollToAnchor('#workspaceAnchor'); closeMobileDrawer();">
+          <span data-i18n="nav_workspace">Workspace</span>
+        </button>
+        <button type="button" class="mobile-nav-item" onclick="scrollToCvBuilder(); closeMobileDrawer();">
+          <span data-i18n="nav_builder">Resume Builder</span>
+        </button>
+        <button type="button" class="mobile-nav-item" onclick="openVoiceTutorial(); closeMobileDrawer();">
+          <span data-i18n="nav_tutorial">Voice Guide</span>
+        </button>
+        <button type="button" class="mobile-nav-item primary" onclick="toggleOllamaChat(); closeMobileDrawer();">
+          <span data-i18n="nav_chat">AI Recruiter</span>
         </button>
       </div>
     </div>
   </header>
 
-  <div class="app-container">
-    <!-- Presets & Quick Action Bar -->
-    <section class="toolbar-section">
-      <div class="preset-label-wrap">
-        <svg class="toolbar-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-        </svg>
-        <span class="preset-label">Job Presets:</span>
+  <!-- ===================================================================== -->
+  <!-- Scrolltide Dark Ink Hero Stage (~95svh) with Apron Handoff            -->
+  <!-- ===================================================================== -->
+  <section class="hero-stage" id="heroStage">
+    <div class="hero-ambient-glow" aria-hidden="true"></div>
+    <div class="hero-grid-overlay" aria-hidden="true"></div>
+
+    <div class="hero-inner" id="heroInner">
+      <div class="hero-content">
+        <div class="hero-eyebrow">
+          <span class="eyebrow-dot" aria-hidden="true"></span>
+          <span class="mono-readout" data-i18n="hero_eyebrow">NLP ENGINE · TF-IDF + PORTER STEMMER · VOICE AI</span>
+        </div>
+
+        <h1 class="hero-title" data-i18n-html="hero_title">
+          Screen resumes with <em class="hero-serif">calibrated</em> precision.
+        </h1>
+
+        <p class="hero-description" data-i18n="hero_desc">
+          Rank candidates by verified technical skills and semantic context, audit resume structure, and generate ATS-ready profiles from one workspace.
+        </p>
+
+        <div class="hero-cta-row">
+          <button type="button" class="btn-hero-primary" onclick="scrollToAnchor('#workspaceAnchor')">
+            <span data-i18n="hero_cta_screen">Start Screening</span>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+          <button type="button" class="btn-hero-secondary" onclick="scrollToCvBuilder()">
+            <span data-i18n="hero_cta_builder">Build ATS Resume</span>
+          </button>
+        </div>
+
+        <div class="hero-metrics-strip">
+          <div class="hero-metric">
+            <span class="metric-val mono-readout">80 / 20</span>
+            <span class="metric-label" data-i18n="metric_weights">Skill to Context Weight</span>
+          </div>
+          <div class="hero-metric-divider" aria-hidden="true"></div>
+          <div class="hero-metric">
+            <span class="metric-val mono-readout">EN · AR</span>
+            <span class="metric-label" data-i18n="metric_voice">Bilingual Voice &amp; ATS</span>
+          </div>
+          <div class="hero-metric-divider" aria-hidden="true"></div>
+          <div class="hero-metric">
+            <span class="metric-val mono-readout">PDF · DOCX</span>
+            <span class="metric-label" data-i18n="metric_formats">Validated Parsing</span>
+          </div>
+        </div>
       </div>
-      <div class="preset-buttons" id="presetButtons">
-        <button type="button" class="preset-btn" id="presetBtnDE" onclick="loadPreset('data-engineer')">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-            <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
-            <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
-            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
-          </svg>
-          <span>Data Engineer (Spark/ETL)</span>
-        </button>
-        <button type="button" class="preset-btn" id="presetBtnML" onclick="loadPreset('ml-python')">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="4 17 10 11 4 5"></polyline>
-            <line x1="12" y1="19" x2="20" y2="19"></line>
-          </svg>
-          <span>Python & Machine Learning</span>
-        </button>
-        <button type="button" class="preset-btn" id="presetBtnReact" onclick="loadPreset('frontend-react')">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-            <polyline points="2 17 12 22 22 17"></polyline>
-            <polyline points="2 12 12 17 22 12"></polyline>
-          </svg>
-          <span>Frontend React Developer</span>
-        </button>
-        <button type="button" class="preset-btn secondary" id="presetBtnClear" onclick="clearAll()">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="1 4 1 10 7 10"></polyline>
-            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
-          </svg>
-          <span>Clear All</span>
-        </button>
-        <button type="button" class="preset-btn builder-jump-btn" id="btnJumpCvBuilder" onclick="scrollToCvBuilder()" title="النزول مباشرة إلى قسم إنشاء السيرة الذاتية من الصفر">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+
+      <!-- Scroll-Driven Live NLP Pipeline Telemetry Card -->
+      <div class="hero-pipeline-stage" id="heroPipelineStage">
+        <div class="pipeline-card">
+          <div class="pipeline-card-top">
+            <span class="mono-readout pipeline-tag" data-i18n="pipeline_header">CALIBRATED SCORING PIPELINE</span>
+            <span class="mono-readout pipeline-progress-pct" id="heroPipelinePct">01 / 04</span>
+          </div>
+
+          <div class="pipeline-track-wrap">
+            <div class="pipeline-track-rail" aria-hidden="true">
+              <div class="pipeline-track-fill" id="heroPipelineFill"></div>
+            </div>
+
+            <div class="pipeline-nodes">
+              <div class="pipeline-node is-active" data-step="0">
+                <span class="node-index mono-readout">01</span>
+                <div class="node-copy">
+                  <strong data-i18n="pipe_1_title">Job Specification</strong>
+                  <span data-i18n="pipe_1_sub">Extract competencies, weights, and stack requirements</span>
+                </div>
+              </div>
+              <div class="pipeline-node" data-step="1">
+                <span class="node-index mono-readout">02</span>
+                <div class="node-copy">
+                  <strong data-i18n="pipe_2_title">Parse &amp; Negation Check</strong>
+                  <span data-i18n="pipe_2_sub">Porter stemming with automatic disclaimer detection</span>
+                </div>
+              </div>
+              <div class="pipeline-node" data-step="2">
+                <span class="node-index mono-readout">03</span>
+                <div class="node-copy">
+                  <strong data-i18n="pipe_3_title">Calibrated Leaderboard</strong>
+                  <span data-i18n="pipe_3_sub">Ranked match tiers and targeted interview kits</span>
+                </div>
+              </div>
+              <div class="pipeline-node" data-step="3">
+                <span class="node-index mono-readout">04</span>
+                <div class="node-copy">
+                  <strong data-i18n="pipe_4_title">ATS Resume Studio</strong>
+                  <span data-i18n="pipe_4_sub">Build and export clean DOCX resumes from scratch</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pipeline-footer">
+            <span class="mono-readout" data-i18n="pipe_scroll_hint">SCROLL TO ENTER WORKSPACE</span>
+            <button type="button" class="pipeline-scroll-cue" onclick="scrollToAnchor('#workspaceAnchor')" aria-label="Scroll to workspace">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Solid Apron Handoff into Light Workspace -->
+    <div class="hero-apron" aria-hidden="true"></div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- Light Paper Workspace                                                 -->
+  <!-- ===================================================================== -->
+  <div class="workspace-shell" id="workspaceAnchor">
+    <div class="app-container">
+
+      <!-- Presets & Quick Action Bar -->
+      <section class="toolbar-section" data-reveal style="--i: 0">
+        <div class="preset-label-wrap">
+          <svg class="toolbar-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
             <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
           </svg>
-          <span>⚡ صانع الـ CV من الصفر [4]</span>
-        </button>
-        <button type="button" class="preset-btn tutorial-btn" id="btnVoiceTutorial" onclick="openVoiceTutorial()" title="Listen to Voice Tutorial Guide">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
-            <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
-          </svg>
-          <span>Voice Tutorial</span>
-        </button>
-      </div>
-    </section>
-
-    <!-- Voice Intelligence Panel -->
-    <section class="card voice-screener-card" id="voiceCard">
-      <div class="card-header voice-header">
-        <div class="card-title">
-          <div class="card-icon-badge">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
-              <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
-              <line x1="12" y1="19" x2="12" y2="23"></line>
-              <line x1="8" y1="23" x2="16" y2="23"></line>
-            </svg>
-          </div>
-          <div>
-            <h2>Voice Screener & Audio Assistant</h2>
-            <p class="voice-subtitle">Interactive speech-to-text screening with automated voice evaluation playback</p>
-          </div>
+          <span class="preset-label" data-i18n="presets_label">Job Presets</span>
         </div>
-        <div class="voice-controls-top">
-          <button type="button" class="btn-voice-tutorial-banner" onclick="openVoiceTutorial()" title="Open Bilingual Voice Guide">
+        <div class="preset-buttons" id="presetButtons">
+          <button type="button" class="preset-btn" id="presetBtnDE" onclick="loadPreset('data-engineer')">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
-              <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
+              <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+              <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+              <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
             </svg>
-            <span>Voice Guide</span>
+            <span data-i18n="preset_de">Data Engineer (Spark/ETL)</span>
           </button>
-          <div class="voice-lang-select-wrap">
-            <label for="voiceLangSelect" class="lang-label">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="10"></circle>
-                <line x1="2" y1="12" x2="22" y2="12"></line>
-                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-              </svg>
-              <span>Language:</span>
-            </label>
-            <select id="voiceLangSelect" class="lang-select">
-              <option value="auto" selected>Auto (English / Arabic)</option>
-              <option value="en">English (US)</option>
-              <option value="ar">Arabic (العربية)</option>
-            </select>
-          </div>
-          <label class="autoplay-toggle">
-            <input type="checkbox" id="autoPlayVoiceToggle" checked>
-            <span class="toggle-slider"></span>
-            <span class="toggle-text">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-              </svg>
-              Auto-Play Audio Reply
-            </span>
-          </label>
+          <button type="button" class="preset-btn" id="presetBtnML" onclick="loadPreset('ml-python')">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="4 17 10 11 4 5"></polyline>
+              <line x1="12" y1="19" x2="20" y2="19"></line>
+            </svg>
+            <span data-i18n="preset_ml">Python &amp; Machine Learning</span>
+          </button>
+          <button type="button" class="preset-btn" id="presetBtnReact" onclick="loadPreset('frontend-react')">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+              <polyline points="2 17 12 22 22 17"></polyline>
+              <polyline points="2 12 12 17 22 12"></polyline>
+            </svg>
+            <span data-i18n="preset_react">Frontend React Developer</span>
+          </button>
+          <button type="button" class="preset-btn secondary" id="presetBtnClear" onclick="clearAll()">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="1 4 1 10 7 10"></polyline>
+              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+            </svg>
+            <span data-i18n="preset_clear">Clear All</span>
+          </button>
+          <button type="button" class="preset-btn accent-outline" id="btnJumpCvBuilder" onclick="scrollToCvBuilder()">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+            </svg>
+            <span data-i18n="preset_builder">Step 4: Resume Builder</span>
+          </button>
         </div>
-      </div>
+      </section>
 
-      <div class="card-body voice-body">
-        <div class="voice-interaction-bar">
-          <!-- Main Record Button -->
-          <button type="button" class="btn-voice-record" id="btnVoiceRecord" onclick="toggleVoiceRecording()">
-            <span class="mic-icon" id="voiceMicIcon">
-              <svg class="icon-record-mic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+      <!-- Compact / Collapsible Voice Intelligence Bar -->
+      <section class="card voice-screener-card" id="voiceCard" data-reveal style="--i: 1">
+        <div class="card-header voice-header">
+          <div class="card-title">
+            <div class="card-icon-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
                 <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
                 <line x1="12" y1="19" x2="12" y2="23"></line>
                 <line x1="8" y1="23" x2="16" y2="23"></line>
               </svg>
-            </span>
-            <span class="record-text" id="voiceRecordText">Start Voice Recording</span>
-            <span class="record-timer" id="voiceTimer" style="display:none;">00:00</span>
-          </button>
-
-          <!-- Upload Audio File Button -->
-          <div class="audio-upload-wrap">
-            <input type="file" id="audioFileInput" accept="audio/*,.wav,.mp3,.ogg,.m4a,.webm" style="display:none;" onchange="handleAudioUpload(event)">
-            <button type="button" class="btn-audio-upload" id="btnAudioUpload" onclick="document.getElementById('audioFileInput').click()">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                <polyline points="17 8 12 3 7 8"></polyline>
-                <line x1="12" y1="3" x2="12" y2="15"></line>
-              </svg>
-              <span>Upload Audio File</span>
-            </button>
+            </div>
+            <div>
+              <h2 data-i18n="voice_title">Voice Screener &amp; Audio Assistant</h2>
+              <p class="voice-subtitle" data-i18n="voice_subtitle">Speak commands or upload audio to screen candidates</p>
+            </div>
           </div>
 
-          <!-- Quick Speech Prompts -->
-          <div class="voice-quick-prompts">
-            <span class="quick-title">Quick Commands:</span>
-            <button type="button" class="prompt-chip" onclick="simulateVoiceQuery('Screen the resumes and find the top candidate')">
-              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
-              <span>"Screen candidates"</span>
+          <div class="voice-compact-actions">
+            <button type="button" class="btn-voice-record" id="btnVoiceRecord" onclick="toggleVoiceRecording()">
+              <span class="mic-icon" id="voiceMicIcon">
+                <svg class="icon-record-mic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                  <line x1="12" y1="19" x2="12" y2="23"></line>
+                  <line x1="8" y1="23" x2="16" y2="23"></line>
+                </svg>
+              </span>
+              <span class="record-text" id="voiceRecordText" data-i18n="voice_record">Start Recording</span>
+              <span class="record-timer mono-readout" id="voiceTimer" style="display:none;">00:00</span>
             </button>
-            <button type="button" class="prompt-chip" onclick="simulateVoiceQuery('Load Data Engineer preset')">
-              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
-              <span>"Load Data Engineer"</span>
-            </button>
-            <button type="button" class="prompt-chip" onclick="simulateVoiceQuery('افرز المرشحين ومين أفضل واحد؟')">
-              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-              <span>"افرز المرشحين"</span>
-            </button>
-          </div>
-        </div>
 
-        <!-- Live Audio Waveform Animation while recording -->
-        <div class="recording-visualizer" id="recordingVisualizer" style="display: none;">
-          <div class="recording-indicator">
-            <span class="red-pulse-dot"></span>
-            <span id="recordingStatusText">Recording in progress. Speak clearly...</span>
-          </div>
-          <div class="sound-wave-bars">
-            <span class="bar bar-1"></span>
-            <span class="bar bar-2"></span>
-            <span class="bar bar-3"></span>
-            <span class="bar bar-4"></span>
-            <span class="bar bar-5"></span>
-            <span class="bar bar-6"></span>
-            <span class="bar bar-7"></span>
-            <span class="bar bar-8"></span>
-          </div>
-        </div>
-
-        <!-- Voice Conversation Box -->
-        <div class="voice-conversation-box" id="voiceConversationBox" style="display: none;">
-          <!-- User Record Bubble -->
-          <div class="voice-bubble user-bubble" id="userVoiceBubble">
-            <div class="bubble-header">
-              <div class="bubble-identity">
+            <div class="audio-upload-wrap">
+              <input type="file" id="audioFileInput" accept="audio/*,.wav,.mp3,.ogg,.m4a,.webm" style="display:none;" onchange="handleAudioUpload(event)">
+              <button type="button" class="btn-audio-upload" id="btnAudioUpload" onclick="document.getElementById('audioFileInput').click()">
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                  <circle cx="12" cy="7" r="4"></circle>
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
                 </svg>
-                <span class="bubble-role">User Audio Input:</span>
-              </div>
-              <span class="bubble-time" id="userBubbleTime">Just now</span>
-            </div>
-            <div class="bubble-content">
-              <p class="transcript-text" id="userTranscriptText">Transcribing your speech...</p>
-              <audio id="userAudioPlayer" controls class="custom-audio-player" style="display:none;"></audio>
-            </div>
-          </div>
-
-          <!-- System Voice Response Bubble -->
-          <div class="voice-bubble ai-bubble" id="aiVoiceBubble">
-            <div class="bubble-header">
-              <div class="bubble-identity">
-                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
-                  <rect x="3" y="11" width="18" height="10" rx="2"></rect>
-                  <circle cx="12" cy="5" r="2"></circle>
-                  <path d="M12 7v4"></path>
-                  <line x1="8" y1="16" x2="8" y2="16"></line>
-                  <line x1="16" y1="16" x2="16" y2="16"></line>
-                </svg>
-                <span class="bubble-role">System Audio Response:</span>
-              </div>
-              <span class="action-tag" id="voiceActionTag">Screening Complete</span>
-            </div>
-            <div class="bubble-content">
-              <p class="transcript-text ai-transcript" id="aiTranscriptText">Analyzing candidate profiles...</p>
-              
-              <!-- Built-in Voice Response Player -->
-              <div class="audio-response-player-wrap" id="aiPlayerWrap">
-                <audio id="aiAudioPlayer" class="ai-audio-element"></audio>
-                <div class="ai-player-controls">
-                  <button type="button" class="btn-play-pause" id="btnPlayPauseAi" onclick="togglePlayAiAudio()">
-                    <span id="playPauseIcon">
-                      <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
-                        <polygon points="5 3 19 12 5 21 5 3"></polygon>
-                      </svg>
-                    </span>
-                    <span class="play-label-text">Play Audio Response</span>
-                  </button>
-                  <button type="button" class="btn-replay" id="btnReplayAi" onclick="replayAiAudio()" title="Replay">
-                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-                      <polyline points="1 4 1 10 7 10"></polyline>
-                      <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
-                    </svg>
-                    <span>Replay</span>
-                  </button>
-                  <div class="audio-wave-anim" id="aiWaveAnim">
-                    <span class="wave-bar"></span>
-                    <span class="wave-bar"></span>
-                    <span class="wave-bar"></span>
-                    <span class="wave-bar"></span>
-                    <span class="wave-bar"></span>
-                  </div>
-                  <span class="audio-time-label" id="aiAudioTime">0:00</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Main Workspace Grid -->
-    <main class="workspace-grid">
-      <!-- Left Column: Input Forms -->
-      <section class="card input-card">
-        <!-- Step 1: Job Description -->
-        <div class="card-header">
-          <div class="card-title">
-            <span class="step-num">1</span>
-            <h2>Job Description</h2>
-          </div>
-          <button type="button" class="btn-dictate-mini" id="btnDictateJob" onclick="dictateField('jobDescription')" title="Dictate Job Requirements">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
-              <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
-              <line x1="12" y1="19" x2="12" y2="23"></line>
-              <line x1="8" y1="23" x2="16" y2="23"></line>
-            </svg>
-            <span class="btn-dictate-text">Dictate Requirements</span>
-          </button>
-        </div>
-        <div class="card-body">
-          <label for="jobDescription" class="field-label">
-            Target Competencies & Requirements
-          </label>
-          <textarea 
-            id="jobDescription" 
-            class="textarea-custom" 
-            rows="6" 
-            placeholder="Paste or write target job requirements (e.g., Python, SQL, Apache Spark, Airflow, Kafka, REST APIs, Docker, CI/CD)..."
-          ></textarea>
-        </div>
-
-        <div class="card-divider"></div>
-
-        <!-- Step 2: Candidate Resumes -->
-        <div class="card-header">
-          <div class="card-title">
-            <span class="step-num">2</span>
-            <h2>Candidate Resumes</h2>
-          </div>
-          <div class="tab-switch">
-            <button class="tab-btn active" id="tabTextBtn" onclick="switchCandidateTab('text')">
-              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
-              <span>Text Input</span>
-            </button>
-            <button class="tab-btn" id="tabUploadBtn" onclick="switchCandidateTab('upload')">
-              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-              <span>Upload Files (.pdf, .docx, .txt)</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="card-body">
-          <!-- Text Candidates Mode -->
-          <div id="tabTextContent" class="tab-pane active">
-            <div id="candidatesList" class="candidates-list">
-              <!-- Dynamically populated candidate items -->
-            </div>
-            <button type="button" class="btn-add-candidate" id="btnAddCandidate" onclick="addCandidateRow()">
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-              <span>Add Another Candidate</span>
-            </button>
-          </div>
-
-          <!-- File Upload Mode -->
-          <div id="tabUploadContent" class="tab-pane">
-            <div class="upload-dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
-              <input type="file" id="fileInput" multiple accept=".pdf,.docx,.txt" style="display:none;" onchange="handleFileSelect(event)">
-              <div class="dropzone-content">
-                <div class="dropzone-icon-wrap">
-                  <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.75">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                    <polyline points="17 8 12 3 7 8"></polyline>
-                    <line x1="12" y1="3" x2="12" y2="15"></line>
-                  </svg>
-                </div>
-                <p class="dropzone-text"><strong>Click to browse</strong> or drag & drop resume files</p>
-                <span class="dropzone-hint">Supported formats: PDF (.pdf), Microsoft Word (.docx), Plain Text (.txt)</span>
-              </div>
-            </div>
-            <div id="selectedFilesList" class="files-preview-list"></div>
-          </div>
-
-          <!-- Screen Action Button -->
-          <div class="action-bar">
-            <button type="button" class="btn-primary" id="btnRunScreening" onclick="runScreening()">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
-                <polygon points="5 3 19 12 5 21 5 3"></polygon>
-              </svg>
-              <span class="btn-text">Screen & Rank Resumes</span>
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- Right Column: Results Dashboard -->
-      <section class="card results-card" id="resultsSection">
-        <div class="card-header">
-          <div class="card-title">
-            <span class="step-num">3</span>
-            <h2>Screening Results & Leaderboard</h2>
-          </div>
-          <div id="resultsMeta" class="results-meta"></div>
-        </div>
-
-        <div class="card-body">
-          <!-- Loading State -->
-          <div id="loadingState" class="state-container" style="display: none;">
-            <div class="spinner"></div>
-            <p>Evaluating candidates with Sublinear TF-IDF & Porter Stemming Root Analysis...</p>
-          </div>
-
-          <!-- Empty State -->
-          <div id="emptyState" class="state-container">
-            <div class="empty-graphic">
-              <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                <circle cx="11" cy="14" r="3"></circle>
-                <line x1="13.5" y1="16.5" x2="17" y2="20"></line>
-                <polyline points="14 2 14 8 20 8"></polyline>
-              </svg>
-            </div>
-            <h3>No Screening Results Yet</h3>
-            <p>Select a job preset above or enter candidate resumes, or record your voice requirements, then click <strong>"Screen & Rank Resumes"</strong> to view ranked results and competency breakdowns.</p>
-          </div>
-
-          <!-- Results Container -->
-          <div id="resultsContainer" style="display: none;">
-            <!-- Top Winner Showcase Banner -->
-            <div class="winner-banner" id="winnerBanner">
-              <div class="winner-trophy">
-                <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="12" cy="8" r="7"></circle>
-                  <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline>
-                </svg>
-              </div>
-              <div class="winner-info">
-                <span class="winner-label">Top Ranked Candidate</span>
-                <h3 class="winner-name" id="winnerName">Candidate Name</h3>
-                <span class="winner-score" id="winnerScore">92.5% Match</span>
-              </div>
-              <button type="button" class="btn-speak-winner" id="btnSpeakWinner" onclick="speakCurrentWinner()" title="Listen to candidate review">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-                </svg>
-                <span>Speak Review</span>
+                <span data-i18n="voice_upload">Upload Audio</span>
               </button>
             </div>
 
-            <!-- Ranked Candidates List -->
-            <div class="rank-list" id="rankList">
-              <!-- Rendered rank cards -->
+            <button type="button" class="btn-voice-drawer-toggle" id="btnToggleVoiceDrawer" onclick="toggleVoiceDrawer()" aria-expanded="false" aria-controls="voiceDrawerBody">
+              <span id="voiceDrawerToggleLabel" data-i18n="voice_options">Options &amp; Commands</span>
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="card-body voice-body is-collapsed" id="voiceDrawerBody">
+          <div class="voice-interaction-bar">
+            <div class="voice-controls-top">
+              <button type="button" class="btn-voice-tutorial-banner" onclick="openVoiceTutorial()">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
+                  <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
+                </svg>
+                <span data-i18n="voice_guide_btn">Voice Guide</span>
+              </button>
+
+              <div class="voice-lang-select-wrap">
+                <label for="voiceLangSelect" class="lang-label">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="2" y1="12" x2="22" y2="12"></line>
+                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                  </svg>
+                  <span data-i18n="voice_lang_label">Language</span>
+                </label>
+                <select id="voiceLangSelect" class="lang-select">
+                  <option value="auto" selected>Auto (EN / AR)</option>
+                  <option value="en">English (US)</option>
+                  <option value="ar">Arabic</option>
+                </select>
+              </div>
+
+              <label class="autoplay-toggle">
+                <input type="checkbox" id="autoPlayVoiceToggle" checked>
+                <span class="toggle-slider"></span>
+                <span class="toggle-text">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                  </svg>
+                  <span data-i18n="voice_autoplay">Auto-Play Reply</span>
+                </span>
+              </label>
             </div>
 
-            <!-- Excluded / Rejected Non-CV Files Section -->
-            <div class="rejected-section" id="rejectedSection" style="display: none;">
-              <div class="rejected-header">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-                  <circle cx="12" cy="12" r="10"></circle>
-                  <line x1="15" y1="9" x2="9" y2="15"></line>
-                  <line x1="9" y1="9" x2="15" y2="15"></line>
-                </svg>
-                <h4>الملفات المستبعدة (غير مطابقة لهيكل السيرة الذاتية):</h4>
+            <!-- Quick Speech Prompts -->
+            <div class="voice-quick-prompts">
+              <span class="quick-title" data-i18n="voice_quick_title">Quick Commands</span>
+              <button type="button" class="prompt-chip" onclick="simulateVoiceQuery('Screen the resumes and find the top candidate')">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                <span>Screen candidates</span>
+              </button>
+              <button type="button" class="prompt-chip" onclick="simulateVoiceQuery('Load Data Engineer preset')">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
+                <span>Load Data Engineer</span>
+              </button>
+              <button type="button" class="prompt-chip" onclick="simulateVoiceQuery('افرز المرشحين ومين أفضل واحد؟')">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                <span>افرز المرشحين</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Live Audio Waveform Animation while recording -->
+          <div class="recording-visualizer" id="recordingVisualizer" style="display: none;">
+            <div class="recording-indicator">
+              <span class="red-pulse-dot"></span>
+              <span id="recordingStatusText">Recording in progress. Speak clearly...</span>
+            </div>
+            <div class="sound-wave-bars">
+              <span class="bar bar-1"></span>
+              <span class="bar bar-2"></span>
+              <span class="bar bar-3"></span>
+              <span class="bar bar-4"></span>
+              <span class="bar bar-5"></span>
+              <span class="bar bar-6"></span>
+              <span class="bar bar-7"></span>
+              <span class="bar bar-8"></span>
+            </div>
+          </div>
+
+          <!-- Voice Conversation Box -->
+          <div class="voice-conversation-box" id="voiceConversationBox" style="display: none;">
+            <div class="voice-bubble user-bubble" id="userVoiceBubble">
+              <div class="bubble-header">
+                <div class="bubble-identity">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                  </svg>
+                  <span class="bubble-role" data-i18n="voice_user_label">User Audio Input</span>
+                </div>
+                <span class="bubble-time mono-readout" id="userBubbleTime">Just now</span>
               </div>
-              <div class="rejected-list" id="rejectedList">
-                <!-- Rendered rejected cards -->
+              <div class="bubble-content">
+                <p class="transcript-text" id="userTranscriptText">Transcribing speech...</p>
+                <audio id="userAudioPlayer" controls class="custom-audio-player" style="display:none;"></audio>
+              </div>
+            </div>
+
+            <div class="voice-bubble ai-bubble" id="aiVoiceBubble">
+              <div class="bubble-header">
+                <div class="bubble-identity">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="11" width="18" height="10" rx="2"></rect>
+                    <circle cx="12" cy="5" r="2"></circle>
+                    <path d="M12 7v4"></path>
+                  </svg>
+                  <span class="bubble-role" data-i18n="voice_ai_label">System Audio Response</span>
+                </div>
+                <span class="action-tag mono-readout" id="voiceActionTag">SCREENING COMPLETE</span>
+              </div>
+              <div class="bubble-content">
+                <p class="transcript-text ai-transcript" id="aiTranscriptText">Analyzing candidate profiles...</p>
+
+                <div class="audio-response-player-wrap" id="aiPlayerWrap">
+                  <audio id="aiAudioPlayer" class="ai-audio-element"></audio>
+                  <div class="ai-player-controls">
+                    <button type="button" class="btn-play-pause" id="btnPlayPauseAi" onclick="togglePlayAiAudio()">
+                      <span id="playPauseIcon">
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
+                          <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                        </svg>
+                      </span>
+                      <span class="play-label-text" data-i18n="voice_play_reply">Play Audio Response</span>
+                    </button>
+                    <button type="button" class="btn-replay" id="btnReplayAi" onclick="replayAiAudio()" title="Replay">
+                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="1 4 1 10 7 10"></polyline>
+                        <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                      </svg>
+                      <span data-i18n="voice_replay">Replay</span>
+                    </button>
+                    <div class="audio-wave-anim" id="aiWaveAnim">
+                      <span class="wave-bar"></span>
+                      <span class="wave-bar"></span>
+                      <span class="wave-bar"></span>
+                      <span class="wave-bar"></span>
+                      <span class="wave-bar"></span>
+                    </div>
+                    <span class="audio-time-label mono-readout" id="aiAudioTime">0:00</span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </section>
-    </main>
 
-    <!-- ================================================================= -->
-    <!-- Step 4: AI Resume Builder from Scratch (صانع السيرة الذاتية الذكي) -->
-    <!-- ================================================================= -->
-    <section class="card cv-builder-card" id="cvBuilderSection">
-      <div class="card-header" style="flex-wrap: wrap; gap: 10px;">
-        <div class="card-title">
-          <span class="step-num">4</span>
-          <div>
-            <h2>AI Resume Builder (صانع السيرة الذاتية الذكي من الصفر)</h2>
-            <div class="builder-header-desc">أنشئ سيرة ذاتية احترافية متوافقة مع أنظمة الـ ATS وتستهدف أي دور وظيفي بضغطة زر واحدة</div>
+      <!-- Main Workspace Grid (Steps 1-3) -->
+      <main class="workspace-grid">
+        <!-- Left Column: Step 1 & Step 2 -->
+        <section class="card input-card" data-reveal style="--i: 2">
+          <!-- Step 1: Job Description -->
+          <div class="card-header">
+            <div class="card-title">
+              <span class="step-num mono-readout">1</span>
+              <h2 data-i18n="step1_title">Job Description</h2>
+            </div>
+            <button type="button" class="btn-dictate-mini" id="btnDictateJob" onclick="dictateField('jobDescription')">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                <line x1="12" y1="19" x2="12" y2="23"></line>
+                <line x1="8" y1="23" x2="16" y2="23"></line>
+              </svg>
+              <span class="btn-dictate-text" data-i18n="btn_dictate_req">Dictate</span>
+            </button>
           </div>
-        </div>
-        <div style="display: flex; gap: 8px; align-items: center;">
-          <button type="button" class="btn-autofill-job" onclick="autofillBuilderFromJob()" title="Autofill Target Role and Required Skills from Step 1">
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
-              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-            </svg>
-            <span>⚡ استيراد مهارات الوظيفة تلقائياً (Autofill from Step 1)</span>
-          </button>
-          <select id="builderLangSelect" class="builder-select" style="width: auto; padding: 4px 8px; font-size: 0.8rem;">
-            <option value="en" selected>English CV (ATS Standard)</option>
-            <option value="ar">سيرة ذاتية بالعربية</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="builder-workspace">
-        <!-- Left: Guided Input Form -->
-        <div class="builder-form-panel">
-          <div class="form-row-2">
-            <div class="form-group-builder">
-              <label for="builderFullName">Full Name (الاسم الكامل):</label>
-              <input type="text" id="builderFullName" class="builder-input" placeholder="e.g. Mazen Abd Elraheem" value="Mazen Abd Elraheem">
-            </div>
-            <div class="form-group-builder">
-              <label for="builderTargetRole">Target Role (المسمى الوظيفي المستهدف):</label>
-              <input type="text" id="builderTargetRole" class="builder-input" placeholder="e.g. Senior Data Engineer" value="Data Engineer">
-            </div>
+          <div class="card-body">
+            <label for="jobDescription" class="field-label" data-i18n="step1_label">
+              Target Competencies &amp; Requirements
+            </label>
+            <textarea
+              id="jobDescription"
+              class="textarea-custom"
+              rows="6"
+              data-i18n-placeholder="step1_placeholder"
+              placeholder="Paste or write target job requirements (e.g., Python, SQL, Apache Spark, Airflow, Kafka, Docker)..."
+            ></textarea>
           </div>
 
-          <div class="form-row-2">
-            <div class="form-group-builder">
-              <label for="builderEmail">Email (البريد الإلكتروني):</label>
-              <input type="email" id="builderEmail" class="builder-input" placeholder="mazen@example.com" value="mazen.engineer@example.com">
-            </div>
-            <div class="form-group-builder">
-              <label for="builderPhone">Phone (رقم الهاتف):</label>
-              <input type="text" id="builderPhone" class="builder-input" placeholder="+1 (555) 019-2834" value="+1 (555) 019-2834">
-            </div>
-          </div>
+          <div class="card-divider"></div>
 
-          <div class="form-row-2">
-            <div class="form-group-builder">
-              <label for="builderSeniority">Seniority Level (المستوى الوظيفي):</label>
-              <select id="builderSeniority" class="builder-select">
-                <option value="Senior" selected>Senior (متقدم 4+ سنوات)</option>
-                <option value="Mid-Level">Mid-Level (متوسط 2-4 سنوات)</option>
-                <option value="Junior / Entry">Junior / Entry Level (مبتدئ / حديث تخرج)</option>
-                <option value="Lead / Staff">Lead / Principal (قائد فريق تقني)</option>
-              </select>
+          <!-- Step 2: Candidate Resumes -->
+          <div class="card-header card-header-wrap">
+            <div class="card-title">
+              <span class="step-num mono-readout">2</span>
+              <h2 data-i18n="step2_title">Candidate Resumes</h2>
             </div>
-            <div class="form-group-builder">
-              <label for="builderLocation">Location (المدينة / الدولة):</label>
-              <input type="text" id="builderLocation" class="builder-input" placeholder="e.g. Cairo, Egypt or Remote" value="Cairo, Egypt">
+            <div class="tab-switch">
+              <button type="button" class="tab-btn active" id="tabTextBtn" onclick="switchCandidateTab('text')">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                <span data-i18n="tab_text">Text Input</span>
+              </button>
+              <button type="button" class="tab-btn" id="tabUploadBtn" onclick="switchCandidateTab('upload')">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                <span data-i18n="tab_upload">Upload Files</span>
+              </button>
             </div>
           </div>
 
-          <div class="form-group-builder">
-            <label for="builderSkills">Key Technical Skills & Tools (المهارات والأدوات التقنية):</label>
-            <textarea id="builderSkills" class="builder-textarea" rows="2" placeholder="e.g. Python, SQL, Apache Spark, Airflow, Kafka, AWS, Docker, Git">Python, SQL, PySpark, Apache Airflow, Kafka, PostgreSQL, AWS, Docker, Git</textarea>
-          </div>
+          <div class="card-body">
+            <!-- Text Candidates Mode -->
+            <div id="tabTextContent" class="tab-pane active">
+              <div id="candidatesList" class="candidates-list"></div>
+              <button type="button" class="btn-add-candidate" id="btnAddCandidate" onclick="addCandidateRow()">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                <span data-i18n="btn_add_candidate">Add Another Candidate</span>
+              </button>
+            </div>
 
-          <div class="form-group-builder">
-            <label for="builderEducation">Education & Degree (التعليم والمؤهل الأكاديمي):</label>
-            <input type="text" id="builderEducation" class="builder-input" placeholder="e.g. B.Sc. in Computer Science - Cairo University (2021)" value="B.Sc. in Computer Science & Information Systems - Cairo University">
-          </div>
+            <!-- File Upload Mode -->
+            <div id="tabUploadContent" class="tab-pane">
+              <div class="upload-dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
+                <input type="file" id="fileInput" multiple accept=".pdf,.docx,.txt" style="display:none;" onchange="handleFileSelect(event)">
+                <div class="dropzone-content">
+                  <div class="dropzone-icon-wrap">
+                    <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.75">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="17 8 12 3 7 8"></polyline>
+                      <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                  </div>
+                  <p class="dropzone-text" data-i18n-html="dropzone_text"><strong>Click to browse</strong> or drag and drop resume files</p>
+                  <span class="dropzone-hint" data-i18n="dropzone_hint">Supported: PDF (.pdf), Word (.docx), Text (.txt)</span>
+                </div>
+              </div>
+              <div id="selectedFilesList" class="files-preview-list"></div>
+            </div>
 
-          <div class="form-group-builder">
-            <label for="builderRawNotes">Achievements / Project Highlights (إنجازات أو ملاحظات إضافية - اختياري):</label>
-            <textarea id="builderRawNotes" class="builder-textarea" rows="2" placeholder="e.g. Led migration of monolithic database to distributed streaming pipeline, built automated reporting system..."></textarea>
-          </div>
-
-          <button type="button" class="btn-generate-cv-main" id="btnGenerateCvMain" onclick="handleGenerateCvSubmit()">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2">
-              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-            </svg>
-            <span>🚀 إنشاء السيرة الذاتية من الصفر (Generate ATS Resume)</span>
-          </button>
-        </div>
-
-        <!-- Right: Live Preview & Action Hub -->
-        <div class="builder-preview-panel" id="builderPreviewPanel">
-          <div class="builder-empty-preview" id="builderEmptyPreview">
-            <div class="builder-empty-icon">📄</div>
-            <h4 style="margin: 0 0 6px; color: var(--navy-900);">No Resume Generated Yet</h4>
-            <p style="margin: 0; font-size: 0.85rem; max-width: 320px;">
-              Fill in your details on the left, or click <strong>"استيراد مهارات الوظيفة"</strong> to craft a bespoke ATS-ready CV instantly.
-            </p>
-          </div>
-
-          <div class="builder-active-preview" id="builderActivePreview" style="display: none;">
-            <div class="preview-action-toolbar">
-              <button type="button" class="btn-screen-direct" onclick="injectAndScreenGeneratedCv()" title="Inject into Step 2 and run screening instantly">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5">
+            <!-- Screen Action Button -->
+            <div class="action-bar">
+              <button type="button" class="btn-primary" id="btnRunScreening" onclick="runScreening()">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2">
                   <polygon points="5 3 19 12 5 21 5 3"></polygon>
                 </svg>
-                <span>🚀 إرسال للفحص التلقائي في الخطوة 2</span>
+                <span class="btn-text" data-i18n="btn_screen">Screen &amp; Rank Resumes</span>
               </button>
+            </div>
+          </div>
+        </section>
 
-              <div style="display: flex; gap: 6px; align-items: center;">
-                <button type="button" class="btn-preview-export" onclick="exportGeneratedCvDocx()" title="Download as Microsoft Word document">
-                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                    <polyline points="14 2 14 8 20 8"></polyline>
-                  </svg>
-                  <span>Word (.docx)</span>
-                </button>
-                <button type="button" class="btn-preview-export" onclick="copyGeneratedCvText()" title="Copy Clean Text to Clipboard">
-                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
-                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                  </svg>
-                  <span>نسخ (Copy)</span>
-                </button>
+        <!-- Right Column: Step 3 Results Dashboard -->
+        <section class="card results-card" id="resultsSection" data-reveal style="--i: 3">
+          <div class="card-header">
+            <div class="card-title">
+              <span class="step-num mono-readout">3</span>
+              <h2 data-i18n="step3_title">Screening Results &amp; Leaderboard</h2>
+            </div>
+            <div id="resultsMeta" class="results-meta mono-readout"></div>
+          </div>
+
+          <div class="card-body">
+            <!-- Animated Skeleton Pulse Loader -->
+            <div id="loadingState" class="skeleton-loader-wrap" style="display: none;" aria-live="polite">
+              <div class="skeleton-banner">
+                <div class="skeleton-box skeleton-avatar"></div>
+                <div class="skeleton-lines">
+                  <div class="skeleton-box skeleton-line w-40"></div>
+                  <div class="skeleton-box skeleton-line w-70"></div>
+                </div>
               </div>
+              <div class="skeleton-card">
+                <div class="skeleton-box skeleton-line w-55"></div>
+                <div class="skeleton-box skeleton-bar"></div>
+                <div class="skeleton-chips">
+                  <div class="skeleton-box skeleton-chip"></div>
+                  <div class="skeleton-box skeleton-chip"></div>
+                  <div class="skeleton-box skeleton-chip"></div>
+                </div>
+              </div>
+              <div class="skeleton-card">
+                <div class="skeleton-box skeleton-line w-45"></div>
+                <div class="skeleton-box skeleton-bar"></div>
+                <div class="skeleton-chips">
+                  <div class="skeleton-box skeleton-chip"></div>
+                  <div class="skeleton-box skeleton-chip"></div>
+                </div>
+              </div>
+              <p class="skeleton-caption" data-i18n="loading_text">Evaluating candidates with Sublinear TF-IDF &amp; Porter Stemming...</p>
             </div>
 
-            <!-- Formatted Paper Document Preview -->
-            <div class="cv-paper-preview" id="cvPaperPreview"></div>
+            <!-- Empty State -->
+            <div id="emptyState" class="state-container">
+              <div class="empty-graphic">
+                <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <circle cx="11" cy="14" r="3"></circle>
+                  <line x1="13.5" y1="16.5" x2="17" y2="20"></line>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                </svg>
+              </div>
+              <h3 data-i18n="empty_title">No Screening Results Yet</h3>
+              <p data-i18n="empty_desc">Select a job preset, add candidate resumes, or use a voice command, then run screening to inspect calibrated match scores and competency gaps.</p>
+            </div>
+
+            <!-- Results Container -->
+            <div id="resultsContainer" style="display: none;">
+              <!-- Top Winner Showcase Banner -->
+              <div class="winner-banner" id="winnerBanner">
+                <div class="winner-trophy" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="8" r="7"></circle>
+                    <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline>
+                  </svg>
+                </div>
+                <div class="winner-info">
+                  <span class="winner-label" data-i18n="winner_label">Top Ranked Candidate</span>
+                  <h3 class="winner-name" id="winnerName">Candidate Name</h3>
+                  <span class="winner-score mono-readout" id="winnerScore">92.5% Match</span>
+                </div>
+                <button type="button" class="btn-speak-winner" id="btnSpeakWinner" onclick="speakCurrentWinner()">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                  </svg>
+                  <span data-i18n="btn_speak_review">Speak Review</span>
+                </button>
+              </div>
+
+              <!-- Ranked Candidates List -->
+              <div class="rank-list" id="rankList"></div>
+
+              <!-- Excluded / Rejected Non-CV Files Section -->
+              <div class="rejected-section" id="rejectedSection" style="display: none;">
+                <div class="rejected-header">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="15" y1="9" x2="9" y2="15"></line>
+                    <line x1="9" y1="9" x2="15" y2="15"></line>
+                  </svg>
+                  <h4 data-i18n="rejected_header">Excluded Files (Invalid Resume Structure)</h4>
+                </div>
+                <div class="rejected-list" id="rejectedList"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- ================================================================= -->
+      <!-- Step 4: AI Resume Builder from Scratch                            -->
+      <!-- ================================================================= -->
+      <section class="card cv-builder-card" id="cvBuilderSection" data-reveal style="--i: 4">
+        <div class="card-header card-header-wrap">
+          <div class="card-title">
+            <span class="step-num mono-readout">4</span>
+            <div>
+              <h2 data-i18n="step4_title">AI Resume Builder</h2>
+              <div class="builder-header-desc" data-i18n="step4_desc">Build an ATS-compliant resume targeted to any role in one pass</div>
+            </div>
+          </div>
+          <div class="builder-header-tools">
+            <button type="button" class="btn-autofill-job" onclick="autofillBuilderFromJob()">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+              <span data-i18n="btn_autofill">Autofill from Step 1</span>
+            </button>
+            <select id="builderLangSelect" class="lang-select" aria-label="Resume output language">
+              <option value="en" selected>English CV (ATS Standard)</option>
+              <option value="ar">Arabic CV</option>
+            </select>
           </div>
         </div>
-      </div>
-    </section>
+
+        <div class="card-body">
+          <div class="builder-workspace">
+            <!-- Left: Guided Input Form -->
+            <div class="builder-form-panel">
+              <div class="form-row-2">
+                <div class="form-group-builder">
+                  <label for="builderFullName" data-i18n="b_fullname">Full Name</label>
+                  <input type="text" id="builderFullName" class="builder-input" placeholder="e.g. Mazen Abd Elraheem" value="Mazen Abd Elraheem">
+                </div>
+                <div class="form-group-builder">
+                  <label for="builderTargetRole" data-i18n="b_role">Target Role</label>
+                  <input type="text" id="builderTargetRole" class="builder-input" placeholder="e.g. Senior Data Engineer" value="Data Engineer">
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group-builder">
+                  <label for="builderEmail" data-i18n="b_email">Email</label>
+                  <input type="email" id="builderEmail" class="builder-input" placeholder="mazen@example.com" value="mazen.engineer@example.com">
+                </div>
+                <div class="form-group-builder">
+                  <label for="builderPhone" data-i18n="b_phone">Phone</label>
+                  <input type="text" id="builderPhone" class="builder-input" placeholder="+1 (555) 019-2834" value="+1 (555) 019-2834">
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group-builder">
+                  <label for="builderSeniority" data-i18n="b_seniority">Seniority Level</label>
+                  <select id="builderSeniority" class="builder-select">
+                    <option value="Senior" selected>Senior (4+ years)</option>
+                    <option value="Mid-Level">Mid-Level (2-4 years)</option>
+                    <option value="Junior / Entry">Junior / Entry Level</option>
+                    <option value="Lead / Staff">Lead / Principal</option>
+                  </select>
+                </div>
+                <div class="form-group-builder">
+                  <label for="builderLocation" data-i18n="b_location">Location</label>
+                  <input type="text" id="builderLocation" class="builder-input" placeholder="e.g. Cairo, Egypt or Remote" value="Cairo, Egypt">
+                </div>
+              </div>
+
+              <div class="form-group-builder">
+                <label for="builderSkills" data-i18n="b_skills">Technical Skills &amp; Tools</label>
+                <textarea id="builderSkills" class="builder-textarea" rows="2" placeholder="e.g. Python, SQL, Apache Spark, Airflow, Kafka, AWS, Docker, Git">Python, SQL, PySpark, Apache Airflow, Kafka, PostgreSQL, AWS, Docker, Git</textarea>
+              </div>
+
+              <div class="form-group-builder">
+                <label for="builderEducation" data-i18n="b_education">Education &amp; Degree</label>
+                <input type="text" id="builderEducation" class="builder-input" placeholder="e.g. B.Sc. in Computer Science" value="B.Sc. in Computer Science & Information Systems - Cairo University">
+              </div>
+
+              <div class="form-group-builder">
+                <label for="builderRawNotes" data-i18n="b_notes">Achievements &amp; Project Highlights (Optional)</label>
+                <textarea id="builderRawNotes" class="builder-textarea" rows="2" placeholder="e.g. Migrated monolithic database to distributed streaming pipeline..."></textarea>
+              </div>
+
+              <button type="button" class="btn-generate-cv-main" id="btnGenerateCvMain" onclick="handleGenerateCvSubmit()">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                </svg>
+                <span data-i18n="btn_generate_cv">Generate ATS Resume</span>
+              </button>
+            </div>
+
+            <!-- Right: Live Preview & Action Hub -->
+            <div class="builder-preview-panel" id="builderPreviewPanel">
+              <div class="builder-empty-preview" id="builderEmptyPreview">
+                <div class="builder-empty-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                  </svg>
+                </div>
+                <h4 data-i18n="builder_empty_title">No Resume Generated Yet</h4>
+                <p data-i18n="builder_empty_desc">Complete the form or click Autofill from Step 1 to generate an ATS-ready resume.</p>
+              </div>
+
+              <div class="builder-active-preview" id="builderActivePreview" style="display: none;">
+                <div class="preview-action-toolbar">
+                  <button type="button" class="btn-screen-direct" onclick="injectAndScreenGeneratedCv()">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5">
+                      <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                    </svg>
+                    <span data-i18n="btn_screen_direct">Screen in Step 2</span>
+                  </button>
+
+                  <div class="preview-export-group">
+                    <button type="button" class="btn-preview-export" onclick="exportGeneratedCvDocx()">
+                      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                      </svg>
+                      <span>Word (.docx)</span>
+                    </button>
+                    <button type="button" class="btn-preview-export" onclick="copyGeneratedCvText()">
+                      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                      </svg>
+                      <span data-i18n="btn_copy">Copy Text</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Formatted Paper Document Preview -->
+                <div class="cv-paper-preview" id="cvPaperPreview"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
   </div>
 
   <!-- Voice Tutorial Speaker Modal -->
@@ -624,30 +813,29 @@
     <div class="modal-card" onclick="event.stopPropagation()">
       <div class="modal-header">
         <div class="modal-title-wrap">
-          <div class="card-icon-badge">
+          <div class="card-icon-badge" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
               <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
             </svg>
           </div>
           <div>
-            <h3>Voice Tutorial & System Walkthrough</h3>
-            <p class="modal-subtitle">Interactive spoken guide for candidate screening and NLP ranking</p>
+            <h3 data-i18n="tut_title">Voice Tutorial &amp; System Walkthrough</h3>
+            <p class="modal-subtitle" data-i18n="tut_sub">Spoken guide for candidate screening and NLP ranking</p>
           </div>
         </div>
         <div class="modal-actions-top">
           <select id="tutorialLangSelect" class="lang-select" onchange="switchTutorialLanguage(this.value)">
             <option value="en" selected>English Guide</option>
-            <option value="ar">الدليل الصوتي (عربي)</option>
+            <option value="ar">Arabic Guide</option>
           </select>
-          <button type="button" class="btn-close-modal" onclick="closeVoiceTutorial()" title="Close Tutorial">
+          <button type="button" class="btn-close-modal" onclick="closeVoiceTutorial()" aria-label="Close tutorial">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </button>
         </div>
       </div>
 
       <div class="modal-body">
-        <!-- Spoken Audio Player Toolbar -->
         <div class="tutorial-audio-bar">
           <audio id="tutorialAudioPlayer" preload="auto"></audio>
           <button type="button" class="btn-play-pause" id="btnTutorialPlay" onclick="togglePlayTutorialAudio()">
@@ -656,20 +844,20 @@
                 <polygon points="5 3 19 12 5 21 5 3"></polygon>
               </svg>
             </span>
-            <span id="tutorialPlayLabel">Play Voice Tutorial</span>
+            <span id="tutorialPlayLabel" data-i18n="tut_play">Play Guide</span>
           </button>
-          <button type="button" class="btn-stop-audio" id="btnTutorialStop" onclick="stopTutorialAudio()" title="Stop Audio">
+          <button type="button" class="btn-stop-audio" id="btnTutorialStop" onclick="stopTutorialAudio()">
             <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor">
               <rect x="5" y="5" width="14" height="14" rx="2"></rect>
             </svg>
-            <span>Stop</span>
+            <span data-i18n="tut_stop">Stop</span>
           </button>
-          <button type="button" class="btn-replay" id="btnTutorialReplay" onclick="replayTutorialAudio()" title="Replay">
+          <button type="button" class="btn-replay" id="btnTutorialReplay" onclick="replayTutorialAudio()">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
               <polyline points="1 4 1 10 7 10"></polyline>
               <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
             </svg>
-            <span>Replay</span>
+            <span data-i18n="voice_replay">Replay</span>
           </button>
           <div class="audio-wave-anim" id="tutorialWaveAnim">
             <span class="wave-bar"></span>
@@ -678,54 +866,43 @@
             <span class="wave-bar"></span>
             <span class="wave-bar"></span>
           </div>
-          <span class="audio-time-label" id="tutorialAudioTime">0:00</span>
+          <span class="audio-time-label mono-readout" id="tutorialAudioTime">0:00</span>
         </div>
 
-        <!-- Walkthrough Step Cards -->
-        <div class="tutorial-steps-grid" id="tutorialStepsContainer">
-          <!-- Populated dynamically via JS from /api/tutorial/voice -->
-        </div>
+        <div class="tutorial-steps-grid" id="tutorialStepsContainer"></div>
       </div>
     </div>
   </div>
 
   <!-- Floating Ollama AI Chatbot Widget -->
   <div class="ollama-chat-widget">
-    <!-- Floating Launcher Trigger Button -->
-    <button type="button" class="chat-fab-btn" id="chatFabBtn" onclick="toggleOllamaChat()" title="Chat with AI Recruitment Assistant (Ollama)">
+    <button type="button" class="chat-fab-btn" id="chatFabBtn" onclick="toggleOllamaChat()">
       <div class="fab-icon-wrap">
-        <svg class="icon-chat-open" id="iconChatOpen" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+        <svg class="icon-chat-open" id="iconChatOpen" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-          <circle cx="8" cy="10" r="1"></circle>
-          <circle cx="12" cy="10" r="1"></circle>
-          <circle cx="16" cy="10" r="1"></circle>
         </svg>
-        <svg class="icon-chat-close" id="iconChatClose" style="display:none;" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+        <svg class="icon-chat-close" id="iconChatClose" style="display:none;" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2">
           <line x1="18" y1="6" x2="6" y2="18"></line>
           <line x1="6" y1="6" x2="18" y2="18"></line>
         </svg>
       </div>
-      <span class="fab-label">AI Recruiter</span>
-      <span class="fab-online-dot"></span>
+      <span class="fab-label" data-i18n="nav_chat">AI Recruiter</span>
+      <span class="fab-online-dot" aria-hidden="true"></span>
     </button>
 
-    <!-- Chat Drawer / Window -->
     <div class="chat-panel" id="chatPanel" style="display: none;">
-      <!-- Chat Header -->
       <div class="chat-header">
         <div class="chat-header-title">
-          <div class="chat-avatar">
+          <div class="chat-avatar" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
               <rect x="3" y="11" width="18" height="10" rx="2"></rect>
               <circle cx="12" cy="5" r="2"></circle>
               <path d="M12 7v4"></path>
-              <line x1="8" y1="16" x2="8" y2="16"></line>
-              <line x1="16" y1="16" x2="16" y2="16"></line>
             </svg>
           </div>
           <div>
-            <h4>AI Recruiter</h4>
-            <span class="chat-subtitle">Powered by Ollama Local LLM</span>
+            <h4 data-i18n="nav_chat">AI Recruiter</h4>
+            <span class="chat-subtitle" data-i18n="chat_sub">Powered by Ollama Local LLM</span>
           </div>
         </div>
 
@@ -738,80 +915,80 @@
               <option value="nebula-masri:latest">nebula-masri:latest</option>
             </select>
           </div>
-          <button type="button" class="btn-chat-close" onclick="toggleOllamaChat()" title="Minimize Chat">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          <button type="button" class="btn-chat-close" onclick="toggleOllamaChat()" aria-label="Close chat">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </button>
         </div>
       </div>
 
-      <!-- Messages Body -->
       <div class="chat-body" id="chatMessagesBody">
         <div class="chat-message assistant-msg">
           <div class="msg-bubble">
-            <p>Hello! I am your <strong>AI Recruitment Consultant</strong> powered by Ollama. I have access to your active job requirements and candidate screening results.</p>
-            <p>How can I assist your hiring evaluation today?</p>
+            <p data-i18n="chat_welcome_1">I am your AI Recruitment Consultant. I have access to your active job requirements and screening leaderboard.</p>
+            <p data-i18n="chat_welcome_2">Attach a CV, record a voice prompt, or ask a question below.</p>
           </div>
         </div>
 
-        <!-- Quick Question Chips -->
         <div class="chat-quick-suggestions">
-          <span class="suggestion-title">Inquiries & CV Gap Analysis:</span>
-          <button type="button" class="suggestion-chip suggestion-chip-cv-builder" onclick="triggerChatVoiceCvCreation()" title="سجل صوتك أو اكتب متطلباتك لإنشاء سيرة ذاتية فوراً">
+          <span class="suggestion-title" data-i18n="chat_suggestions_title">Quick Actions &amp; Audits</span>
+          <button type="button" class="suggestion-chip suggestion-chip-cv-builder" onclick="triggerChatVoiceCvCreation()">
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
               <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
               <line x1="12" y1="19" x2="12" y2="23"></line>
               <line x1="8" y1="23" x2="16" y2="23"></line>
             </svg>
-            <span class="chip-voice-text">🎙️ إنشاء CV بالصوت أو الشات</span>
+            <span class="chip-voice-text" data-i18n="chip_voice_cv">Build CV via Voice or Chat</span>
           </button>
-          <button type="button" class="suggestion-chip" onclick="sendChatPrompt('ما الذي ينقص السيرة الذاتية وما هو المطلوب لتطويرها؟')">
+          <button type="button" class="suggestion-chip" onclick="sendChatPrompt(getUiLang() === 'ar' ? 'ما الذي ينقص السيرة الذاتية وما هو المطلوب لتطويرها؟' : 'Analyze missing skills and CV gaps for the top candidate')">
             <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-            <span>تحليل ما ينقص الـ CV والمطلوب</span>
+            <span data-i18n="chip_gap_audit">Audit CV Gaps &amp; Missing Skills</span>
           </button>
-          <button type="button" class="suggestion-chip" onclick="sendChatPrompt('ما هي أهم النصائح لاجتياز أنظمة فحص السير الذاتية ATS؟')">
+          <button type="button" class="suggestion-chip" onclick="sendChatPrompt(getUiLang() === 'ar' ? 'ما هي أهم النصائح لاجتياز أنظمة فحص السير الذاتية ATS؟' : 'What are the key guidelines to pass ATS screening?')">
             <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
-            <span>نصائح اجتياز الـ ATS</span>
+            <span data-i18n="chip_ats_tips">ATS Formatting Guidelines</span>
           </button>
           <button type="button" class="suggestion-chip" onclick="sendChatPrompt('Generate 4 technical interview questions for the top candidate')">
             <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-            <span>Interview questions for winner</span>
+            <span data-i18n="chip_interview_q">Interview Questions for Leader</span>
           </button>
           <button type="button" class="suggestion-chip" onclick="sendChatPrompt('Compare the top 2 candidates side by side')">
             <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
-            <span>Compare top 2 candidates</span>
+            <span data-i18n="chip_compare">Compare Top 2 Candidates</span>
           </button>
         </div>
       </div>
 
-      <!-- Chat Input Area -->
       <div class="chat-footer">
-        <!-- Attached CV File Badge -->
         <div class="chat-attached-badge" id="chatAttachedBadge" style="display: none;">
           <div class="chat-attached-file-info">
-            <span class="chat-attached-icon">📄</span>
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+            </svg>
             <span class="chat-attached-name" id="chatAttachedFileName">resume.pdf</span>
-            <span class="chat-attached-status" id="chatAttachedStatus">(Ready to audit)</span>
+            <span class="chat-attached-status" id="chatAttachedStatus">Ready to audit</span>
           </div>
-          <button type="button" class="btn-remove-attach" onclick="removeChatAttachedFile()" title="Remove file (إلغاء الإرفاق)">&times;</button>
+          <button type="button" class="btn-remove-attach" onclick="removeChatAttachedFile()" aria-label="Remove attached file">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
         </div>
 
-        <!-- Live Voice Recording Banner -->
         <div class="chat-recording-banner" id="chatRecordingBanner" style="display: none;">
           <div class="chat-rec-left">
             <span class="red-pulse-dot"></span>
             <span class="chat-rec-label" id="chatRecStatusText">Recording Voice...</span>
-            <span class="chat-rec-timer" id="chatRecTimer">00:00</span>
+            <span class="chat-rec-timer mono-readout" id="chatRecTimer">00:00</span>
           </div>
           <div class="chat-rec-soundwave">
             <span></span><span></span><span></span><span></span><span></span>
           </div>
           <div class="chat-rec-actions">
-            <button type="button" class="btn-chat-rec-cancel" onclick="cancelChatVoiceRecording()" title="Cancel Recording">
+            <button type="button" class="btn-chat-rec-cancel" onclick="cancelChatVoiceRecording()">
               <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
               <span>Cancel</span>
             </button>
-            <button type="button" class="btn-chat-rec-done" onclick="stopChatVoiceRecordingAndSend()" title="Finish & Transcribe">
+            <button type="button" class="btn-chat-rec-done" onclick="stopChatVoiceRecordingAndSend()">
               <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
               <span>Done</span>
             </button>
@@ -820,14 +997,14 @@
 
         <div class="chat-input-wrapper">
           <input type="file" id="chatFileInput" accept=".pdf,.docx,.txt" style="display: none;" onchange="handleChatFileSelected(event)">
-          <textarea id="chatInputText" class="chat-textarea" rows="1" placeholder="Ask anything about CVs, interview questions, or paste/attach a CV..." onkeydown="handleChatKeyDown(event)"></textarea>
+          <textarea id="chatInputText" class="chat-textarea" rows="1" data-i18n-placeholder="chat_placeholder" placeholder="Ask about CVs, interview questions, or attach a file..." onkeydown="handleChatKeyDown(event)"></textarea>
           <div class="chat-input-actions">
-            <button type="button" class="btn-chat-attach" id="btnChatAttach" onclick="document.getElementById('chatFileInput').click()" title="Attach CV file (إرفاق سيرة ذاتية .pdf, .docx, .txt)">
+            <button type="button" class="btn-chat-attach" id="btnChatAttach" onclick="document.getElementById('chatFileInput').click()" aria-label="Attach CV file">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
               </svg>
             </button>
-            <button type="button" class="btn-chat-mic" id="btnChatMic" onclick="toggleChatVoiceRecording()" title="Record Voice Message (تسجيل صوتي)">
+            <button type="button" class="btn-chat-mic" id="btnChatMic" onclick="toggleChatVoiceRecording()" aria-label="Record voice message">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
                 <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
@@ -835,7 +1012,7 @@
                 <line x1="8" y1="23" x2="16" y2="23"></line>
               </svg>
             </button>
-            <button type="button" class="btn-chat-send" id="btnChatSend" onclick="submitChatMessage()" title="Send">
+            <button type="button" class="btn-chat-send" id="btnChatSend" onclick="submitChatMessage()" aria-label="Send message">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
                 <line x1="22" y1="2" x2="11" y2="13"></line>
                 <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
@@ -848,11 +1025,17 @@
   </div>
 
   <!-- Interactive AI Interview Simulator Modal -->
-  <div class="interview-modal-backdrop" id="interviewModal" style="display: none;">
-    <div class="interview-modal-content">
+  <div class="interview-modal-backdrop" id="interviewModal" style="display: none;" onclick="closeInterviewModal(event)">
+    <div class="interview-modal-content" onclick="event.stopPropagation()">
       <div class="interview-modal-header">
         <div class="modal-title-wrap">
-          <div class="modal-icon">🎯</div>
+          <div class="card-icon-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <circle cx="12" cy="12" r="6"></circle>
+              <circle cx="12" cy="12" r="2"></circle>
+            </svg>
+          </div>
           <div>
             <h3 id="interviewCandidateName">Technical Interview Simulator</h3>
             <p id="interviewCandidateSubtitle" class="modal-subtitle">Probing gaps and validating competencies</p>
@@ -860,22 +1043,29 @@
         </div>
         <div class="modal-header-actions">
           <div class="lang-toggle-wrap">
-            <button type="button" class="btn-lang-toggle active" id="btnInterviewLangAr" onclick="switchInterviewLang('ar')">عربي</button>
-            <button type="button" class="btn-lang-toggle" id="btnInterviewLangEn" onclick="switchInterviewLang('en')">English</button>
+            <button type="button" class="btn-lang-toggle active" id="btnInterviewLangAr" onclick="switchInterviewLang('ar')">AR</button>
+            <button type="button" class="btn-lang-toggle" id="btnInterviewLangEn" onclick="switchInterviewLang('en')">EN</button>
           </div>
-          <button type="button" class="btn-close-modal" onclick="closeInterviewModal()">&times;</button>
+          <button type="button" class="btn-close-modal" onclick="closeInterviewModal()" aria-label="Close interview simulator">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
         </div>
       </div>
 
       <div class="interview-modal-body" id="interviewModalBody">
-        <div class="interview-loading" id="interviewLoading" style="display: none; text-align: center; padding: 30px;">
-          <span class="status-pulse-dot" style="width: 10px; height: 10px; display: inline-block;"></span>
-          <p style="margin-top: 10px; color: var(--text-muted);">Analyzing candidate gaps and formulating deep technical questions...</p>
+        <div class="interview-loading" id="interviewLoading" style="display: none;">
+          <div class="skeleton-card">
+            <div class="skeleton-box skeleton-line w-70"></div>
+            <div class="skeleton-box skeleton-line w-45"></div>
+          </div>
+          <div class="skeleton-card">
+            <div class="skeleton-box skeleton-line w-55"></div>
+            <div class="skeleton-box skeleton-bar"></div>
+          </div>
+          <p class="skeleton-caption">Analyzing candidate gaps and formulating technical questions...</p>
         </div>
         <div class="interview-content-wrap" id="interviewContentWrap" style="display: none;">
-          <!-- Summary card -->
           <div class="interview-summary-card" id="interviewSummaryCard"></div>
-          <!-- Questions list -->
           <div class="interview-questions-list" id="interviewQuestionsList"></div>
         </div>
       </div>
@@ -885,6 +1075,6 @@
   <!-- Floating Toast Notifications -->
   <div class="toast-container" id="toastContainer"></div>
 
-  <script src="/static/app.js?v=3.5"></script>
+  <script src="/static/app.js?v=4.0"></script>
 </body>
 </html>

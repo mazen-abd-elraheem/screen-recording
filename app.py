@@ -713,25 +713,25 @@ def generate_smart_recruitment_reply(user_query: str, job_desc: str, candidates:
 
                 if is_ar:
                     return (
-                        f"### 📋 تقرير تقييم المرشح: **{c_name}** (نسبة التوافق: {c_score})\n\n"
-                        f"- **✅ المهارات المطابقة للوظيفة**: {', '.join(matched[:6]) or 'لا توجد'}\n"
-                        f"- **❌ المهارات الناقصة والمطلوبة**: {', '.join(missing[:6]) or 'مستوفٍ لكافة المتطلبات'}\n"
-                        f"- **⚠️ المهارات المنفية**: {', '.join(negated) or 'لا يوجد مهارات منفية'}\n\n"
-                        f"🚀 **المطلوب من {c_name} للتأهل بنسبة 100%**:\n"
+                        f"### تقرير تقييم المرشح: **{c_name}** (نسبة التوافق: {c_score})\n\n"
+                        f"- **المهارات المطابقة للوظيفة**: {', '.join(matched[:6]) or 'لا توجد'}\n"
+                        f"- **المهارات الناقصة والمطلوبة**: {', '.join(missing[:6]) or 'مستوفٍ لكافة المتطلبات'}\n"
+                        f"- **المهارات المنفية**: {', '.join(negated) or 'لا يوجد مهارات منفية'}\n\n"
+                        f"**المطلوب من {c_name} للتأهل الكامل**:\n"
                         f"1. إثبات الكفاءة في التقنيات الناقصة ({', '.join(missing[:3]) or 'الخبرات المعمارية المتقدمة'}).\n"
                         f"2. توثيق مشاريع عملية تثبت التطبيق الفعلي لتلك المهارات.\n"
                         f"3. مناقشة أسباب استبعاد أو نفي المهارات المذكورة في المقابلة التقنية."
                     )
                 else:
                     return (
-                        f"### 📋 Candidate Assessment Report: **{c_name}** ({c_score} Match)\n\n"
-                        f"- **✅ Matched Competencies**: {', '.join(matched[:6]) or 'None'}\n"
-                        f"- **❌ Missing Requirements**: {', '.join(missing[:6]) or 'All core requirements satisfied'}\n"
-                        f"- **⚠️ Disclaimed / Negated**: {', '.join(negated) or 'None'}\n\n"
-                        f"🚀 **What Is Required For Full Qualification**:\n"
+                        f"### Candidate Assessment Report: **{c_name}** ({c_score} Match)\n\n"
+                        f"- **Matched Competencies**: {', '.join(matched[:6]) or 'None'}\n"
+                        f"- **Missing Requirements**: {', '.join(missing[:6]) or 'All core requirements satisfied'}\n"
+                        f"- **Negated Skills**: {', '.join(negated) or 'None'}\n\n"
+                        f"**Required Steps for Full Qualification**:\n"
                         f"1. Demonstrate practical competency in missing stack ({', '.join(missing[:3]) or 'system architecture'}).\n"
-                        f"2. Add production project references showcasing hands-on deployment.\n"
-                        f"3. Address any disclaimed technologies during technical interview screening."
+                        f"2. Add production project references showing hands-on deployment.\n"
+                        f"3. Address any negated technologies during technical screening."
                     )
 
     # 3. Gap Analysis Intent without attached CV
@@ -746,98 +746,98 @@ def generate_smart_recruitment_reply(user_query: str, job_desc: str, candidates:
 
             if is_ar:
                 return (
-                    f"### 🔍 تحليل النواقص والمطلوب للمرشح المتصدر: **{top_name}** ({top_score})\n\n"
-                    f"- **✅ المهارات المتوفرة المطابقة**: {', '.join(top_matched[:6]) or 'غير محددة'}\n"
-                    f"- **❌ المهارات الناقصة للوظيفة**: {', '.join(top_missing[:5]) or 'لا توجد نواقص جوهرية'}\n"
-                    f"- **⚠️ مهارات منفية أو مذكورة سلبياً**: {', '.join(top_negated) or 'لا يوجد'}\n\n"
-                    f"🚀 **ما هو المطلوب بالضبط لتحسين الـ CV؟**\n"
+                    f"### تحليل النواقص والمطلوب للمرشح المتصدر: **{top_name}** ({top_score})\n\n"
+                    f"- **المهارات المتوفرة المطابقة**: {', '.join(top_matched[:6]) or 'غير محددة'}\n"
+                    f"- **المهارات الناقصة للوظيفة**: {', '.join(top_missing[:5]) or 'لا توجد نواقص جوهرية'}\n"
+                    f"- **مهارات منفية أو مذكورة سلبياً**: {', '.join(top_negated) or 'لا يوجد'}\n\n"
+                    f"**خطوات تحسين السيرة الذاتية**:\n"
                     f"1. **إضافة المهارات المفقودة**: إدراج مشاريع أو شهادات تغطي ({', '.join(top_missing[:3]) or 'التقنيات المتقدمة'}).\n"
-                    f"2. **تدقيق الـ ATS**: التأكد من ذكر الكلمات المفتاحية للوظيفة بوضوح واستخدام صيغ الأفعال القيادية.\n"
-                    f"3. **أرقام وإنجازات مقاسة**: تعزيز قسم الخبرات بنسب مئوية وأرقام محددة.\n\n"
-                    f"💡 *ملاحظة: يمكنك إرفاق أي سيرة ذاتية أخرى عبر أيقونة المشبك 📎 أسفل الشات لتحليلها فوراً!*"
+                    f"2. **تدقيق التوافق مع ATS**: ذكر الكلمات المفتاحية للوظيفة بوضوح واستخدام صيغ أفعال قيادية.\n"
+                    f"3. **إبراز النتائج بالأرقام**: دعم قسم الخبرات بنسب مئوية وأرقام محددة.\n\n"
+                    f"*ملاحظة: يمكنك إرفاق أي سيرة ذاتية أخرى عبر أيقونة الإرفاق أسفل الشات لتحليلها فوراً.*"
                 )
             else:
                 return (
-                    f"### 🔍 Gap & Requirements Analysis for Leader: **{top_name}** ({top_score})\n\n"
-                    f"- **✅ Matched Competencies**: {', '.join(top_matched[:6]) or 'None'}\n"
-                    f"- **❌ Missing Job Requirements**: {', '.join(top_missing[:5]) or 'None'}\n"
-                    f"- **⚠️ Negated Competencies**: {', '.join(top_negated) or 'None'}\n\n"
-                    f"🚀 **Actionable Requirements To Qualify**:\n"
-                    f"1. **Address Missing Stack**: Bridge knowledge gaps in ({', '.join(top_missing[:3]) or 'advanced tooling'}).\n"
-                    f"2. **ATS Optimization**: Incorporate exact keyword synonyms from the target job posting.\n"
-                    f"3. **Quantify Impact**: Include measurable metrics and KPIs in recent work experience.\n\n"
-                    f"💡 *Tip: You can attach any CV file using the paperclip 📎 button below to audit it directly!*"
+                    f"### Gap Analysis for Top Candidate: **{top_name}** ({top_score})\n\n"
+                    f"- **Matched Competencies**: {', '.join(top_matched[:6]) or 'None'}\n"
+                    f"- **Missing Job Requirements**: {', '.join(top_missing[:5]) or 'None'}\n"
+                    f"- **Negated Competencies**: {', '.join(top_negated) or 'None'}\n\n"
+                    f"**Required Steps to Qualify**:\n"
+                    f"1. **Address Missing Stack**: Cover gaps in {', '.join(top_missing[:3]) or 'advanced tooling'}.\n"
+                    f"2. **ATS Optimization**: Match exact keyword terms from the target job posting.\n"
+                    f"3. **Quantify Impact**: Add measurable metrics in recent work experience.\n\n"
+                    f"*Tip: Attach any CV file with the attachment button below to audit it directly.*"
                 )
         else:
             if is_ar:
                 return (
-                    "### 🔍 فحص ما ينقص السيرة الذاتية وتحديد المطلوب\n\n"
-                    "لأقوم بفحص سيرتك الذاتية وتحديد النواقص والمطلوب بدقة، يرجى تزويدي بالـ CV بإحدى الطرق التالية:\n\n"
-                    "1. **📎 إرفاق ملف CV**: اضغط على أيقونة المشبك أسفل الشات لرفع ملفك بصيغة (PDF أو Word DOCX أو TXT).\n"
-                    "2. **📝 لصق نص السيرة الذاتية**: يمكنك نسخ ولصق محتوى الـ CV هنا في الشات مباشرة.\n"
-                    "3. **🎯 اختيار وظيفة وسير ذاتية**: اختر أحد النماذج الجاهزة أو ارفع السير الذاتية في الشاشة الرئيسية وسأقوم بمقارنتها فوراً.\n\n"
-                    "💡 **سأقوم فوراً بـ:**\n"
-                    "- استخراج المهارات الناقصة مقارنة بالوظيفة المستهدفة.\n"
-                    "- فحص هيكل الـ CV واكتمال الأقسام وتوافقها مع الـ ATS.\n"
-                    "- تقديم خطة عمل بنقاط محددة بما هو مطلوب للتأهل بنسبة 100%!"
+                    "### فحص ما ينقص السيرة الذاتية وتحديد المطلوب\n\n"
+                    "لأقوم بفحص سيرتك الذاتية وتحديد النواقص بدقة، أضف السيرة الذاتية بإحدى الطرق التالية:\n\n"
+                    "1. **إرفاق ملف CV**: اضغط على أيقونة الإرفاق أسفل الشات لرفع ملف PDF أو Word DOCX أو TXT.\n"
+                    "2. **لصق نص السيرة الذاتية**: الصق محتوى السيرة الذاتية هنا في الشات.\n"
+                    "3. **اختيار وظيفة وسير ذاتية**: اختر أحد النماذج الجاهزة أو ارفع السير الذاتية في مساحة العمل.\n\n"
+                    "**سيتم تقييم العناصر التالية:**\n"
+                    "- المهارات الناقصة مقارنة بالوظيفة المستهدفة.\n"
+                    "- اكتمال هيكل السيرة الذاتية وتوافقها مع أنظمة ATS.\n"
+                    "- خطوات عملية محددة للوصول إلى التطابق الكامل."
                 )
             else:
                 return (
-                    "### 🔍 CV Gap & Requirements Analysis\n\n"
-                    "To audit your resume and identify missing requirements, please provide your CV using any of these options:\n\n"
-                    "1. **📎 Attach CV File**: Click the paperclip icon below to upload a PDF, Word DOCX, or TXT file.\n"
-                    "2. **📝 Paste CV Text**: Paste your resume content directly into this chat.\n"
-                    "3. **🎯 Select Job Preset**: Choose a job preset or upload candidates in the main window to screen them.\n\n"
-                    "💡 **The AI will immediately evaluate:**\n"
-                    "- Missing technical requirements vs. the target job description.\n"
-                    "- CV structural completeness and ATS compliance.\n"
-                    "- Exact action steps required to achieve a top match score!"
+                    "### CV Gap and Requirements Analysis\n\n"
+                    "Provide a resume using any of these methods to audit missing requirements:\n\n"
+                    "1. **Attach CV File**: Use the attachment button below to upload a PDF, DOCX, or TXT file.\n"
+                    "2. **Paste CV Text**: Paste resume content directly into this chat.\n"
+                    "3. **Select Job Preset**: Choose a job preset or upload candidates in the main workspace.\n\n"
+                    "**Evaluation scope:**\n"
+                    "- Missing technical requirements against the job description.\n"
+                    "- Resume structural completeness and ATS compliance.\n"
+                    "- Concrete steps to improve the match score."
                 )
 
     # 4. ATS Optimization Inquiries
     if any(k in q_lower for k in ["ats", "نظام ats", "تتبع المتقدمين", "اجتياز ats"]):
         if is_ar:
             return (
-                "### 🎯 نصائح ذهبية لاجتياز أنظمة فحص السير الذاتية (ATS)\n\n"
-                "1. **التنسيق البسيط والنظيف**: استخدم تصميماً عمودياً واحداً (Single Column) وتجنب الجداول المعقدة، والرسومات، ومربعات النصوص.\n"
-                "2. **مطابقة الكلمات المفتاحية**: استخرج المهارات والتقنيات المذكورة في الوصف الوظيفي (مثل Python, Spark, Docker) واذكرها بنفس التسميات.\n"
-                "3. **عناوين الأقسام القياسية**: استخدم مسميات واضحة مثل `الخبرات المهنية / Work Experience`، `المهارات / Skills`، `التعليم / Education`.\n"
-                "4. **النتائج المقاسة بالأرقام**: اكتب مهامك باستخدام معادلة الإنجاز: (حققت النتيجة X مقاسة بـ Y من خلال عمل Z).\n"
-                "5. **صيغة الملف المناسبة**: احفظ السيرة الذاتية كـ PDF أو Word (.docx) وتأكد أن النصوص قابلة للتحديد والنسخ.\n\n"
-                "💡 *يمكنك إرفاق الـ CV الخاص بك هنا لأقوم بفحص توافقه مع الـ ATS فوراً!*"
+                "### إرشادات اجتياز أنظمة فحص السير الذاتية (ATS)\n\n"
+                "1. **التنسيق البسيط والنظيف**: استخدم تصميماً عمودياً واحداً وتجنب الجداول المعقدة والرسومات ومربعات النصوص.\n"
+                "2. **مطابقة الكلمات المفتاحية**: استخرج المهارات والتقنيات المذكورة في الوصف الوظيفي واذكرها بنفس التسميات.\n"
+                "3. **عناوين الأقسام القياسية**: استخدم مسميات واضحة مثل الخبرات المهنية، المهارات، والتعليم.\n"
+                "4. **النتائج المقاسة بالأرقام**: اكتب مهامك باستخدام أرقام ونسب مئوية واضحة.\n"
+                "5. **صيغة الملف المناسبة**: احفظ السيرة الذاتية بصيغة PDF أو Word (.docx) مع نص قابل للتحديد.\n\n"
+                "*يمكنك إرفاق السيرة الذاتية هنا لفحص توافقها مع ATS مباشرة.*"
             )
         else:
             return (
-                "### 🎯 Key Guidelines to Pass Applicant Tracking Systems (ATS)\n\n"
-                "1. **Clean & Standard Layout**: Use a single-column format. Avoid complex tables, multi-column sidebars, and graphics.\n"
-                "2. **Targeted Keyword Alignment**: Extract core competencies directly from the job description (e.g., Python, Kafka, AWS) and match exact spelling.\n"
-                "3. **Standard Section Headers**: Use recognized titles like `Work Experience`, `Skills`, `Education`, and `Projects`.\n"
-                "4. **Quantified Impact (XYZ Formula)**: Express achievements with numbers (e.g., 'Improved data pipeline throughput by 35% processing 50M records daily').\n"
-                "5. **ATS-Safe File Formats**: Export clean, text-selectable PDF or Word (.docx) files.\n\n"
-                "💡 *Attach your CV via the paperclip 📎 button below for an instant ATS structure audit!*"
+                "### Guidelines to Pass Applicant Tracking Systems (ATS)\n\n"
+                "1. **Single-Column Layout**: Avoid complex tables, multi-column sidebars, and embedded graphics.\n"
+                "2. **Keyword Alignment**: Mirror core competencies from the job description using exact terms.\n"
+                "3. **Standard Section Headers**: Use recognized titles such as Work Experience, Skills, Education, and Projects.\n"
+                "4. **Quantified Impact**: Express achievements with concrete numbers and measurable outcomes.\n"
+                "5. **Text-Selectable Formats**: Export clean PDF or Word (.docx) files.\n\n"
+                "*Attach a CV via the attachment button below for an instant ATS structure audit.*"
             )
 
     # 5. How to write CV sections (Experience, Projects, Skills)
     if any(k in q_lower for k in ["خبرة", "خبرات", "مشاريع", "مشروع", "مهارات", "ملخص", "experience", "project", "projects", "skill", "summary"]):
         if is_ar:
             return (
-                "### ✍️ كيفية كتابة وتنسيق أقسام السيرة الذاتية باحترافية\n\n"
-                "1. **الملخص المهني (Summary)**: 3 إلى 4 أسطر في بداية الـ CV تلخص سنوات خبرتك، مجالك التقني، وأبرز قيمة تضيفها للشركة.\n"
-                "2. **قسم الخبرات (Work Experience)**: ابدأ كل نقطة بفعل قيادي (Designed, Developed, Orchestrated, Optimized) واذكر النتيجة بالأرقام بدلاً من سرد المسؤوليات فقط.\n"
-                "3. **قسم المشاريع (Projects)**: اذكر اسم المشروع، المشكلة التي حلها، التقنيات المستخدمة (Tech Stack)، ورابط كود المشروع على GitHub.\n"
-                "4. **قسم المهارات (Skills)**: قسّم المهارات إلى فئات: (لغات البرمجة، أطر العمل، قواعد البيانات، الأدوات السحابية).\n"
-                "5. **تجنب النفي**: تجنب عبارات مثل 'معرفة بسيطة بـ...' أو 'لا أملك خبرة في...' لأن محركات الفرز تستبعدها فوراً.\n\n"
-                "💡 *يمكنك إرسال أي قسم من سيرتك الذاتية هنا لمراجعته وإعادة صياغته!*"
+                "### كيفية كتابة وتنسيق أقسام السيرة الذاتية\n\n"
+                "1. **الملخص المهني**: 3 إلى 4 أسطر في البداية تلخص سنوات خبرتك وتخصصك التقني وأبرز قيمة تضيفها.\n"
+                "2. **قسم الخبرات**: ابدأ كل نقطة بفعل قيادي واضح واذكر النتيجة بالأرقام.\n"
+                "3. **قسم المشاريع**: اذكر اسم المشروع والمشكلة التي حلها والتقنيات المستخدمة ورابط المشروع.\n"
+                "4. **قسم المهارات**: قسّم المهارات إلى فئات واضحة (لغات البرمجة، أطر العمل، قواعد البيانات، السحابة).\n"
+                "5. **تجنب النفي**: تجنب عبارات مثل 'لا أملك خبرة في...' لأن محركات الفرز تخصم من التقييم.\n\n"
+                "*أرسل أي قسم من سيرتك الذاتية هنا لمراجعته وإعادة صياغته.*"
             )
         else:
             return (
-                "### ✍️ Professional Best Practices for Key CV Sections\n\n"
-                "1. **Professional Summary**: 3-4 impactful sentences summarizing your engineering specialty, years of experience, and key value proposition.\n"
-                "2. **Work Experience**: Lead every bullet point with strong action verbs (Architected, Engineered, Optimized, Delivered) accompanied by quantifiable KPIs.\n"
-                "3. **Projects Portfolio**: Clearly describe the business problem, architectural stack utilized, and include clickable GitHub/demo links.\n"
-                "4. **Categorized Skills**: Organize technical tools by domain (Languages, Frameworks, Cloud & DevOps, Databases) for instant recruiter readability.\n"
-                "5. **Avoid Negative Qualifiers**: Never write 'basic knowledge of' or 'limited exposure to' as ATS engines apply disqualification penalties.\n\n"
-                "💡 *Feel free to paste any section here to receive immediate feedback and enhancement suggestions!*"
+                "### Best Practices for Key CV Sections\n\n"
+                "1. **Professional Summary**: Write 3 to 4 concise sentences covering specialty, experience level, and core output.\n"
+                "2. **Work Experience**: Start each bullet with an action verb and include measurable outcomes.\n"
+                "3. **Projects**: State the problem solved, the technical stack used, and repository or live links.\n"
+                "4. **Skills**: Group tools by domain (Languages, Frameworks, Cloud, Databases) for fast scanning.\n"
+                "5. **Avoid Negative Phrasing**: Omit disclaimers such as 'no experience with' because screening engines penalize negated terms.\n\n"
+                "*Paste any resume section here to review and refine it.*"
             )
 
     # 6. Interview Questions Intent
@@ -852,38 +852,38 @@ def generate_smart_recruitment_reply(user_query: str, job_desc: str, candidates:
 
             if is_ar:
                 return (
-                    f"### 🎯 أسئلة المقابلة التقنية المستهدفة للمرشح المتصدر: **{top_name}** ({top_score})\n\n"
+                    f"### أسئلة المقابلة التقنية للمرشح المتصدر: **{top_name}** ({top_score})\n\n"
                     f"1. **التحقق من المهارات الأساسية**: في مشاريعك السابقة، كيف وظفت مهاراتك في ({', '.join(top_matched[:2]) or 'تخصصك'}) لحل مشكلات التوسع والأداء؟\n"
-                    f"2. **اختبار النواقص ({missing_str})**: لاحظنا عدم ذكر خبرة كافية في ({missing_str})، هل تعاملت مع بدائل مماثلة أو ما هي خطتك لتعلمها سريعاً؟\n"
-                    f"3. **البنية المعمارية والموثوقية**: اشرح كيف تتعامل مع معالجة الأخطاء والمراقبة (Monitoring) والاختبار الآلي لضمان استقرار الأنظمة؟\n"
-                    f"4. **العمل الجماعي**: كيف تترجم المتطلبات الوظيفية من أصحاب المصلحة إلى حلول تقنية عملية وقابلة للتطبيق؟"
+                    f"2. **اختبار النواقص ({missing_str})**: لاحظنا عدم ذكر خبرة كافية في ({missing_str})، هل تعاملت مع بدائل مماثلة؟\n"
+                    f"3. **البنية المعمارية والموثوقية**: اشرح كيف تتعامل مع معالجة الأخطاء والمراقبة والاختبار الآلي لضمان استقرار الأنظمة.\n"
+                    f"4. **العمل الجماعي**: كيف تترجم متطلبات العمل إلى حلول تقنية قابلة للتطبيق؟"
                 )
             else:
                 return (
-                    f"### 🎯 Targeted Technical Interview Questions for **{top_name}** ({top_score} Match):\n\n"
-                    f"1. **Core Competency Validation**: In your previous projects, how did you utilize {', '.join(top_matched[:2]) or 'your core skills'} to solve scalability bottlenecks?\n"
-                    f"2. **Gap Assessment ({missing_str})**: We noticed limited explicit experience in {missing_str}. Have you worked with related alternatives or how quickly have you onboarded onto similar tools?\n"
-                    f"3. **Architecture & Reliability**: Describe how you handle error recovery, monitoring, and automated testing across your deployment pipeline.\n"
-                    f"4. **Cross-Functional Collaboration**: How do you translate high-level business requirements into resilient technical deliverables?"
+                    f"### Targeted Technical Interview Questions for **{top_name}** ({top_score} Match)\n\n"
+                    f"1. **Core Competency Validation**: In your previous projects, how did you apply {', '.join(top_matched[:2]) or 'your core skills'} to resolve scalability bottlenecks?\n"
+                    f"2. **Gap Assessment ({missing_str})**: We noted limited explicit experience in {missing_str}. Have you worked with comparable alternatives?\n"
+                    f"3. **Architecture and Reliability**: How do you handle error recovery, monitoring, and automated testing in production?\n"
+                    f"4. **Cross-Functional Execution**: How do you translate stakeholder requirements into resilient technical deliverables?"
                 )
         else:
             if is_ar:
                 return (
-                    "### 🎯 أهم أسئلة المقابلات التقنية لمهندسي البرمجيات والبيانات\n\n"
-                    "1. **تصميم الأنظمة (System Design)**: كيف تبني بنية تحتية قابلة للتوسع (Scalable) وتتعامل مع تدفق البيانات العالي دون توقف؟\n"
-                    "2. **تحسين الأداء (Optimization)**: ما هي استراتيجياتك لتحسين استعلامات SQL ومعالجة اختناقات الذاكرة والمعالجة الموزعة؟\n"
-                    "3. **إدارة الأخطاء والموثوقية**: كيف تضمن عدم فقدان البيانات (Data Integrity) أثناء انقطاع الاتصال أو فشل أحد الخدمات؟\n"
-                    "4. **الحوسبة السحابية وDevOps**: كيف تقوم بنشر وتأمين الحاويات (Docker/Kubernetes) وتفعيل خطوط الأتمتة CI/CD؟\n\n"
-                    "💡 *اختر وظيفة ومرشحين من الشاشة الرئيسية لتوليد أسئلة مخصصة لكل مرشح بناءً على نواقصه بدقة!*"
+                    "### أهم أسئلة المقابلات التقنية لمهندسي البرمجيات والبيانات\n\n"
+                    "1. **تصميم الأنظمة**: كيف تبني بنية تحتية قابلة للتوسع وتتعامل مع تدفق البيانات العالي دون توقف؟\n"
+                    "2. **تحسين الأداء**: ما استراتيجياتك لتحسين استعلامات SQL ومعالجة اختناقات الذاكرة؟\n"
+                    "3. **إدارة الأخطاء والموثوقية**: كيف تضمن سلامة البيانات أثناء انقطاع الاتصال أو فشل أحد الخدمات؟\n"
+                    "4. **الحوسبة السحابية وDevOps**: كيف تنشر وتؤمن الحاويات وتفعل خطوط التكامل والنشر المستمر؟\n\n"
+                    "*اختر وظيفة ومرشحين من الشاشة الرئيسية لتوليد أسئلة مخصصة لكل مرشح.*"
                 )
             else:
                 return (
-                    "### 🎯 Top Technical Interview Questions for Engineering Candidates\n\n"
-                    "1. **System Scalability**: How do you architect distributed pipelines to handle sudden throughput spikes with minimal latency?\n"
-                    "2. **Performance Optimization**: What strategies do you implement to optimize slow database queries and resolve execution bottlenecks?\n"
-                    "3. **Fault Tolerance**: How do you maintain data consistency and idempotency during service outages and network partitions?\n"
-                    "4. **Cloud & CI/CD**: How do you manage containerized workloads (Docker/Kubernetes) and automate deployment verification?\n\n"
-                    "💡 *Select a job preset or screen candidates to generate candidate-specific questions automatically!*"
+                    "### Technical Interview Questions for Engineering Candidates\n\n"
+                    "1. **System Scalability**: How do you design distributed pipelines to handle throughput spikes with low latency?\n"
+                    "2. **Performance Optimization**: What strategies do you use to optimize slow database queries and resolve bottlenecks?\n"
+                    "3. **Fault Tolerance**: How do you maintain data consistency during service outages and network partitions?\n"
+                    "4. **Cloud and CI/CD**: How do you manage containerized workloads and automate deployment verification?\n\n"
+                    "*Select a job preset or screen candidates to generate candidate-specific questions automatically.*"
                 )
 
     # 7. Comparison Intent
@@ -903,25 +903,25 @@ def generate_smart_recruitment_reply(user_query: str, job_desc: str, candidates:
 
             if is_ar:
                 return (
-                    f"### ⚖️ مقارنة شاملة بين المتصدرين: {top_name} مقابل {sec_name}\n\n"
+                    f"### مقارنة بين المتصدرين: {top_name} مقابل {sec_name}\n\n"
                     f"- **المركز الأول: {top_name} ({top_score})**\n"
                     f"  - **نقاط القوة**: تغطية مهارات أساسية ({', '.join(top_matched[:4]) or 'المهارات المطلوبة'}).\n"
                     f"  - **نقاط للتحقق**: يفتقر إلى ({', '.join(top_missing[:3]) or 'لا يوجد'}).\n\n"
                     f"- **المركز الثاني: {sec_name} ({sec_score})**\n"
                     f"  - **نقاط القوة**: توفر مهارات ({', '.join(sec_matched[:4]) or 'مهارات فرعية'}).\n"
                     f"  - **سبب الترتيب الأدنى**: نسبة تغطية تقنية أقل ونواقص في ({', '.join(sec_missing[:3]) or 'متطلبات أساسية'}).\n\n"
-                    f"🏆 **التوصية**: المرشح **{top_name}** هو الأنسب للوظيفة الحالية لتطابقه الأقوى مع المتطلبات التقنية."
+                    f"**التوصية**: المرشح **{top_name}** هو الأنسب للوظيفة الحالية لتطابقه الأقوى مع المتطلبات التقنية."
                 )
             else:
                 return (
-                    f"### ⚖️ Comparative Evaluation: {top_name} vs. {sec_name}\n\n"
+                    f"### Comparative Evaluation: {top_name} vs. {sec_name}\n\n"
                     f"- **Rank #1: {top_name} ({top_score})**\n"
                     f"  - **Key Strengths**: Verified competencies in {', '.join(top_matched[:4]) or 'core requirements'}.\n"
                     f"  - **Areas to Probe**: Missing {', '.join(top_missing[:3]) or 'none'}.\n\n"
                     f"- **Rank #2: {sec_name} ({sec_score})**\n"
                     f"  - **Key Strengths**: Demonstrated skills in {', '.join(sec_matched[:4]) or 'related tools'}.\n"
                     f"  - **Reason for Lower Rank**: Lower competency coverage and missing {', '.join(sec_missing[:3]) or 'core stack'}.\n\n"
-                    f"🏆 **Recommendation**: **{top_name}** demonstrates stronger overall alignment and is recommended for initial interviews."
+                    f"**Recommendation**: **{top_name}** shows stronger overall alignment and is recommended for first-round interviews."
                 )
         elif candidates:
             return f"يوجد مرشح واحد حالياً في القائمة ({candidates[0].get('name', 'المرشح الأول')}). أضف مرشحين آخرين لإجراء مقارنة تفصيلية."
@@ -929,23 +929,23 @@ def generate_smart_recruitment_reply(user_query: str, job_desc: str, candidates:
     # 8. Friendly Greeting / General Overview
     if is_ar:
         return (
-            "### 🤖 مرحباً بك في المساعد الذكي لمراجعة السير الذاتية والتوظيف!\n\n"
-            "أنا هنا لمساعدتك في كل ما يتعلق بالسير الذاتية والتوظيف ومطابقة الوظائف:\n\n"
-            "- 🔍 **تحليل النواقص والمطلوب**: أرفق أي سيرة ذاتية وسأحدد لك المهارات الناقصة وهيكل الـ CV وما هو المطلوب للتأهل.\n"
-            "- 🎯 **نصائح الـ ATS وتنسيق الـ CV**: اسألني عن كيفية كتابة أي قسم (الخبرات، المشاريع، المهارات، الملخص المهني).\n"
-            "- 🎙️ **الاستماع الصوتي**: يمكنك الاستماع لأي رد بالضغط على أيقونة السماعة 🔉 بجانب الرسالة.\n"
-            "- 📊 **توليد أسئلة المقابلات والمقارنات**: فحص وتحليل مرشحي الوظيفة وترتيبهم وتوليد أسئلة مقابلة مخصصة.\n\n"
-            "💡 *كيف يمكنني مساعدتك اليوم؟ يمكنك إرفاق سيرة ذاتية عبر المشبك 📎 أو كتابة سؤالك مباشرة!*"
+            "### المساعد الذكي لمراجعة السير الذاتية والتوظيف\n\n"
+            "يمكنني مساعدتك في الجوانب التالية:\n\n"
+            "- **تحليل النواقص والمطلوب**: أرفق أي سيرة ذاتية لتحديد المهارات الناقصة وهيكل السيرة وما هو مطلوب للتأهل.\n"
+            "- **إرشادات ATS وتنسيق الأقسام**: اسأل عن كتابة الخبرات والمشاريع والمهارات والملخص المهني.\n"
+            "- **الاستماع الصوتي**: اضغط على أيقونة السماعة بجانب أي رد للاستماع إليه.\n"
+            "- **أسئلة المقابلات والمقارنات**: قارن بين المرشحين وولد أسئلة مقابلة تقنية مخصصة.\n\n"
+            "*أرفق سيرة ذاتية عبر زر الإرفاق أو اكتب سؤالك للمتابعة.*"
         )
     else:
         return (
-            "### 🤖 Welcome to your AI Recruiter & Resume Consultant!\n\n"
-            "I am ready to assist you with everything related to CV analysis, candidate screening, and hiring:\n\n"
-            "- 🔍 **Gap & Requirements Analysis**: Attach any CV to identify missing skills, structural gaps, and required fixes.\n"
-            "- 🎯 **ATS Optimization & Formatting**: Ask how to structure work experience, projects, summary, and skills.\n"
-            "- 🎙️ **Voice Readout**: Click the speaker icon 🔉 on any response to hear it read aloud.\n"
-            "- 📊 **Interview Questions & Comparison**: Generate targeted interview questions and candidate comparisons.\n\n"
-            "💡 *How can I help you today? Feel free to attach a CV via the paperclip 📎 or type your question!*"
+            "### AI Recruiter and Resume Consultant\n\n"
+            "I can assist with CV analysis, candidate screening, and interview prep:\n\n"
+            "- **Gap and Requirements Analysis**: Attach a CV to identify missing skills and structural gaps.\n"
+            "- **ATS Formatting**: Ask how to structure work experience, projects, summary, and skills.\n"
+            "- **Voice Readout**: Use the speaker icon on any response to hear it aloud.\n"
+            "- **Interview Questions and Comparison**: Generate targeted interview questions and candidate comparisons.\n\n"
+            "*Attach a CV using the attachment button or type your question.*"
         )
 
 
@@ -1053,26 +1053,24 @@ def ollama_chat():
             is_ar = (cv_result.get("language") == "ar")
             if is_ar:
                 reply_text = (
-                    f"🎉 **تم إنشاء السيرة الذاتية الاحترافية بنجاح بناءً على تسجيلك الصوتي/طلبك!**\n\n"
-                    f"• **المرشح:** {cv_result.get('full_name')}\n"
-                    f"• **المسمى الوظيفي المستهدف:** {cv_result.get('target_role')}\n"
-                    f"• **المستوى الوظيفي:** {cv_result.get('seniority')}\n"
-                    f"• **المهارات الأساسية المستخرجة:** {cv_result.get('sections', {}).get('skills', '')}\n\n"
-                    f"📄 **الملخص المهني المتوافق مع الـ ATS:**\n> {cv_result.get('sections', {}).get('summary', '')}\n\n"
-                    f"💡 صُممت السيرة الذاتية وفق نموذج Google XYZ ومطابقة خوارزميات الـ ATS العالمية.\n"
-                    f"يمكنك فحص السيرة فوراً في الخطوة 2 أو تحميلها كملف Word (.docx) أو نسخها عبر الأزرار التفاعلية أدناه:"
+                    f"**تم إنشاء السيرة الذاتية الاحترافية بنجاح بناءً على طلبك**\n\n"
+                    f"- **المرشح:** {cv_result.get('full_name')}\n"
+                    f"- **المسمى الوظيفي المستهدف:** {cv_result.get('target_role')}\n"
+                    f"- **المستوى الوظيفي:** {cv_result.get('seniority')}\n"
+                    f"- **المهارات الأساسية المستخرجة:** {cv_result.get('sections', {}).get('skills', '')}\n\n"
+                    f"**الملخص المهني المتوافق مع ATS:**\n> {cv_result.get('sections', {}).get('summary', '')}\n\n"
+                    f"صُممت السيرة الذاتية وفق نموذج Google XYZ ومعايير ATS. يمكنك فحصها في الخطوة 2 أو تحميلها بصيغة Word (.docx) أدناه:"
                 )
                 spoken_summary = f"تم إنشاء سيرتك الذاتية بنجاح لدور {cv_result.get('target_role')}. السيرة مطابقة تماماً لمعايير الـ ATS وجاهزة للفحص أو التحميل."
             else:
                 reply_text = (
-                    f"🎉 **ATS-Optimized Resume Generated Successfully!**\n\n"
-                    f"• **Candidate:** {cv_result.get('full_name')}\n"
-                    f"• **Target Role:** {cv_result.get('target_role')}\n"
-                    f"• **Seniority:** {cv_result.get('seniority')}\n"
-                    f"• **Core Skills Extracted:** {cv_result.get('sections', {}).get('skills', '')}\n\n"
-                    f"📄 **ATS Executive Summary:**\n> {cv_result.get('sections', {}).get('summary', '')}\n\n"
-                    f"💡 Formulated utilizing Google's XYZ action-verb model with integrated target competencies.\n"
-                    f"You can instantly screen it against the job in Step 2 or download as a Word document (.docx) using the buttons below:"
+                    f"**ATS-Optimized Resume Generated**\n\n"
+                    f"- **Candidate:** {cv_result.get('full_name')}\n"
+                    f"- **Target Role:** {cv_result.get('target_role')}\n"
+                    f"- **Seniority:** {cv_result.get('seniority')}\n"
+                    f"- **Core Skills Extracted:** {cv_result.get('sections', {}).get('skills', '')}\n\n"
+                    f"**ATS Executive Summary:**\n> {cv_result.get('sections', {}).get('summary', '')}\n\n"
+                    f"Built using Google's XYZ action-verb format. Screen it directly in Step 2 or download as Word (.docx) below:"
                 )
                 spoken_summary = f"Successfully generated your ATS-optimized resume for {cv_result.get('target_role')}. Ready to screen or download."
 
@@ -1144,12 +1142,12 @@ def ollama_chat():
             "3. If asked about information not found in the context, explicitly state that it is not present in the document rather than guessing.\n\n"
             "Output Guidelines:\n"
             "- When analyzing any CV or candidate, provide a clear 3-part structured breakdown:\n"
-            "  1. 🎯 Matched vs. Missing Job Competencies (strictly citing verified skills).\n"
-            "  2. 🏗️ CV Structure & ATS Audit (summary, experience formatting, measurable KPIs, missing sections).\n"
-            "  3. 🚀 Concrete Actionable Steps (truthful, realistic steps required to reach 100% match).\n"
-            "- Answer any general CV or recruitment questions (e.g. ATS optimization, writing experience/projects, interview tips) with high-value, professional advice.\n"
-            "- Always respond in the EXACT same language as the user (Arabic if the user writes Arabic, English if English).\n"
-            "- Format with clean Markdown headers and bullet points."
+            "  1. Matched vs. Missing Job Competencies (strictly citing verified skills).\n"
+            "  2. CV Structure and ATS Audit (summary, experience formatting, measurable KPIs, missing sections).\n"
+            "  3. Concrete Actionable Steps (truthful, realistic steps required to reach 100% match).\n"
+            "- Answer any general CV or recruitment questions (e.g. ATS optimization, writing experience/projects, interview tips) with direct, practical advice.\n"
+            "- Always respond in the exact same language as the user (Arabic if the user writes Arabic, English if English).\n"
+            "- Format with clean Markdown headers and bullet points without decorative emojis."
         )
 
         # Prepare messages array for Ollama API

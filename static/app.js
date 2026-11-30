@@ -1,9 +1,10 @@
-// Automated Resume Screening - Client App Logic with Interactive Voice AI
+// Automated Resume Screening - Client App Logic with Interactive Voice AI & Scrolltide Engine
 
 let currentTab = 'text';
 let uploadedFiles = [];
 let presetsData = [];
 let currentRankedResults = [];
+let currentUiLang = 'en';
 
 // Voice Recording State
 let isRecording = false;
@@ -16,8 +17,377 @@ let recordingTimerInterval = null;
 let speechRecognitionInstance = null;
 let liveSpeechTranscript = '';
 
+const I18N = {
+  en: {
+    brand_name: 'TalentRank ATS',
+    brand_sub: 'NLP Screening & Voice Engine',
+    nav_workspace: 'Workspace',
+    nav_builder: 'Resume Builder',
+    nav_tutorial: 'Voice Guide',
+    nav_chat: 'AI Recruiter',
+    hero_eyebrow: 'NLP ENGINE · TF-IDF + PORTER STEMMER · VOICE AI',
+    hero_title: 'Screen resumes with <em class="hero-serif">calibrated</em> precision.',
+    hero_desc: 'Rank candidates by verified technical skills and semantic context, audit resume structure, and generate ATS-ready profiles from one workspace.',
+    hero_cta_screen: 'Start Screening',
+    hero_cta_builder: 'Build ATS Resume',
+    metric_weights: 'Skill to Context Weight',
+    metric_voice: 'Bilingual Voice & ATS',
+    metric_formats: 'Validated Parsing',
+    pipeline_header: 'CALIBRATED SCORING PIPELINE',
+    pipe_1_title: 'Job Specification',
+    pipe_1_sub: 'Extract competencies, weights, and stack requirements',
+    pipe_2_title: 'Parse & Negation Check',
+    pipe_2_sub: 'Porter stemming with automatic disclaimer detection',
+    pipe_3_title: 'Calibrated Leaderboard',
+    pipe_3_sub: 'Ranked match tiers and targeted interview kits',
+    pipe_4_title: 'ATS Resume Studio',
+    pipe_4_sub: 'Build and export clean DOCX resumes from scratch',
+    pipe_scroll_hint: 'SCROLL TO ENTER WORKSPACE',
+    presets_label: 'Job Presets',
+    preset_de: 'Data Engineer (Spark/ETL)',
+    preset_ml: 'Python & Machine Learning',
+    preset_react: 'Frontend React Developer',
+    preset_clear: 'Clear All',
+    preset_builder: 'Step 4: Resume Builder',
+    voice_title: 'Voice Screener & Audio Assistant',
+    voice_subtitle: 'Speak commands or upload audio to screen candidates',
+    voice_record: 'Start Recording',
+    voice_upload: 'Upload Audio',
+    voice_options: 'Options & Commands',
+    voice_options_hide: 'Hide Options',
+    voice_guide_btn: 'Voice Guide',
+    voice_lang_label: 'Language',
+    voice_autoplay: 'Auto-Play Reply',
+    voice_quick_title: 'Quick Commands',
+    voice_user_label: 'User Audio Input',
+    voice_ai_label: 'System Audio Response',
+    voice_play_reply: 'Play Audio Response',
+    voice_replay: 'Replay',
+    step1_title: 'Job Description',
+    btn_dictate_req: 'Dictate',
+    step1_label: 'Target Competencies & Requirements',
+    step1_placeholder: 'Paste or write target job requirements (e.g., Python, SQL, Apache Spark, Airflow, Kafka, Docker)...',
+    step2_title: 'Candidate Resumes',
+    tab_text: 'Text Input',
+    tab_upload: 'Upload Files',
+    btn_add_candidate: 'Add Another Candidate',
+    dropzone_text: '<strong>Click to browse</strong> or drag and drop resume files',
+    dropzone_hint: 'Supported: PDF (.pdf), Word (.docx), Text (.txt)',
+    btn_screen: 'Screen & Rank Resumes',
+    step3_title: 'Screening Results & Leaderboard',
+    loading_text: 'Evaluating candidates with Sublinear TF-IDF & Porter Stemming...',
+    empty_title: 'No Screening Results Yet',
+    empty_desc: 'Select a job preset, add candidate resumes, or use a voice command, then run screening to inspect calibrated match scores and competency gaps.',
+    winner_label: 'Top Ranked Candidate',
+    btn_speak_review: 'Speak Review',
+    rejected_header: 'Excluded Files (Invalid Resume Structure)',
+    step4_title: 'AI Resume Builder',
+    step4_desc: 'Build an ATS-compliant resume targeted to any role in one pass',
+    btn_autofill: 'Autofill from Step 1',
+    b_fullname: 'Full Name',
+    b_role: 'Target Role',
+    b_email: 'Email',
+    b_phone: 'Phone',
+    b_seniority: 'Seniority Level',
+    b_location: 'Location',
+    b_skills: 'Technical Skills & Tools',
+    b_education: 'Education & Degree',
+    b_notes: 'Achievements & Project Highlights (Optional)',
+    btn_generate_cv: 'Generate ATS Resume',
+    builder_empty_title: 'No Resume Generated Yet',
+    builder_empty_desc: 'Complete the form or click Autofill from Step 1 to generate an ATS-ready resume.',
+    btn_screen_direct: 'Screen in Step 2',
+    btn_copy: 'Copy Text',
+    tut_title: 'Voice Tutorial & System Walkthrough',
+    tut_sub: 'Spoken guide for candidate screening and NLP ranking',
+    tut_play: 'Play Guide',
+    tut_stop: 'Stop',
+    chat_sub: 'Powered by Ollama Local LLM',
+    chat_welcome_1: 'I am your AI Recruitment Consultant. I have access to your active job requirements and screening leaderboard.',
+    chat_welcome_2: 'Attach a CV, record a voice prompt, or ask a question below.',
+    chat_suggestions_title: 'Quick Actions & Audits',
+    chip_voice_cv: 'Build CV via Voice or Chat',
+    chip_gap_audit: 'Audit CV Gaps & Missing Skills',
+    chip_ats_tips: 'ATS Formatting Guidelines',
+    chip_interview_q: 'Interview Questions for Leader',
+    chip_compare: 'Compare Top 2 Candidates',
+    chat_placeholder: 'Ask about CVs, interview questions, or attach a file...'
+  },
+  ar: {
+    brand_name: 'TalentRank ATS',
+    brand_sub: 'محرك فرز السير الذاتية والصوت الذكي',
+    nav_workspace: 'مساحة العمل',
+    nav_builder: 'صانع السيرة الذاتية',
+    nav_tutorial: 'الدليل الصوتي',
+    nav_chat: 'مساعد التوظيف',
+    hero_eyebrow: 'محرك المعالجة اللغوية · TF-IDF · المساعد الصوتي',
+    hero_title: 'افرز السير الذاتية بدقة <em class="hero-serif">معايرة</em> وموضوعية.',
+    hero_desc: 'رتب المرشحين حسب المهارات التقنية والسياق الدلالي، وافحص توافق السيرة الذاتية، وأنشئ سيرة متوافقة مع أنظمة التوظيف.',
+    hero_cta_screen: 'ابدأ الفرز الآن',
+    hero_cta_builder: 'أنشئ سيرة ذاتية',
+    metric_weights: 'وزن المهارات والسياق',
+    metric_voice: 'دعم ثنائي اللغة',
+    metric_formats: 'تحقق ذكي من الملفات',
+    pipeline_header: 'مراحل الفرز والتقييم',
+    pipe_1_title: 'توصيف الوظيفة',
+    pipe_1_sub: 'استخراج المهارات والمتطلبات التقنية الأساسية',
+    pipe_2_title: 'التحليل وفحص النفي',
+    pipe_2_sub: 'تحليل الجذور اللغوية واكتشاف المهارات المنفية',
+    pipe_3_title: 'ترتيب المرشحين',
+    pipe_3_sub: 'لوحة صدارة بالنسب المئوية وأسئلة المقابلات',
+    pipe_4_title: 'صانع السيرة الذاتية',
+    pipe_4_sub: 'بناء وتصدير سيرة ذاتية متوافقة مع ATS',
+    pipe_scroll_hint: 'مرر للأسفل لدخول مساحة العمل',
+    presets_label: 'نماذج الوظائف',
+    preset_de: 'مهندس بيانات (Spark/ETL)',
+    preset_ml: 'بايثون وتعلم الآلة',
+    preset_react: 'مطور واجهات React',
+    preset_clear: 'مسح الكل',
+    preset_builder: 'الخطوة 4: صانع السيرة',
+    voice_title: 'المساعد الصوتي والفرز بالصوت',
+    voice_subtitle: 'تحدث بالأوامر أو ارفع ملفاً صوتياً لفرز المرشحين',
+    voice_record: 'بدء التسجيل',
+    voice_upload: 'رفع ملف صوتي',
+    voice_options: 'الخيارات والأوامر',
+    voice_options_hide: 'إخفاء الخيارات',
+    voice_guide_btn: 'الدليل الصوتي',
+    voice_lang_label: 'اللغة',
+    voice_autoplay: 'تشغيل الرد تلقائياً',
+    voice_quick_title: 'أوامر سريعة',
+    voice_user_label: 'تسجيل المستخدم',
+    voice_ai_label: 'الرد الصوتي للنظام',
+    voice_play_reply: 'تشغيل الرد الصوتي',
+    voice_replay: 'إعادة',
+    step1_title: 'الوصف الوظيفي',
+    btn_dictate_req: 'إملاء صوتي',
+    step1_label: 'المهارات والمتطلبات المستهدفة',
+    step1_placeholder: 'اكتب أو الصق متطلبات الوظيفة (مثل Python, SQL, Apache Spark, Airflow, Docker)...',
+    step2_title: 'سير المرشحين الذاتية',
+    tab_text: 'إدخال نصي',
+    tab_upload: 'رفع ملفات',
+    btn_add_candidate: 'إضافة مرشح آخر',
+    dropzone_text: '<strong>اضغط للاختيار</strong> أو اسحب ملفات السير الذاتية وأفلتها هنا',
+    dropzone_hint: 'الصيغ المدعومة: PDF (.pdf), Word (.docx), Text (.txt)',
+    btn_screen: 'فرز وترتيب المرشحين',
+    step3_title: 'نتائج الفرز ولوحة الصدارة',
+    loading_text: 'جاري تقييم المرشحين وتحليل المهارات والسياق...',
+    empty_title: 'لا توجد نتائج فرز بعد',
+    empty_desc: 'اختر نموذج وظيفة أو أضف سير المرشحين ثم اضغط على زر الفرز لعرض الترتيب وتحليل الفجوات.',
+    winner_label: 'المرشح المتصدر',
+    btn_speak_review: 'استماع للتقييم',
+    rejected_header: 'الملفات المستبعدة (هيكل غير مطابق للسيرة الذاتية)',
+    step4_title: 'صانع السيرة الذاتية الذكي',
+    step4_desc: 'أنشئ سيرة ذاتية احترافية متوافقة مع أنظمة الفرز ATS بضغطة واحدة',
+    btn_autofill: 'استيراد مهارات الخطوة 1',
+    b_fullname: 'الاسم الكامل',
+    b_role: 'المسمى الوظيفي المستهدف',
+    b_email: 'البريد الإلكتروني',
+    b_phone: 'رقم الهاتف',
+    b_seniority: 'المستوى الوظيفي',
+    b_location: 'المدينة / الدولة',
+    b_skills: 'المهارات والأدوات التقنية',
+    b_education: 'التعليم والمؤهل الأكاديمي',
+    b_notes: 'الإنجازات وأبرز المشاريع (اختياري)',
+    btn_generate_cv: 'إنشاء السيرة الذاتية',
+    builder_empty_title: 'لم يتم إنشاء سيرة ذاتية بعد',
+    builder_empty_desc: 'أكمل البيانات أو اضغط استيراد مهارات الخطوة 1 لإنشاء سيرة ذاتية جاهزة.',
+    btn_screen_direct: 'فحص في الخطوة 2',
+    btn_copy: 'نسخ النص',
+    tut_title: 'الدليل الصوتي وشرح النظام',
+    tut_sub: 'شرح تفاعلي لآلية فرز المرشحين وتقييم المهارات',
+    tut_play: 'تشغيل الدليل',
+    tut_stop: 'إيقاف',
+    chat_sub: 'مدعوم بنماذج Ollama المحلية',
+    chat_welcome_1: 'أنا مستشار التوظيف الذكي. لدي اطلاع على متطلبات الوظيفة ونتائج فرز المرشحين.',
+    chat_welcome_2: 'أرفق سيرة ذاتية أو سجل رسالة صوتية أو اكتب سؤالك أدناه.',
+    chat_suggestions_title: 'إجراءات سريعة ومراجعة',
+    chip_voice_cv: 'إنشاء سيرة ذاتية بالصوت أو الشات',
+    chip_gap_audit: 'تحليل ما ينقص السيرة الذاتية',
+    chip_ats_tips: 'إرشادات اجتياز أنظمة ATS',
+    chip_interview_q: 'توليد أسئلة مقابلة للمتصدر',
+    chip_compare: 'مقارنة أفضل مرشحين',
+    chat_placeholder: 'اسأل عن السير الذاتية أو المقابلات أو أرفق ملفاً...'
+  }
+};
+
+function getUiLang() {
+  return currentUiLang;
+}
+
+function setUiLanguage(lang) {
+  currentUiLang = lang === 'ar' ? 'ar' : 'en';
+  const dict = I18N[currentUiLang];
+  document.documentElement.lang = currentUiLang;
+  document.documentElement.dir = currentUiLang === 'ar' ? 'rtl' : 'ltr';
+
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    const key = el.getAttribute('data-i18n');
+    if (dict[key]) el.textContent = dict[key];
+  });
+
+  document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+    const key = el.getAttribute('data-i18n-html');
+    if (dict[key]) el.innerHTML = dict[key];
+  });
+
+  document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+    const key = el.getAttribute('data-i18n-placeholder');
+    if (dict[key]) el.setAttribute('placeholder', dict[key]);
+  });
+
+  ['uiLangEnBtn', 'uiLangEnBtnMob'].forEach((id) => {
+    const btn = document.getElementById(id);
+    if (btn) btn.classList.toggle('active', currentUiLang === 'en');
+  });
+  ['uiLangArBtn', 'uiLangArBtnMob'].forEach((id) => {
+    const btn = document.getElementById(id);
+    if (btn) btn.classList.toggle('active', currentUiLang === 'ar');
+  });
+
+  const drawerBody = document.getElementById('voiceDrawerBody');
+  const toggleLabel = document.getElementById('voiceDrawerToggleLabel');
+  if (drawerBody && toggleLabel) {
+    const isExpanded = !drawerBody.classList.contains('is-collapsed');
+    toggleLabel.textContent = isExpanded ? dict.voice_options_hide : dict.voice_options;
+  }
+}
+
+function scrollToAnchor(selector, event) {
+  if (event) event.preventDefault();
+  const target = document.querySelector(selector);
+  if (target) {
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+function toggleMobileDrawer() {
+  const drawer = document.getElementById('mobileNavDrawer');
+  const btn = document.getElementById('mobileNavBtn');
+  if (!drawer || !btn) return;
+  const isOpen = !drawer.hasAttribute('hidden');
+  if (isOpen) {
+    drawer.setAttribute('hidden', '');
+    btn.setAttribute('aria-expanded', 'false');
+  } else {
+    drawer.removeAttribute('hidden');
+    btn.setAttribute('aria-expanded', 'true');
+  }
+}
+
+function closeMobileDrawer() {
+  const drawer = document.getElementById('mobileNavDrawer');
+  const btn = document.getElementById('mobileNavBtn');
+  if (drawer) drawer.setAttribute('hidden', '');
+  if (btn) btn.setAttribute('aria-expanded', 'false');
+}
+
+function openVoiceDrawer() {
+  const body = document.getElementById('voiceDrawerBody');
+  const btn = document.getElementById('btnToggleVoiceDrawer');
+  const label = document.getElementById('voiceDrawerToggleLabel');
+  if (!body) return;
+  body.classList.remove('is-collapsed');
+  if (btn) btn.setAttribute('aria-expanded', 'true');
+  if (label) label.textContent = I18N[currentUiLang].voice_options_hide;
+}
+
+function toggleVoiceDrawer() {
+  const body = document.getElementById('voiceDrawerBody');
+  const btn = document.getElementById('btnToggleVoiceDrawer');
+  const label = document.getElementById('voiceDrawerToggleLabel');
+  if (!body) return;
+  const isCollapsed = body.classList.toggle('is-collapsed');
+  if (btn) btn.setAttribute('aria-expanded', String(!isCollapsed));
+  if (label) {
+    label.textContent = isCollapsed ? I18N[currentUiLang].voice_options : I18N[currentUiLang].voice_options_hide;
+  }
+}
+
+function initScrollEngine() {
+  const heroStage = document.getElementById('heroStage');
+  const heroInner = document.getElementById('heroInner');
+  const pipelineFill = document.getElementById('heroPipelineFill');
+  const pipelinePct = document.getElementById('heroPipelinePct');
+  const nodes = Array.from(document.querySelectorAll('.pipeline-node'));
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let lastProgress = -1;
+  let lastStep = -1;
+  let rafId = 0;
+
+  const updateHeroOnScroll = () => {
+    rafId = 0;
+    if (!heroStage || !heroInner) return;
+    const rect = heroStage.getBoundingClientRect();
+    const total = Math.max(1, rect.height * 0.72);
+    const raw = Math.min(1, Math.max(0, -rect.top / total));
+
+    if (Math.abs(raw - lastProgress) < 0.002) return;
+    lastProgress = raw;
+
+    if (!reduced) {
+      const translateY = raw * -24;
+      const scale = 1 - raw * 0.025;
+      const opacity = 1 - Math.min(0.45, raw * 0.5);
+      heroInner.style.transform = `translate3d(0, ${translateY.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+      heroInner.style.opacity = opacity.toFixed(3);
+    }
+
+    if (pipelineFill) {
+      const pct = Math.min(100, Math.max(25, 25 + raw * 75));
+      pipelineFill.style.height = `${pct.toFixed(1)}%`;
+    }
+
+    const activeStep = Math.min(nodes.length - 1, Math.floor(raw * nodes.length));
+    if (activeStep !== lastStep && nodes.length > 0) {
+      lastStep = activeStep;
+      nodes.forEach((node, idx) => {
+        node.classList.toggle('is-active', idx <= activeStep);
+      });
+      if (pipelinePct) {
+        pipelinePct.textContent = `0${activeStep + 1} / 0${nodes.length}`;
+      }
+    }
+  };
+
+  const onScroll = () => {
+    if (!rafId) rafId = requestAnimationFrame(updateHeroOnScroll);
+  };
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  updateHeroOnScroll();
+}
+
+function initScrollReveals() {
+  const targets = () => document.querySelectorAll('[data-reveal]:not(.is-in)');
+  if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    targets().forEach((el) => el.classList.add('is-in'));
+    return;
+  }
+
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add('is-in');
+        io.unobserve(entry.target);
+      }
+    },
+    { rootMargin: '0px 0px -8% 0px', threshold: 0.04 }
+  );
+
+  targets().forEach((el) => io.observe(el));
+
+  // Safety net so no content remains invisible
+  setTimeout(() => {
+    targets().forEach((el) => el.classList.add('is-in'));
+  }, 1800);
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
-  // Fetch presets
+  initScrollEngine();
+  initScrollReveals();
+
   try {
     const res = await fetch('/api/presets');
     if (res.ok) {
@@ -155,7 +525,7 @@ async function handleFiles(files) {
   const dropzoneText = document.querySelector('.dropzone-text');
   const originalHtml = dropzoneText ? dropzoneText.innerHTML : '';
   if (dropzoneText) {
-    dropzoneText.innerHTML = '<span class="red-pulse-dot" style="display:inline-block; margin-right:6px;"></span> جاري التحقق من صحة هيكل السير الذاتية (Validating CV files)...';
+    dropzoneText.innerHTML = '<span class="red-pulse-dot" style="display:inline-block; margin-inline-end:6px;"></span> Validating resume structure...';
   }
 
   for (let i = 0; i < files.length; i++) {
@@ -176,10 +546,22 @@ async function handleFiles(files) {
 
       if (valResult && valResult.is_valid) {
         uploadedFiles.push(file);
-        showToast(`✅ تم قبول "${file.name}" كسيرة ذاتية صالحة ومؤهلة للفرز.`, 'success', 3500);
+        showToast(
+          currentUiLang === 'ar'
+            ? `تم قبول "${file.name}" كسيرة ذاتية صالحة للفرز.`
+            : `Accepted "${file.name}" as a valid resume.`,
+          'success',
+          3500
+        );
       } else {
-        const reason = valResult ? valResult.reason : 'الملف لا يستوفي هيكل السيرة الذاتية.';
-        showToast(`❌ تم استبعاد "${file.name}": ${reason}`, 'error', 6500);
+        const reason = valResult ? valResult.reason : 'File does not match resume structure.';
+        showToast(
+          currentUiLang === 'ar'
+            ? `تم استبعاد "${file.name}": ${reason}`
+            : `Excluded "${file.name}": ${reason}`,
+          'error',
+          6500
+        );
       }
     } catch (e) {
       console.warn('Validation network note:', e);
@@ -288,7 +670,7 @@ async function runScreening() {
     if (!response.ok) {
       if (data.rejected && data.rejected.length > 0) {
         data.rejected.forEach(r => {
-          showToast(`❌ تم استبعاد "${r.filename || r.name}": ${r.reason}`, 'error', 7000);
+          showToast(`Excluded "${r.filename || r.name}": ${r.reason}`, 'error', 7000);
         });
       }
       alert(data.error || 'Failed to screen resumes.');
@@ -390,10 +772,10 @@ function displayResults(data) {
           <button type="button" class="btn-interview-kit" onclick="openInterviewKit('${escapeHtml(c.name)}', ${i})">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="12" cy="12" r="10"></circle>
-              <line x1="12" y1="8" x2="12" y2="12"></line>
-              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              <circle cx="12" cy="12" r="6"></circle>
+              <circle cx="12" cy="12" r="2"></circle>
             </svg>
-            <span>🎯 محاكاة وتوليد المقابلة التقنية (AI Interview Simulator)</span>
+            <span>${currentUiLang === 'ar' ? 'محاكاة المقابلة التقنية' : 'Technical Interview Simulator'}</span>
           </button>
         </div>
       </div>
@@ -410,7 +792,7 @@ function displayResults(data) {
         <div class="rejected-card">
           <div class="rejected-card-header">
             <div class="rejected-title-wrap">
-              <span class="rejected-badge">❌ مستبعد - ليس سيرة ذاتية</span>
+              <span class="rejected-badge">${currentUiLang === 'ar' ? 'مستبعد - ليس سيرة ذاتية' : 'Excluded - Not a Resume'}</span>
               <strong class="rejected-name">${escapeHtml(r.filename || r.name)}</strong>
             </div>
           </div>
@@ -437,6 +819,7 @@ async function toggleVoiceRecording() {
 }
 
 async function startVoiceRecording() {
+  openVoiceDrawer();
   try {
     // Request microphone access
     mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -621,6 +1004,7 @@ async function handleAudioUpload(event) {
 
 // Send Voice Interaction to Backend
 async function sendVoiceInteraction(audioBlobOrFile, fallbackText = '') {
+  openVoiceDrawer();
   const convBox = document.getElementById('voiceConversationBox');
   const userText = document.getElementById('userTranscriptText');
   const aiText = document.getElementById('aiTranscriptText');
@@ -691,6 +1075,7 @@ async function sendVoiceInteraction(audioBlobOrFile, fallbackText = '') {
 
     // Play Voice Response Audio
     if (data.audio_base64) {
+      openVoiceDrawer();
       loadAiVoiceAudio(data.audio_base64);
     }
 
@@ -919,6 +1304,7 @@ async function speakCurrentWinner() {
     });
     const data = await res.json();
     if (data.audio_base64) {
+      openVoiceDrawer();
       loadAiVoiceAudio(data.audio_base64);
       // Show in AI bubble
       const convBox = document.getElementById('voiceConversationBox');
@@ -1253,9 +1639,9 @@ async function startChatVoiceRecording() {
   } catch (err) {
     console.error('Chat microphone access failed:', err);
     alert(
-      '⚠️ Microphone Access Error:\n' +
+      'Microphone Access Error: ' +
       (err.name === 'NotAllowedError'
-        ? 'Microphone permission was denied. Please allow microphone access in your browser address bar.\nيرجى السماح بالوصول للميكروفون من إعدادات المتصفح.'
+        ? 'Microphone permission was denied. Allow microphone access in your browser address bar.'
         : err.message)
     );
   }
@@ -1522,7 +1908,7 @@ async function submitChatMessage(isVoiceNote = false) {
   // Append user bubble with voice note badge or file attachment badge
   let displayUserText = message;
   if (attachedFileName) {
-    displayUserText = `📎 [${attachedFileName}]\n${message}`;
+    displayUserText = `[File: ${attachedFileName}]\n${message}`;
   }
   appendChatBubble('user', displayUserText, '', isVoiceNote);
   chatHistory.push({ role: 'user', content: displayUserText });
@@ -1631,9 +2017,9 @@ function appendChatBubble(role, text, modelName = '', isVoiceNote = false, cvDat
           </div>
 
           <div class="chat-cv-contact-bar">
-            <span>📧 ${escapeHtml(cvData.email || '')}</span>
-            <span>📱 ${escapeHtml(cvData.phone || '')}</span>
-            <span>📍 ${escapeHtml(cvData.location || '')}</span>
+            <span>${escapeHtml(cvData.email || '')}</span>
+            <span>${escapeHtml(cvData.phone || '')}</span>
+            <span>${escapeHtml(cvData.location || '')}</span>
           </div>
 
           <div class="chat-cv-skills-row">
@@ -1646,20 +2032,20 @@ function appendChatBubble(role, text, modelName = '', isVoiceNote = false, cvDat
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
                 <polyline points="14 2 14 8 20 8"></polyline>
               </svg>
-              <span>📥 Word (.docx)</span>
+              <span>Word (.docx)</span>
             </button>
             <button type="button" class="btn-chat-cv-action btn-chat-cv-screen">
               <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5">
                 <polygon points="5 3 19 12 5 21 5 3"></polygon>
               </svg>
-              <span>🎯 ${isAr ? 'فحص ومطابقة في الخطوة 2' : 'Screen in Step 2'}</span>
+              <span>${isAr ? 'فحص في الخطوة 2' : 'Screen in Step 2'}</span>
             </button>
             <button type="button" class="btn-chat-cv-action btn-chat-cv-copy">
               <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
                 <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                 <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
               </svg>
-              <span>📋 ${isAr ? 'نسخ الـ CV' : 'Copy Text'}</span>
+              <span>${isAr ? 'نسخ النص' : 'Copy Text'}</span>
             </button>
           </div>
         </div>
@@ -1965,7 +2351,10 @@ async function openInterviewKit(candidateName, candidateIndex) {
   }
 }
 
-function closeInterviewModal() {
+function closeInterviewModal(e) {
+  if (e && e.target && e.target !== document.getElementById('interviewModal') && !e.target.closest('.btn-close-modal')) {
+    return;
+  }
   const modal = document.getElementById('interviewModal');
   if (modal) modal.style.display = 'none';
   if (currentChatAudio) {
@@ -2016,7 +2405,7 @@ function renderInterviewKitContent() {
           <div class="q-card-header">
             <div class="q-badge-group">
               <span class="q-cat-badge">${escapeHtml(catText)}</span>
-              <span class="q-target-badge">🎯 ${escapeHtml(q.target_competency || 'Core')}</span>
+              <span class="q-target-badge">${escapeHtml(q.target_competency || 'Core')}</span>
             </div>
             <button type="button" class="btn-listen-q" onclick="speakInterviewQuestion(this, ${q.id})">
               <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
@@ -2030,14 +2419,14 @@ function renderInterviewKitContent() {
           <div class="q-text">${escapeHtml(qText)}</div>
 
           <button type="button" class="q-accordion-btn" onclick="toggleModelAnswer('ans_${q.id}')">
-            <span>👁️ ${isAr ? 'عرض الإجابة النموذجية ومعايير التقييم' : 'Show Model Answer & Grading Rubric'}</span>
+            <span>${isAr ? 'عرض الإجابة النموذجية ومعايير التقييم' : 'Show Model Answer & Grading Rubric'}</span>
           </button>
 
           <div id="ans_${q.id}" class="q-model-answer" style="display: none;">
-            <strong>💡 ${isAr ? 'الإجابة المتوقعة (Model Answer):' : 'Expected Answer:'}</strong>
+            <strong>${isAr ? 'الإجابة المتوقعة:' : 'Expected Answer:'}</strong>
             <p style="margin: 4px 0 8px;">${escapeHtml(modelAnswer)}</p>
             <div class="q-rubric-box">
-              <strong>⚖️ ${isAr ? 'معيار التقييم (Grading Rubric):' : 'Grading Rubric:'}</strong>
+              <strong>${isAr ? 'معيار التقييم:' : 'Grading Rubric:'}</strong>
               <p style="margin: 4px 0 0;">${escapeHtml(rubric)}</p>
             </div>
           </div>
@@ -2244,9 +2633,9 @@ function injectAndScreenGeneratedCv(targetCvData = null) {
   const candName = cvObj.full_name || 'Generated Candidate';
   addCandidateRow(candName, cvObj.raw_text);
 
-  // If chat modal is open, toggle it off so user can view the leaderboard immediately
-  const chatBackdrop = document.getElementById('chatBackdrop');
-  if (chatBackdrop && chatBackdrop.style.display !== 'none') {
+  // If chat panel is open, close it so user can view the leaderboard immediately
+  const chatPanel = document.getElementById('chatPanel');
+  if (chatPanel && chatPanel.style.display !== 'none') {
     toggleOllamaChat();
   }
 
@@ -2314,10 +2703,15 @@ function copyGeneratedCvText(targetCvData = null) {
 
 function triggerChatVoiceCvCreation() {
   const input = document.getElementById('chatInputText');
-  appendChatBubble('assistant', '🎤 **جاهز لتسجيل متطلبات سيرتك الذاتية صوتياً!**\n\nاضغط على أيقونة الميكروفون 🎙️ بالأسفل وتحدث بكل حرية:\n• اذكر اسمك، والمسمى الوظيفي المستهدف.\n• المهارات التقنية وأدوات العمل التي تتقنها.\n• سنوات الخبرة أو التعليم والمشاريع.\n\nبمجرد إنهاء التسجيل، سأقوم فوراً بإنشاء سيرة ذاتية كاملة واحترافية متوافقة 100% مع معايير الـ ATS وتصديرها لك كملف Word!');
+  const msg = currentUiLang === 'ar'
+    ? '**جاهز لتسجيل متطلبات سيرتك الذاتية صوتياً.**\n\nاضغط على أيقونة الميكروفون بالأسفل وتحدث عن:\n• اسمك والمسمى الوظيفي المستهدف.\n• المهارات التقنية وأدوات العمل.\n• سنوات الخبرة والتعليم والمشاريع.\n\nعند إنهاء التسجيل، سيتم إنشاء سيرة ذاتية متوافقة مع ATS مع إمكانية التصدير بصيغة Word.'
+    : '**Ready to record your resume requirements.**\n\nSpeak using the microphone below and cover:\n• Your name and target role.\n• Core technical skills and tools.\n• Experience, education, and key projects.\n\nOnce finished, an ATS-formatted resume will be generated for immediate screening or Word export.';
+  appendChatBubble('assistant', msg);
 
   if (input) {
-    input.placeholder = "تحدث بالمايك أو اكتب متطلبات الـ CV هنا...";
+    input.placeholder = currentUiLang === 'ar'
+      ? 'تحدث بالمايك أو اكتب متطلبات السيرة الذاتية...'
+      : 'Speak or type your resume requirements...';
     input.focus();
   }
 
