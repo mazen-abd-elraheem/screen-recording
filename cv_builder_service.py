@@ -413,7 +413,9 @@ def generate_cv_from_scratch(data: Dict[str, Any]) -> Dict[str, Any]:
             if comp not in skills_input and len(comp) > 1:
                 skills_input.append(comp)
 
-    domain = detect_major_domain(target_role, skills_input, data.get("education") or "", target_job)
+    explicit_major = (data.get("major") or "").strip().lower()
+    valid_domains = {"tech", "engineering", "healthcare", "finance", "marketing", "law", "education", "design"}
+    domain = explicit_major if explicit_major in valid_domains else detect_major_domain(target_role, skills_input, data.get("education") or "", target_job)
 
     default_education_by_domain = {
         "healthcare": "B.Sc. in Nursing / Medical Sciences - State University",
@@ -470,7 +472,7 @@ def generate_cv_from_scratch(data: Dict[str, Any]) -> Dict[str, Any]:
             "=== الملخص المهني ===",
             summary,
             "",
-            "=== المهارات التقنية الأساسية ===",
+            "=== المهارات التقنية الأساسية ===" if domain == "tech" else "=== المهارات والكفاءات الأساسية ===",
             skills_str,
             "",
             "=== الخبرات المهنية ===",
@@ -481,7 +483,7 @@ def generate_cv_from_scratch(data: Dict[str, Any]) -> Dict[str, Any]:
                 raw_lines.append(f"- {b}")
             raw_lines.append("")
 
-        raw_lines.append("=== المشاريع الهندسية والعملية ===")
+        raw_lines.append("=== المشاريع الهندسية والعملية ===" if domain == "tech" else "=== المشاريع والإنجازات العملية ===")
         for p in projects:
             raw_lines.append(f"• {p['name']} [التقنيات: {p['stack']}]")
             raw_lines.append(f"  {p['description']}")

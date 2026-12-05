@@ -587,4 +587,21 @@ class TestUnknownQuestionAndMultiMajor:
         titles = " ".join(q.get("target_competency", "") for q in kit["questions"])
         assert "IFRS" in titles or "Audit" in titles
 
+    def test_api_cv_generate_with_explicit_major(self):
+        from app import app
+        client = app.test_client()
+        res = client.post("/api/cv/generate", json={
+            "full_name": "Salma Nabil",
+            "major": "healthcare",
+            "target_role": "Registered Nurse",
+            "skills": [],
+            "language": "en"
+        })
+        assert res.status_code == 200
+        data = res.get_json()
+        assert data["success"] is True
+        assert "Patient Care" in data["raw_text"]
+        assert "Nursing" in data["raw_text"]
+
+
 

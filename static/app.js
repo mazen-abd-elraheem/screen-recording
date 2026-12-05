@@ -89,6 +89,7 @@ const I18N = {
     step4_desc: 'Build an ATS-compliant resume targeted to any role in one pass',
     btn_autofill: 'Autofill from Step 1',
     b_fullname: 'Full Name',
+    b_major: 'Major / Career Field',
     b_role: 'Target Role',
     b_email: 'Email',
     b_phone: 'Phone',
@@ -188,6 +189,7 @@ const I18N = {
     step4_desc: 'أنشئ سيرة ذاتية احترافية متوافقة مع أنظمة الفرز ATS بضغطة واحدة',
     btn_autofill: 'استيراد مهارات الخطوة 1',
     b_fullname: 'الاسم الكامل',
+    b_major: 'التخصص / المجال المهني',
     b_role: 'المسمى الوظيفي المستهدف',
     b_email: 'البريد الإلكتروني',
     b_phone: 'رقم الهاتف',
@@ -2466,6 +2468,82 @@ async function speakInterviewQuestion(btn, questionId) {
 // ============================================================================
 let currentGeneratedCvData = null;
 
+const BUILDER_MAJOR_DEFAULTS = {
+  tech: {
+    role_en: 'Data Engineer',
+    role_ar: 'مهندس بيانات (Data Engineer)',
+    skills: 'Python, SQL, PySpark, Apache Airflow, Kafka, PostgreSQL, AWS, Docker, Git',
+    edu_en: 'B.Sc. in Computer Science & Information Systems - State University',
+    edu_ar: 'بكالوريوس في علوم الحاسب والمعلومات - جامعة القاهرة'
+  },
+  engineering: {
+    role_en: 'Civil & Structural Engineer',
+    role_ar: 'مهندس مدني وإنشائي',
+    skills: 'AutoCAD, Revit, BIM, SAP2000, ETABS, Structural Analysis, Site Supervision, Project Management, OSHA',
+    edu_en: 'B.Sc. in Civil Engineering - State University',
+    edu_ar: 'بكالوريوس في الهندسة المدنية - جامعة القاهرة'
+  },
+  healthcare: {
+    role_en: 'Registered Nurse',
+    role_ar: 'أخصائي تمريض ورعاية سريرية',
+    skills: 'Patient Care, EHR / EMR, Triage, Clinical Assessment, BLS, ACLS, Infection Control, Pharmacology',
+    edu_en: 'B.Sc. in Nursing & Clinical Sciences - State University',
+    edu_ar: 'بكالوريوس في التمريض والعلوم الطبية - جامعة القاهرة'
+  },
+  finance: {
+    role_en: 'Financial Analyst & Senior Accountant',
+    role_ar: 'محلل مالي ومحاسب أول',
+    skills: 'Financial Modeling, IFRS, GAAP, Excel, Budgeting, Forecasting, Valuation, SAP ERP, Auditing',
+    edu_en: 'B.Sc. in Finance & Accounting - State University',
+    edu_ar: 'بكالوريوس في التجارة والمحاسبة والمالية - جامعة القاهرة'
+  },
+  marketing: {
+    role_en: 'Digital Marketing Specialist',
+    role_ar: 'أخصائي تسويق رقمي ونمو',
+    skills: 'SEO, SEM, Google Ads, PPC, GA4, Google Analytics, Content Strategy, CRM, HubSpot, Brand Management',
+    edu_en: 'B.A. in Marketing & Business Administration - State University',
+    edu_ar: 'بكالوريوس في إدارة الأعمال والتسويق - جامعة القاهرة'
+  },
+  law: {
+    role_en: 'Legal Counsel & Compliance Specialist',
+    role_ar: 'مستشار قانوني وأخصائي امتثال',
+    skills: 'Contract Drafting, Legal Research, Regulatory Compliance, Due Diligence, Corporate Law, Negotiation',
+    edu_en: 'LL.B. Bachelor of Laws - State University',
+    edu_ar: 'ليسانس في الحقوق والقانون - جامعة القاهرة'
+  },
+  education: {
+    role_en: 'Curriculum & Teaching Specialist',
+    role_ar: 'معلم وأخصائي تطوير مناهج',
+    skills: 'Curriculum Development, Lesson Planning, Classroom Management, Student Assessment, EdTech',
+    edu_en: 'B.Ed. in Education & Curriculum Studies - State University',
+    edu_ar: 'بكالوريوس في التربية والمناهج - جامعة القاهرة'
+  },
+  design: {
+    role_en: 'UI/UX & Graphic Designer',
+    role_ar: 'مصمم واجهات وتجربة مستخدم (UI/UX)',
+    skills: 'Figma, Adobe Creative Suite, UI/UX, Wireframing, Prototyping, User Research, Brand Identity',
+    edu_en: 'B.F.A. in Graphic & Interactive Design - State University',
+    edu_ar: 'بكالوريوس في الفنون الجميلة والتصميم - جامعة القاهرة'
+  }
+};
+
+function onBuilderMajorChange() {
+  const majorSelect = document.getElementById('builderMajor');
+  if (!majorSelect) return;
+  const major = majorSelect.value || 'tech';
+  const preset = BUILDER_MAJOR_DEFAULTS[major] || BUILDER_MAJOR_DEFAULTS.tech;
+  const langSelect = document.getElementById('builderLangSelect');
+  const isAr = (langSelect && langSelect.value === 'ar') || getUiLang() === 'ar';
+
+  const roleInput = document.getElementById('builderTargetRole');
+  const skillsInput = document.getElementById('builderSkills');
+  const eduInput = document.getElementById('builderEducation');
+
+  if (roleInput) roleInput.value = isAr ? preset.role_ar : preset.role_en;
+  if (skillsInput) skillsInput.value = preset.skills;
+  if (eduInput) eduInput.value = isAr ? preset.edu_ar : preset.edu_en;
+}
+
 function autofillBuilderFromJob() {
   const jobDesc = document.getElementById('jobDescription') ? document.getElementById('jobDescription').value.trim() : '';
   if (!jobDesc) {
@@ -2478,28 +2556,37 @@ function autofillBuilderFromJob() {
 
   const jLower = jobDesc.toLowerCase();
   const eduInput = document.getElementById('builderEducation');
+  const majorSelect = document.getElementById('builderMajor');
   if (jLower.includes('data engineer')) {
+    if (majorSelect) majorSelect.value = 'tech';
     if (roleInput) roleInput.value = 'Data Engineer';
     if (eduInput) eduInput.value = 'B.Sc. in Computer Science & Information Systems';
   } else if (jLower.includes('machine learning') || jLower.includes('data scientist')) {
+    if (majorSelect) majorSelect.value = 'tech';
     if (roleInput) roleInput.value = 'Machine Learning Engineer';
     if (eduInput) eduInput.value = 'B.Sc. in Computer Science / Data Science';
   } else if (jLower.includes('frontend') || jLower.includes('react')) {
+    if (majorSelect) majorSelect.value = 'tech';
     if (roleInput) roleInput.value = 'Frontend React Developer';
     if (eduInput) eduInput.value = 'B.Sc. in Computer Science / Software Engineering';
   } else if (jLower.includes('devops') || jLower.includes('cloud')) {
+    if (majorSelect) majorSelect.value = 'tech';
     if (roleInput) roleInput.value = 'Cloud & DevOps Engineer';
     if (eduInput) eduInput.value = 'B.Sc. in Computer Engineering';
   } else if (jLower.includes('financial') || jLower.includes('accountant') || jLower.includes('ifrs')) {
+    if (majorSelect) majorSelect.value = 'finance';
     if (roleInput) roleInput.value = 'Financial Analyst & Senior Accountant';
     if (eduInput) eduInput.value = 'B.Sc. in Finance & Accounting';
   } else if (jLower.includes('civil') || jLower.includes('structural') || jLower.includes('autocad')) {
+    if (majorSelect) majorSelect.value = 'engineering';
     if (roleInput) roleInput.value = 'Civil & Structural Engineer';
     if (eduInput) eduInput.value = 'B.Sc. in Civil Engineering';
   } else if (jLower.includes('nurse') || jLower.includes('patient care') || jLower.includes('clinical')) {
+    if (majorSelect) majorSelect.value = 'healthcare';
     if (roleInput) roleInput.value = 'Registered Nurse';
     if (eduInput) eduInput.value = 'B.Sc. in Nursing & Clinical Sciences';
   } else if (jLower.includes('marketing') || jLower.includes('seo') || jLower.includes('ga4')) {
+    if (majorSelect) majorSelect.value = 'marketing';
     if (roleInput) roleInput.value = 'Digital Marketing Specialist';
     if (eduInput) eduInput.value = 'B.A. in Marketing & Business Administration';
   }
@@ -2544,6 +2631,7 @@ async function handleGenerateCvSubmit() {
   const education = document.getElementById('builderEducation').value.trim();
   const rawNotes = document.getElementById('builderRawNotes').value.trim();
   const lang = document.getElementById('builderLangSelect').value;
+  const major = document.getElementById('builderMajor') ? document.getElementById('builderMajor').value : '';
   const targetJob = document.getElementById('jobDescription') ? document.getElementById('jobDescription').value.trim() : '';
 
   if (!fullName) {
@@ -2564,6 +2652,7 @@ async function handleGenerateCvSubmit() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         full_name: fullName,
+        major: major,
         target_role: targetRole,
         email: email,
         phone: phone,

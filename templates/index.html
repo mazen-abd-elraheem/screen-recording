@@ -722,6 +722,20 @@
           <div class="builder-workspace">
             <!-- Left: Guided Input Form -->
             <div class="builder-form-panel">
+              <div class="form-group-builder">
+                <label for="builderMajor" data-i18n="b_major">Major / Career Field</label>
+                <select id="builderMajor" class="builder-select" onchange="onBuilderMajorChange()">
+                  <option value="tech" selected>Computer Science &amp; IT</option>
+                  <option value="engineering">Engineering &amp; Architecture (Civil, Mechanical, Electrical)</option>
+                  <option value="healthcare">Healthcare &amp; Nursing (Medical, Clinical, Pharmacy)</option>
+                  <option value="finance">Finance, Accounting &amp; Business</option>
+                  <option value="marketing">Digital Marketing &amp; Sales</option>
+                  <option value="law">Law &amp; Regulatory Compliance</option>
+                  <option value="education">Education &amp; Teaching</option>
+                  <option value="design">Graphic &amp; UI/UX Design</option>
+                </select>
+              </div>
+
               <div class="form-row-2">
                 <div class="form-group-builder">
                   <label for="builderFullName" data-i18n="b_fullname">Full Name</label>
