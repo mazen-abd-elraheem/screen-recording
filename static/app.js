@@ -90,6 +90,7 @@ const I18N = {
     btn_autofill: 'Autofill from Step 1',
     b_fullname: 'Full Name',
     b_major: 'Major / Career Field',
+    b_template: 'ATS Role Template (45 Roles)',
     b_role: 'Target Role',
     b_email: 'Email',
     b_phone: 'Phone',
@@ -97,6 +98,9 @@ const I18N = {
     b_location: 'Location',
     b_skills: 'Skills & Domain Tools',
     b_education: 'Education & Major',
+    b_expertise: 'Work Experience / Expertise (Dynamic)',
+    b_add_expertise: 'Add Expertise',
+    b_expertise_hint: 'Add your real roles, companies, and achievements above, or leave blank to auto-generate tailored to your selected major.',
     b_notes: 'Achievements & Project Highlights (Optional)',
     btn_generate_cv: 'Generate ATS Resume',
     builder_empty_title: 'No Resume Generated Yet',
@@ -190,6 +194,7 @@ const I18N = {
     btn_autofill: 'استيراد مهارات الخطوة 1',
     b_fullname: 'الاسم الكامل',
     b_major: 'التخصص / المجال المهني',
+    b_template: 'قالب الوظيفة ATS (45 وظيفة)',
     b_role: 'المسمى الوظيفي المستهدف',
     b_email: 'البريد الإلكتروني',
     b_phone: 'رقم الهاتف',
@@ -197,6 +202,9 @@ const I18N = {
     b_location: 'المدينة / الدولة',
     b_skills: 'المهارات والأدوات التخصصية',
     b_education: 'التعليم والتخصص الأكاديمي',
+    b_expertise: 'الخبرات المهنية (إدخال ديناميكي)',
+    b_add_expertise: 'إضافة خبرة',
+    b_expertise_hint: 'أضف خبراتك الفعلية ومسؤولياتك أعلاه، أو اتركها فارغة للتوليد التلقائي حسب التخصص.',
     b_notes: 'الإنجازات وأبرز المشاريع (اختياري)',
     btn_generate_cv: 'إنشاء السيرة الذاتية',
     builder_empty_title: 'لم يتم إنشاء سيرة ذاتية بعد',
@@ -414,6 +422,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   setupAudioPlayerEvents();
   setupTutorialPlayerEvents();
   fetchOllamaModels();
+  initBuilderTemplates();
 });
 
 function switchCandidateTab(tab) {
@@ -2527,10 +2536,133 @@ const BUILDER_MAJOR_DEFAULTS = {
   }
 };
 
+let builderTemplatesData = [];
+
+const MAJOR_LABELS = {
+  tech: { en: 'Computer Science & IT', ar: 'علوم الحاسب وتقنية المعلومات' },
+  engineering: { en: 'Engineering & Architecture', ar: 'الهندسة والعمارة' },
+  healthcare: { en: 'Healthcare & Nursing', ar: 'الطب والتمريض والرعاية الصحية' },
+  finance: { en: 'Finance & Accounting', ar: 'المالية والمحاسبة' },
+  marketing: { en: 'Digital Marketing & Sales', ar: 'التسويق الرقمي والمبيعات' },
+  law: { en: 'Law & Regulatory Compliance', ar: 'القانون والامتثال' },
+  education: { en: 'Education & Teaching', ar: 'التعليم والتدريب' },
+  design: { en: 'Graphic & UI/UX Design', ar: 'التصميم الجرافيكي وUI/UX' }
+};
+
+async function initBuilderTemplates() {
+  try {
+    const res = await fetch('/api/cv/templates');
+    if (res.ok) {
+      const data = await res.json();
+      if (data && Array.isArray(data.templates)) {
+        builderTemplatesData = data.templates;
+        populateBuilderTemplateSelect();
+      }
+    }
+  } catch (e) {
+    console.warn('Could not fetch ATS role templates:', e);
+  }
+}
+
+function populateBuilderTemplateSelect(filterMajor = 'auto') {
+  const sel = document.getElementById('builderTemplateSelect');
+  if (!sel || !builderTemplatesData.length) return;
+  const isAr = getUiLang() === 'ar';
+  const prevVal = sel.value;
+
+  sel.innerHTML = `<option value="">${isAr ? '-- اختر قالب وظيفة ATS (45 تخصصاً) --' : '-- Select an ATS Role Template (45 Roles) --'}</option>`;
+
+  const majorsOrder = ['tech', 'engineering', 'healthcare', 'finance', 'marketing', 'law', 'education', 'design'];
+  majorsOrder.forEach(maj => {
+    if (filterMajor !== 'auto' && filterMajor !== maj) return;
+    const items = builderTemplatesData.filter(t => t.major === maj);
+    if (!items.length) return;
+    const grp = document.createElement('optgroup');
+    grp.label = isAr ? MAJOR_LABELS[maj].ar : MAJOR_LABELS[maj].en;
+    items.forEach(t => {
+      const opt = document.createElement('option');
+      opt.value = t.id;
+      opt.textContent = isAr ? `${t.role_ar} (${t.role_en})` : `${t.role_en} — ${t.role_ar}`;
+      grp.appendChild(opt);
+    });
+    sel.appendChild(grp);
+  });
+
+  if (prevVal && Array.from(sel.options).some(o => o.value === prevVal)) {
+    sel.value = prevVal;
+  }
+}
+
+function onBuilderTemplateChange() {
+  const sel = document.getElementById('builderTemplateSelect');
+  if (!sel || !sel.value) return;
+  const tpl = builderTemplatesData.find(t => t.id === sel.value);
+  if (!tpl) return;
+
+  const langSelect = document.getElementById('builderLangSelect');
+  const isAr = (langSelect && langSelect.value === 'ar') || getUiLang() === 'ar';
+
+  const majorSelect = document.getElementById('builderMajor');
+  const roleInput = document.getElementById('builderTargetRole');
+  const skillsInput = document.getElementById('builderSkills');
+  const eduInput = document.getElementById('builderEducation');
+
+  if (majorSelect) majorSelect.value = tpl.major;
+  if (roleInput) roleInput.value = isAr ? tpl.role_ar : tpl.role_en;
+  if (skillsInput) skillsInput.value = tpl.skills;
+  if (eduInput) eduInput.value = isAr ? tpl.edu_ar : tpl.edu_en;
+}
+
+function addBuilderExpertiseRow(title = '', company = '', period = '', bullets = '') {
+  const list = document.getElementById('builderExpertiseList');
+  if (!list) return;
+  const isAr = getUiLang() === 'ar';
+  const idx = list.children.length + 1;
+
+  const card = document.createElement('div');
+  card.className = 'builder-exp-card';
+  card.innerHTML = `
+    <div class="builder-exp-card-top">
+      <span class="builder-exp-card-badge">${isAr ? `خبرة مهنية #${idx}` : `Expertise #${idx}`}</span>
+      <button type="button" class="btn-remove-exp" onclick="removeBuilderExpertiseRow(this)">${isAr ? 'حذف' : 'Remove'}</button>
+    </div>
+    <div class="builder-exp-grid">
+      <input type="text" class="builder-input exp-title-input" placeholder="${isAr ? 'المسمى الوظيفي (مثال: محاسب أول)' : 'Job Title (e.g. Senior Accountant)'}" value="${escapeHtml(title)}">
+      <input type="text" class="builder-input exp-company-input" placeholder="${isAr ? 'الشركة / المؤسسة' : 'Company / Organization'}" value="${escapeHtml(company)}">
+      <input type="text" class="builder-input exp-period-input" placeholder="${isAr ? 'الفترة (2022 - الآن)' : 'Period (2022 - Present)'}" value="${escapeHtml(period)}">
+    </div>
+    <textarea class="builder-textarea exp-bullets-input" rows="2" placeholder="${isAr ? 'اكتب كل مسؤولية أو إنجاز في سطر منفصل...' : 'Enter key responsibilities & achievements (one per line)...'}">${escapeHtml(bullets)}</textarea>
+  `;
+  list.appendChild(card);
+}
+
+function removeBuilderExpertiseRow(btn) {
+  const card = btn.closest('.builder-exp-card');
+  if (card) card.remove();
+}
+
+function collectBuilderExpertise() {
+  const list = document.getElementById('builderExpertiseList');
+  if (!list) return [];
+  const items = [];
+  list.querySelectorAll('.builder-exp-card').forEach(card => {
+    const title = (card.querySelector('.exp-title-input')?.value || '').trim();
+    const company = (card.querySelector('.exp-company-input')?.value || '').trim();
+    const period = (card.querySelector('.exp-period-input')?.value || '').trim();
+    const bulletsRaw = (card.querySelector('.exp-bullets-input')?.value || '').trim();
+    const bullets = bulletsRaw ? bulletsRaw.split(/\n+/).map(s => s.replace(/^[•\-*]\s*/, '').trim()).filter(Boolean) : [];
+    if (title || company || bullets.length > 0) {
+      items.push({ title, company, period, bullets });
+    }
+  });
+  return items;
+}
+
 function onBuilderMajorChange() {
   const majorSelect = document.getElementById('builderMajor');
   if (!majorSelect) return;
   const major = majorSelect.value || 'auto';
+  populateBuilderTemplateSelect(major);
   if (major === 'auto') return;
   const preset = BUILDER_MAJOR_DEFAULTS[major] || BUILDER_MAJOR_DEFAULTS.tech;
   const langSelect = document.getElementById('builderLangSelect');
@@ -2632,8 +2764,9 @@ async function handleGenerateCvSubmit() {
   const education = document.getElementById('builderEducation').value.trim();
   const rawNotes = document.getElementById('builderRawNotes').value.trim();
   const lang = document.getElementById('builderLangSelect').value;
-  const major = document.getElementById('builderMajor') ? document.getElementById('builderMajor').value : '';
+  const major = document.getElementById('builderMajor') ? document.getElementById('builderMajor').value : 'auto';
   const targetJob = document.getElementById('jobDescription') ? document.getElementById('jobDescription').value.trim() : '';
+  const customExperiences = collectBuilderExpertise();
 
   if (!fullName) {
     alert('يرجى إدخال الاسم الكامل.');
@@ -2662,7 +2795,9 @@ async function handleGenerateCvSubmit() {
         skills: skills,
         education: education,
         raw_notes: rawNotes,
+        experiences: customExperiences,
         target_job: targetJob,
+        include_job_skills: false,
         language: lang
       })
     });

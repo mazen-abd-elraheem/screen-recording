@@ -722,19 +722,27 @@
           <div class="builder-workspace">
             <!-- Left: Guided Input Form -->
             <div class="builder-form-panel">
-              <div class="form-group-builder">
-                <label for="builderMajor" data-i18n="b_major">Major / Career Field</label>
-                <select id="builderMajor" class="builder-select" onchange="onBuilderMajorChange()">
-                  <option value="auto" selected>Auto-Detect from Target Role &amp; Skills</option>
-                  <option value="tech">Computer Science &amp; IT</option>
-                  <option value="engineering">Engineering &amp; Architecture (Civil, Mechanical, Electrical)</option>
-                  <option value="healthcare">Healthcare &amp; Nursing (Medical, Clinical, Pharmacy)</option>
-                  <option value="finance">Finance, Accounting &amp; Business</option>
-                  <option value="marketing">Digital Marketing &amp; Sales</option>
-                  <option value="law">Law &amp; Regulatory Compliance</option>
-                  <option value="education">Education &amp; Teaching</option>
-                  <option value="design">Graphic &amp; UI/UX Design</option>
-                </select>
+              <div class="form-row-2">
+                <div class="form-group-builder">
+                  <label for="builderMajor" data-i18n="b_major">Major / Career Field</label>
+                  <select id="builderMajor" class="builder-select" onchange="onBuilderMajorChange()">
+                    <option value="auto" selected>Auto-Detect from Target Role &amp; Skills</option>
+                    <option value="tech">Computer Science &amp; IT</option>
+                    <option value="engineering">Engineering &amp; Architecture</option>
+                    <option value="healthcare">Healthcare &amp; Nursing</option>
+                    <option value="finance">Finance &amp; Accounting</option>
+                    <option value="marketing">Digital Marketing &amp; Sales</option>
+                    <option value="law">Law &amp; Regulatory Compliance</option>
+                    <option value="education">Education &amp; Teaching</option>
+                    <option value="design">Graphic &amp; UI/UX Design</option>
+                  </select>
+                </div>
+                <div class="form-group-builder">
+                  <label for="builderTemplateSelect" data-i18n="b_template">ATS Role Template (45 Roles)</label>
+                  <select id="builderTemplateSelect" class="builder-select" onchange="onBuilderTemplateChange()">
+                    <option value="">-- Select an ATS Role Template --</option>
+                  </select>
+                </div>
               </div>
 
               <div class="form-row-2">
@@ -785,9 +793,21 @@
                 <input type="text" id="builderEducation" class="builder-input" placeholder="e.g. B.Sc. in Computer Science, Civil Engineering, Finance, Nursing" value="B.Sc. in Computer Science & Information Systems - Cairo University">
               </div>
 
+              <div class="form-group-builder builder-expertise-section">
+                <div class="builder-exp-header-row">
+                  <label data-i18n="b_expertise">Work Experience / Expertise (Dynamic)</label>
+                  <button type="button" class="btn-add-expertise" onclick="addBuilderExpertiseRow()">
+                    <span>+</span>
+                    <span data-i18n="b_add_expertise">Add Expertise</span>
+                  </button>
+                </div>
+                <div id="builderExpertiseList" class="builder-expertise-list"></div>
+                <small class="builder-exp-hint" data-i18n="b_expertise_hint">Add your real roles, companies, and achievements above, or leave blank to auto-generate tailored to your selected major.</small>
+              </div>
+
               <div class="form-group-builder">
                 <label for="builderRawNotes" data-i18n="b_notes">Achievements &amp; Project Highlights (Optional)</label>
-                <textarea id="builderRawNotes" class="builder-textarea" rows="2" placeholder="e.g. Migrated monolithic database to distributed streaming pipeline..."></textarea>
+                <textarea id="builderRawNotes" class="builder-textarea" rows="2" placeholder="e.g. Led a 5-person team and improved KPI performance by 30%..."></textarea>
               </div>
 
               <button type="button" class="btn-generate-cv-main" id="btnGenerateCvMain" onclick="handleGenerateCvSubmit()">

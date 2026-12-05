@@ -624,6 +624,56 @@ class TestUnknownQuestionAndMultiMajor:
         assert "Apache Spark" not in raw
         assert "Marketing" in raw
 
+    def test_api_cv_templates_and_all_45_roles(self):
+        from app import app
+        from cv_builder_service import detect_major_domain
+        client = app.test_client()
+        res = client.get("/api/cv/templates")
+        assert res.status_code == 200
+        data = res.get_json()
+        assert data["success"] is True
+        templates = data["templates"]
+        assert len(templates) == 45
+        majors = {t["major"] for t in templates}
+        assert majors == {"tech", "engineering", "healthcare", "finance", "marketing", "law", "education", "design"}
+        for t in templates:
+            detected = detect_major_domain(t["role_en"], [t["skills"]], t["edu_en"])
+            assert detected == t["major"], f"Template {t['role_en']} detected {detected} != {t['major']}"
+
+    def test_api_cv_generate_with_dynamic_user_expertise_and_clean_skills(self):
+        from app import app
+        client = app.test_client()
+        res = client.post("/api/cv/generate", json={
+            "full_name": "Nadia Hassan",
+            "major": "law",
+            "target_role": "Legal Counsel",
+            "skills": "Contract Drafting, Legal Research, Corporate Law",
+            "experiences": [
+                {
+                    "title": "Senior Legal Counsel",
+                    "company": "Nile Corporate Law Partners",
+                    "period": "2021 - Present",
+                    "bullets": [
+                        "Drafted and negotiated 120+ commercial SaaS and vendor agreements.",
+                        "Led regulatory compliance audits across MENA operations."
+                    ]
+                }
+            ],
+            "target_job": "Data Engineer with Python, Apache Spark, Airflow, Kafka",
+            "include_job_skills": False,
+            "language": "en"
+        })
+        assert res.status_code == 200
+        data = res.get_json()
+        assert data["success"] is True
+        raw = data["raw_text"]
+        assert "Nile Corporate Law Partners" in raw
+        assert "Drafted and negotiated 120+ commercial SaaS and vendor agreements." in raw
+        assert "Apache Spark" not in raw
+        assert "data pipeline" not in raw.lower()
+        assert data["preview_sections"]["skills"] == ["Contract Drafting", "Legal Research", "Corporate Law"]
+
+
 
 
 

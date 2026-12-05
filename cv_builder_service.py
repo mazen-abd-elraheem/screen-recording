@@ -33,29 +33,102 @@ def clean_skill_list(raw_skills: Any) -> List[str]:
     return cleaned
 
 
+ATS_ROLE_TEMPLATES = [
+    # Computer Science & IT (tech)
+    {"id": "data-engineer", "major": "tech", "role_en": "Data Engineer", "role_ar": "مهندس بيانات", "skills": "Python, SQL, Apache Spark, PySpark, Apache Airflow, Kafka, PostgreSQL, AWS, Docker, Git", "edu_en": "B.Sc. in Computer Science & Information Systems", "edu_ar": "بكالوريوس في علوم الحاسب والمعلومات"},
+    {"id": "software-engineer", "major": "tech", "role_en": "Software Engineer", "role_ar": "مهندس برمجيات", "skills": "Python, Java, SQL, REST APIs, Microservices, Docker, Kubernetes, Git, CI/CD, Unit Testing", "edu_en": "B.Sc. in Computer Science / Software Engineering", "edu_ar": "بكالوريوس في هندسة البرمجيات وعلوم الحاسب"},
+    {"id": "ml-engineer", "major": "tech", "role_en": "Machine Learning Engineer", "role_ar": "مهندس تعلم آلي", "skills": "Python, scikit-learn, TensorFlow, PyTorch, pandas, NumPy, FastAPI, Docker, MLOps, SQL", "edu_en": "B.Sc. in Computer Science / Artificial Intelligence", "edu_ar": "بكالوريوس في الذكاء الاصطناعي وعلوم الحاسب"},
+    {"id": "data-scientist", "major": "tech", "role_en": "Data Scientist", "role_ar": "عالم بيانات", "skills": "Python, R, SQL, Machine Learning, NLP, Statistical Modeling, pandas, scikit-learn, Tableau", "edu_en": "B.Sc. in Data Science / Statistics", "edu_ar": "بكالوريوس في علم البيانات والإحصاء"},
+    {"id": "frontend-dev", "major": "tech", "role_en": "Frontend Developer", "role_ar": "مطور واجهات", "skills": "React, TypeScript, Next.js, JavaScript (ES6+), Tailwind CSS, HTML5, CSS3, Redux, Jest, Git", "edu_en": "B.Sc. in Computer Science", "edu_ar": "بكالوريوس في علوم الحاسب"},
+    {"id": "backend-dev", "major": "tech", "role_en": "Backend Developer", "role_ar": "مطور خلفيات", "skills": "Python, Node.js, FastAPI, Django, PostgreSQL, Redis, REST APIs, Docker, Git, Linux", "edu_en": "B.Sc. in Computer Science", "edu_ar": "بكالوريوس في علوم الحاسب"},
+    {"id": "fullstack-dev", "major": "tech", "role_en": "Full Stack Developer", "role_ar": "مطور ويب شامل", "skills": "React, TypeScript, Node.js, Python, PostgreSQL, MongoDB, REST APIs, Docker, CI/CD, Git", "edu_en": "B.Sc. in Computer Science / Software Engineering", "edu_ar": "بكالوريوس في علوم الحاسب وهندسة البرمجيات"},
+    {"id": "devops-cloud", "major": "tech", "role_en": "DevOps / Cloud Engineer", "role_ar": "مهندس سحابي وعمليات", "skills": "AWS, Azure, GCP, Docker, Kubernetes, Terraform, CI/CD, Linux, Bash, Prometheus", "edu_en": "B.Sc. in Computer Engineering / IT", "edu_ar": "بكالوريوس في هندسة الحاسب وتقنية المعلومات"},
+
+    # Engineering & Architecture (engineering)
+    {"id": "civil-engineer", "major": "engineering", "role_en": "Civil Engineer", "role_ar": "مهندس مدني", "skills": "AutoCAD, Revit, SAP2000, ETABS, Structural Analysis, Site Supervision, Quantity Surveying, OSHA, Project Management", "edu_en": "B.Sc. in Civil Engineering", "edu_ar": "بكالوريوس في الهندسة المدنية"},
+    {"id": "structural-engineer", "major": "engineering", "role_en": "Structural Engineer", "role_ar": "مهندس إنشائي", "skills": "SAP2000, ETABS, SAFE, AutoCAD, Revit BIM, Reinforced Concrete Design, Steel Design, Eurocode / ACI", "edu_en": "B.Sc. in Structural / Civil Engineering", "edu_ar": "بكالوريوس في الهندسة الإنشائية"},
+    {"id": "mechanical-engineer", "major": "engineering", "role_en": "Mechanical Engineer", "role_ar": "مهندس ميكانيك", "skills": "SolidWorks, AutoCAD, ANSYS, Thermodynamics, CAD/CAM, Six Sigma, Lean Manufacturing, Maintenance Planning", "edu_en": "B.Sc. in Mechanical Engineering", "edu_ar": "بكالوريوس في الهندسة الميكانيكية"},
+    {"id": "electrical-engineer", "major": "engineering", "role_en": "Electrical Engineer", "role_ar": "مهندس كهرباء", "skills": "AutoCAD Electrical, PLC, SCADA, MATLAB, Power Distribution, Control Systems, ETAP, IEC Standards", "edu_en": "B.Sc. in Electrical Engineering", "edu_ar": "بكالوريوس في الهندسة الكهربائية"},
+    {"id": "architect", "major": "engineering", "role_en": "Architect", "role_ar": "مهندس معماري", "skills": "Revit, AutoCAD, BIM, 3ds Max, Rhino, SketchUp, V-Ray, Architectural Design, Building Codes", "edu_en": "B.Arch. in Architecture", "edu_ar": "بكالوريوس في الهندسة المعمارية"},
+    {"id": "site-engineer", "major": "engineering", "role_en": "Site Engineer", "role_ar": "مهندس موقع", "skills": "Site Supervision, AutoCAD, BOQ, Quality Assurance, OSHA Safety, Contractor Coordination, Primavera P6", "edu_en": "B.Sc. in Civil Engineering", "edu_ar": "بكالوريوس في الهندسة المدنية"},
+    {"id": "hvac-industrial", "major": "engineering", "role_en": "HVAC / Industrial Engineer", "role_ar": "مهندس تكييف / هندسة صناعية", "skills": "HVAC Design, HAP, Revit MEP, AutoCAD, Six Sigma, Lean Manufacturing, Supply Chain, Quality Control", "edu_en": "B.Sc. in Mechanical / Industrial Engineering", "edu_ar": "بكالوريوس في الهندسة الصناعية / الميكانيكية"},
+
+    # Healthcare & Nursing (healthcare)
+    {"id": "registered-nurse", "major": "healthcare", "role_en": "Registered Nurse", "role_ar": "أخصائي تمريض", "skills": "Patient Care, Triage, Clinical Assessment, EHR / EMR, BLS, ACLS, Medication Administration, Infection Control", "edu_en": "B.Sc. in Nursing", "edu_ar": "بكالوريوس في التمريض"},
+    {"id": "clinical-nurse", "major": "healthcare", "role_en": "Clinical Nurse", "role_ar": "ممرض سريري", "skills": "ICU / Ward Care, Patient Care, Vital Signs Monitoring, EHR Documentation, BLS, Pharmacology, Infection Control", "edu_en": "B.Sc. in Clinical Nursing", "edu_ar": "بكالوريوس في التمريض السريري"},
+    {"id": "physician", "major": "healthcare", "role_en": "Physician / Medical Doctor", "role_ar": "طبيب", "skills": "Clinical Diagnosis, Patient Care, Differential Diagnosis, EHR / EMR, Evidence-Based Medicine, ACLS, Medical Ethics", "edu_en": "M.B.B.Ch. / M.D. in Medicine & Surgery", "edu_ar": "بكالوريوس الطب والجراحة"},
+    {"id": "clinical-pharmacist", "major": "healthcare", "role_en": "Clinical Pharmacist", "role_ar": "صيدلي إكلينيكي", "skills": "Pharmacology, Medication Therapy Management, Drug Interactions, Patient Counseling, EHR, Pharmacovigilance", "edu_en": "B.Pharm. / Pharm.D. in Clinical Pharmacy", "edu_ar": "بكالوريوس الصيدلة الإكلينيكية"},
+
+    # Finance & Accounting (finance)
+    {"id": "financial-analyst", "major": "finance", "role_en": "Financial Analyst", "role_ar": "محلل مالي", "skills": "Financial Modeling, Valuation (DCF), Budgeting, Forecasting, Excel, Power BI, CFA, IFRS, Financial Reporting", "edu_en": "B.Sc. in Finance & Investment", "edu_ar": "بكالوريوس في المالية والاستثمار"},
+    {"id": "senior-accountant", "major": "finance", "role_en": "Senior Accountant", "role_ar": "محاسب", "skills": "IFRS, GAAP, General Ledger, Month-End Close, SAP ERP, Oracle ERP, Taxation, Excel, Bank Reconciliation", "edu_en": "B.Sc. in Accounting", "edu_ar": "بكالوريوس في المحاسبة"},
+    {"id": "auditor", "major": "finance", "role_en": "Auditor", "role_ar": "مدقق مالي", "skills": "Internal Audit, External Audit, Risk Assessment, IFRS, GAAP, SOX Compliance, Sampling, Excel, Audit Reporting", "edu_en": "B.Sc. in Accounting & Auditing", "edu_ar": "بكالوريوس في المحاسبة والمراجعة"},
+    {"id": "ifrs-specialist", "major": "finance", "role_en": "IFRS / Financial Reporting Specialist", "role_ar": "أخصائي تقارير مالية ومعايير IFRS", "skills": "IFRS 15, IFRS 16, Consolidation, Financial Statements, GAAP, CPA, SAP ERP, Regulatory Reporting", "edu_en": "B.Sc. in Accounting & Finance", "edu_ar": "بكالوريوس في المحاسبة والمالية"},
+
+    # Digital Marketing & Sales (marketing)
+    {"id": "digital-marketing", "major": "marketing", "role_en": "Digital Marketing Specialist", "role_ar": "أخصائي تسويق رقمي", "skills": "SEO, SEM, Google Ads (PPC), GA4, Google Analytics, Content Strategy, Social Media, HubSpot CRM, Copywriting", "edu_en": "B.A. in Marketing & Digital Media", "edu_ar": "بكالوريوس في التسويق والإعلام الرقمي"},
+    {"id": "marketeer", "major": "marketing", "role_en": "Marketeer / Marketer", "role_ar": "مسوق", "skills": "Campaign Management, Brand Positioning, Market Research, Social Media, Google Analytics, Content Marketing, CRM", "edu_en": "B.A. in Marketing & Business Administration", "edu_ar": "بكالوريوس في التسويق وإدارة الأعمال"},
+    {"id": "seo-specialist", "major": "marketing", "role_en": "SEO / SEM Specialist", "role_ar": "أخصائي تحسين محركات البحث SEO", "skills": "Technical SEO, On-Page SEO, Google Search Console, Ahrefs, SEMrush, Google Ads, GA4, Keyword Research", "edu_en": "B.A. in Marketing / Communications", "edu_ar": "بكالوريوس في التسويق والاتصال"},
+    {"id": "growth-specialist", "major": "marketing", "role_en": "Growth Specialist", "role_ar": "أخصائي نمو وتسويق", "skills": "Growth Hacking, A/B Testing, Funnel Optimization, CRO, Paid Acquisition, GA4, Retention Marketing, SQL", "edu_en": "B.A. in Marketing / Business Analytics", "edu_ar": "بكالوريوس في التسويق وتحليل الأعمال"},
+    {"id": "brand-manager", "major": "marketing", "role_en": "Brand Manager", "role_ar": "مدير علامة تجارية", "skills": "Brand Strategy, Market Research, Product Launches, Media Planning, Agency Management, Storytelling, KPIs", "edu_en": "B.A. / MBA in Marketing & Brand Management", "edu_ar": "بكالوريوس إدارة الأعمال والتسويق"},
+    {"id": "sales-crm", "major": "marketing", "role_en": "Sales / CRM Specialist", "role_ar": "أخصائي مبيعات وإدارة عملاء", "skills": "Salesforce CRM, HubSpot, B2B Sales, Lead Generation, Pipeline Management, Negotiation, Account Management", "edu_en": "B.A. in Business Administration / Sales", "edu_ar": "بكالوريوس في إدارة الأعمال والمبيعات"},
+    {"id": "copywriter", "major": "marketing", "role_en": "Copywriter", "role_ar": "كاتب محتوى تسويقي", "skills": "Copywriting, Content Strategy, UX Writing, SEO Writing, Brand Voice, Email Campaigns, Ad Copy", "edu_en": "B.A. in Mass Communication / Marketing", "edu_ar": "بكالوريوس في الإعلام والتسويق"},
+
+    # Law & Regulatory Compliance (law)
+    {"id": "lawyer", "major": "law", "role_en": "Lawyer", "role_ar": "محامي", "skills": "Legal Research, Contract Drafting, Litigation, Case Management, Client Advocacy, Legal Writing, Negotiation", "edu_en": "LL.B. Bachelor of Laws", "edu_ar": "ليسانس في الحقوق"},
+    {"id": "legal-counsel", "major": "law", "role_en": "Legal Counsel", "role_ar": "مستشار قانوني", "skills": "Corporate Law, Contract Drafting, M&A Due Diligence, Regulatory Compliance, Risk Mitigation, Governance", "edu_en": "LL.B. / LL.M. in Corporate Law", "edu_ar": "ليسانس / ماجستير في القانون التجاري"},
+    {"id": "attorney", "major": "law", "role_en": "Attorney", "role_ar": "محامي ترافع واستشارات", "skills": "Court Advocacy, Legal Briefs, Dispute Resolution, Arbitration, Civil & Commercial Law, Legal Research", "edu_en": "J.D. / LL.B. Bachelor of Laws", "edu_ar": "ليسانس في الحقوق والقانون"},
+    {"id": "paralegal", "major": "law", "role_en": "Paralegal", "role_ar": "مساعد قانوني", "skills": "Legal Research, Document Review, Case Filing, Contract Administration, E-Discovery, Court Calendaring", "edu_en": "B.A. in Legal Studies / Law", "edu_ar": "بكالوريوس الدراسات القانونية"},
+    {"id": "compliance-specialist", "major": "law", "role_en": "Corporate Compliance Specialist", "role_ar": "أخصائي امتثال وحوكمة", "skills": "Regulatory Compliance, AML / KYC, Corporate Governance, Policy Drafting, Risk Assessment, Internal Audits", "edu_en": "LL.B. / B.Sc. in Law & Governance", "edu_ar": "بكالوريوس القانون والحوكمة"},
+    {"id": "contract-specialist", "major": "law", "role_en": "Contract Specialist", "role_ar": "أخصائي عقود", "skills": "Contract Drafting, Redlining, SLA Negotiation, Procurement Law, Vendor Agreements, Risk Management", "edu_en": "LL.B. / B.A. in Commercial Law", "edu_ar": "ليسانس الحقوق / العقود التجارية"},
+
+    # Education & Teaching (education)
+    {"id": "teacher", "major": "education", "role_en": "Teacher", "role_ar": "معلم", "skills": "Lesson Planning, Classroom Management, Differentiated Instruction, Student Assessment, EdTech, Parent Communication", "edu_en": "B.Ed. in Education", "edu_ar": "بكالوريوس في التربية"},
+    {"id": "instructor", "major": "education", "role_en": "Instructor", "role_ar": "مدرس / مدرب", "skills": "Instructional Delivery, Workshop Facilitation, LMS (Moodle/Canvas), Competency Assessment, Curriculum Design", "edu_en": "B.Ed. / B.Sc. in Education & Training", "edu_ar": "بكالوريوس التربية والتدريب"},
+    {"id": "lecturer", "major": "education", "role_en": "Lecturer", "role_ar": "محاضر", "skills": "Academic Lecturing, Syllabus Design, Research Supervision, Peer Review, Exam Evaluation, Student Mentoring", "edu_en": "M.Sc. / M.A. in Academic Discipline", "edu_ar": "ماجستير في التخصص الأكاديمي"},
+    {"id": "professor", "major": "education", "role_en": "Professor", "role_ar": "أستاذ جامعي", "skills": "Academic Research, Grant Writing, Higher Education Teaching, Thesis Supervision, Peer-Reviewed Publications", "edu_en": "Ph.D. Doctorate in Academic Discipline", "edu_ar": "دكتوراه في التخصص الأكاديمي"},
+    {"id": "curriculum-specialist", "major": "education", "role_en": "Curriculum & Teaching Specialist", "role_ar": "أخصائي مناهج وطرق تدريس", "skills": "Curriculum Development, Instructional Design, Bloom's Taxonomy, Learning Outcomes, EdTech, Teacher Training", "edu_en": "B.Ed. / M.Ed. in Curriculum & Instruction", "edu_ar": "بكالوريوس / ماجستير المناهج وطرق التدريس"},
+
+    # Graphic & UI/UX Design (design)
+    {"id": "ui-ux-designer", "major": "design", "role_en": "UI/UX Designer", "role_ar": "مصمم واجهات وتجربة مستخدم", "skills": "Figma, User Research, Wireframing, Prototyping, Design Systems, Usability Testing, Information Architecture", "edu_en": "B.F.A. / B.Sc. in Interactive Design", "edu_ar": "بكالوريوس في تصميم الواجهات والتفاعل"},
+    {"id": "graphic-designer", "major": "design", "role_en": "Graphic Designer", "role_ar": "مصمم جرافيك", "skills": "Adobe Illustrator, Photoshop, InDesign, Brand Identity, Typography, Print & Digital Layouts, Visual Storytelling", "edu_en": "B.F.A. in Graphic Design", "edu_ar": "بكالوريوس في التصميم الجرافيكي"},
+    {"id": "product-designer", "major": "design", "role_en": "Product Designer", "role_ar": "مصمم منتجات رقمية", "skills": "Figma, Product Thinking, Design Systems, Prototyping, User Flows, A/B Testing, Cross-Functional Handoff", "edu_en": "B.Des. / B.F.A. in Product Design", "edu_ar": "بكالوريوس في تصميم المنتجات"},
+    {"id": "interior-designer", "major": "design", "role_en": "Interior Designer", "role_ar": "مصمم داخلي", "skills": "AutoCAD, 3ds Max, SketchUp, V-Ray, Space Planning, Material Selection, Lighting Design, FF&E", "edu_en": "B.F.A. in Interior Design & Architecture", "edu_ar": "بكالوريوس في التصميم الداخلي"},
+]
+
+
 def detect_major_domain(target_role: str = "", skills: List[str] = None, education: str = "", target_job: str = "") -> str:
     """Detect the professional major/domain from role, skills, education, or job description."""
+    role_lower = (target_role or "").lower()
     combined = " ".join([
-        target_role or "",
+        role_lower,
         " ".join(skills or []),
         education or "",
         target_job or ""
     ]).lower()
 
-    if any(k in combined for k in ["nurse", "nursing", "doctor", "physician", "medical", "clinical", "patient care", "pharmacy", "pharmacist", "ehr", "emr", "bls", "acls", "تمريض", "طبيب", "طب", "صيدل", "رعاية صحية", "مريض"]):
-        return "healthcare"
-    if any(k in combined for k in ["finance", "financial", "accountant", "accounting", "ifrs", "gaap", "audit", "cpa", "cfa", "budgeting", "valuation", "مالي", "محاسب", "محاسبة", "تدقيق", "تمويل"]):
-        return "finance"
-    if any(k in combined for k in ["civil", "structural", "mechanical", "electrical", "autocad", "revit", "sap2000", "etabs", "construction", "site supervision", "hvac", "plc", "مدني", "إنشائي", "ميكانيك", "كهرباء", "معماري", "أوتوكاد"]):
-        return "engineering"
-    if any(k in combined for k in ["marketing", "marketer", "marketeer", "seo", "sem", "ppc", "google ads", "ga4", "brand", "social media", "sales", "crm", "advertising", "copywriter", "تسويق", "مسوق", "مبيعات", "علامة تجارية"]):
-        return "marketing"
-    if any(k in combined for k in ["lawyer", "legal", "attorney", "paralegal", "contract drafting", "compliance", "law", "قانون", "محامي", "عقود", "امتثال"]):
-        return "law"
-    if any(k in combined for k in ["teacher", "instructor", "lecturer", "professor", "curriculum", "classroom", "education", "معلم", "مدرس", "أستاذ", "تعليم", "مناهج"]):
-        return "education"
-    if any(k in combined for k in ["graphic design", "ui/ux", "ux/ui", "figma", "photoshop", "illustrator", "interior design", "مصمم", "تصميم جرافيك", "تصميم داخلي"]):
-        return "design"
+    domain_rules = [
+        ("healthcare", ["nurse", "nursing", "doctor", "physician", "medical", "clinical", "patient care", "pharmacy", "pharmacist", "ehr", "emr", "bls", "acls", "تمريض", "طبيب", "طب", "صيدل", "رعاية صحية", "مريض"]),
+        ("finance", ["finance", "financial", "accountant", "accounting", "auditor", "auditing", "ifrs", "gaap", "cpa", "cfa", "budgeting", "valuation", "مالي", "محاسب", "محاسبة", "تدقيق", "تمويل"]),
+        ("law", ["lawyer", "legal", "attorney", "paralegal", "contract drafting", "contract specialist", "compliance", "law", "قانون", "محامي", "عقود", "امتثال"]),
+        ("education", ["teacher", "instructor", "lecturer", "professor", "curriculum", "classroom", "education", "معلم", "مدرس", "محاضر", "أستاذ", "تعليم", "مناهج"]),
+        ("design", ["graphic design", "ui/ux", "ux/ui", "product designer", "graphic designer", "interior design", "figma", "photoshop", "illustrator", "مصمم", "تصميم جرافيك", "تصميم داخلي", "تصميم واجهات", "تصميم منتجات"]),
+        ("marketing", ["marketing", "marketer", "marketeer", "seo", "sem", "ppc", "google ads", "ga4", "brand manager", "brand", "social media", "sales", "crm", "advertising", "copywriter", "growth specialist", "تسويق", "مسوق", "مبيعات", "علامة تجارية", "كاتب محتوى"]),
+        ("engineering", ["civil", "structural", "mechanical", "electrical", "architect", "site engineer", "hvac", "industrial engineer", "autocad", "revit", "sap2000", "etabs", "construction", "site supervision", "plc", "مهندس مدني", "مهندس إنشائي", "مهندس ميكانيك", "مهندس كهرباء", "مهندس معماري", "مهندس موقع", "أوتوكاد", "تكييف", "هندسة صناعية"]),
+    ]
+
+    # 1. Prioritize explicit target_role match first so cross-domain skills (e.g. SOX Compliance for Auditor) don't misclassify
+    if role_lower:
+        for domain_name, keywords in domain_rules:
+            if any(k in role_lower for k in keywords):
+                return domain_name
+        if any(k in role_lower for k in ["software", "data engineer", "data scientist", "machine learning", "frontend", "backend", "full stack", "fullstack", "devops", "cloud engineer", "developer", "برمجيات", "بيانات", "واجهات", "خلفيات", "تعلم آلي", "سحابي"]):
+            return "tech"
+
+    # 2. Fall back to combined role + skills + education + job description
+    for domain_name, keywords in domain_rules:
+        if any(k in combined for k in keywords):
+            return domain_name
     return "tech"
 
 
@@ -411,13 +484,13 @@ def generate_cv_from_scratch(data: Dict[str, Any]) -> Dict[str, Any]:
     valid_domains = {"tech", "engineering", "healthcare", "finance", "marketing", "law", "education", "design"}
     detected_from_role = detect_major_domain(target_role, skills_input, data.get("education") or "", "")
 
-    if explicit_major in valid_domains and not (explicit_major == "tech" and detected_from_role != "tech"):
+    if explicit_major in valid_domains:
         domain = explicit_major
     else:
-        domain = detected_from_role if detected_from_role != "tech" or not target_job else detect_major_domain(target_role, skills_input, data.get("education") or "", target_job)
+        domain = detected_from_role
 
-    # Only merge competencies from target_job if it matches the candidate's domain
-    if target_job:
+    # Only merge competencies from target_job when explicitly requested (include_job_skills=True)
+    if target_job and data.get("include_job_skills") is True:
         job_domain = detect_major_domain("", [], "", target_job)
         if job_domain == domain:
             filler_words = {"experienced", "experience", "requirements", "required", "design", "build", "maintain", "scalable", "strong", "proficient", "seeking", "ability", "knowledge", "using", "working", "years"}
@@ -471,9 +544,40 @@ def generate_cv_from_scratch(data: Dict[str, Any]) -> Dict[str, Any]:
             f"Passionate about driving continuous improvement and organizational excellence."
         )
 
-    # 2. Categorized Skills
+    # 2. Categorized Skills & Dynamic User-Entered Expertise
     skills_str = ", ".join(skills_input)
-    experiences = build_experience_bullets(target_role, skills_input, seniority, raw_notes, is_ar, domain=domain)
+
+    raw_custom_exp = data.get("experiences") or data.get("custom_experiences") or []
+    parsed_custom_exp: List[Dict[str, Any]] = []
+    if isinstance(raw_custom_exp, list):
+        for item in raw_custom_exp:
+            if not isinstance(item, dict):
+                continue
+            exp_title = str(item.get("title") or "").strip()
+            exp_company = str(item.get("company") or "").strip()
+            exp_period = str(item.get("period") or "").strip()
+            raw_bullets = item.get("bullets") if item.get("bullets") is not None else item.get("description", "")
+            if isinstance(raw_bullets, list):
+                exp_bullets = [str(b).strip("•- ").strip() for b in raw_bullets if str(b).strip()]
+            else:
+                exp_bullets = [line.strip("•- ").strip() for line in str(raw_bullets).splitlines() if line.strip()]
+            if exp_title or exp_company or exp_bullets:
+                parsed_custom_exp.append({
+                    "title": exp_title or f"{seniority} {target_role}",
+                    "company": exp_company or ("مؤسسة العمل" if is_ar else "Organization"),
+                    "period": exp_period or ("2022 - حتى الآن" if is_ar else "2022 - Present"),
+                    "bullets": exp_bullets or [
+                        f"{'تطبيق مهارات' if is_ar else 'Applied'} {', '.join(skills_input[:3])} {'لتحقيق أهداف العمل.' if is_ar else 'to deliver measurable results.'}"
+                    ]
+                })
+
+    if parsed_custom_exp:
+        if raw_notes:
+            parsed_custom_exp[0]["bullets"].append(f"{'إنجازات إضافية' if is_ar else 'Key Highlights'}: {raw_notes}")
+        experiences = parsed_custom_exp
+    else:
+        experiences = build_experience_bullets(target_role, skills_input, seniority, raw_notes, is_ar, domain=domain)
+
     projects = build_projects(target_role, skills_input, is_ar, domain=domain)
 
     # 3. Compile Raw Text representation (Clean, ATS-ready for parsing)
@@ -516,7 +620,7 @@ def generate_cv_from_scratch(data: Dict[str, Any]) -> Dict[str, Any]:
             "--------------------",
             summary,
             "",
-            "CORE TECHNICAL COMPETENCIES",
+            "CORE TECHNICAL COMPETENCIES" if domain == "tech" else "CORE COMPETENCIES & SKILLS",
             "--------------------------",
             skills_str,
             "",
@@ -529,7 +633,7 @@ def generate_cv_from_scratch(data: Dict[str, Any]) -> Dict[str, Any]:
                 raw_lines.append(f"• {b}")
             raw_lines.append("")
 
-        raw_lines.append("ENGINEERING PROJECTS")
+        raw_lines.append("ENGINEERING PROJECTS" if domain in {"tech", "engineering"} else "KEY PROJECTS & ACHIEVEMENTS")
         raw_lines.append("--------------------")
         for p in projects:
             raw_lines.append(f"• {p['name']} | Stack: {p['stack']}")
@@ -553,7 +657,8 @@ def generate_cv_from_scratch(data: Dict[str, Any]) -> Dict[str, Any]:
         "projects": projects,
         "education": education,
         "target_role": target_role,
-        "seniority": seniority
+        "seniority": seniority,
+        "domain": domain
     }
 
     return {
@@ -587,6 +692,7 @@ def create_docx_resume(cv_dict: Dict[str, Any]) -> io.BytesIO:
     experiences = sections.get("experiences", [])
     projects = sections.get("projects", [])
     education = sections.get("education", "")
+    domain = sections.get("domain", "tech")
     is_ar = cv_dict.get("language", "en").startswith("ar")
 
     # Name Title
@@ -621,7 +727,10 @@ def create_docx_resume(cv_dict: Dict[str, Any]) -> io.BytesIO:
     p_sum.paragraph_format.space_after = Pt(8)
 
     # Skills
-    add_section_header("المهارات التقنية" if is_ar else "Core Technical Skills")
+    if domain == "tech":
+        add_section_header("المهارات التقنية" if is_ar else "Core Technical Skills")
+    else:
+        add_section_header("المهارات والكفاءات الأساسية" if is_ar else "Core Skills & Competencies")
     p_skills = doc.add_paragraph()
     r_sk = p_skills.add_run(" • ".join(skills))
     r_sk.font.size = Pt(9.5)
@@ -652,7 +761,10 @@ def create_docx_resume(cv_dict: Dict[str, Any]) -> io.BytesIO:
             r_b.font.size = Pt(9.5)
 
     # Projects
-    add_section_header("المشاريع العملية" if is_ar else "Technical Projects")
+    if domain in {"tech", "engineering"}:
+        add_section_header("المشاريع العملية" if is_ar else "Engineering & Technical Projects")
+    else:
+        add_section_header("المشاريع والإنجازات العملية" if is_ar else "Key Projects & Achievements")
     for prj in projects:
         pp = doc.add_paragraph()
         pp.paragraph_format.space_before = Pt(4)

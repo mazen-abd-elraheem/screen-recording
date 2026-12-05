@@ -2314,6 +2314,110 @@ html[dir="rtl"] .btn-hero-primary svg {
   transform: translateY(-1px);
 }
 
+.builder-expertise-section {
+  background: #F8FAFC;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 12px;
+}
+
+.builder-exp-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.builder-exp-header-row label {
+  margin-bottom: 0;
+}
+
+.btn-add-expertise {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent-700);
+  background: #EFF6FF;
+  border: 1px solid #BFDBFE;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.btn-add-expertise:hover {
+  background: #DBEAFE;
+  transform: translateY(-1px);
+}
+
+.builder-expertise-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.builder-exp-card {
+  background: #FFFFFF;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.builder-exp-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.builder-exp-card-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--accent-700);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.btn-remove-exp {
+  background: transparent;
+  border: 1px solid #FECACA;
+  color: #DC2626;
+  border-radius: var(--radius-sm);
+  padding: 2px 8px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-remove-exp:hover {
+  background: #FEF2F2;
+}
+
+.builder-exp-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 0.7fr;
+  gap: 8px;
+}
+
+.builder-exp-hint {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+@media (max-width: 768px) {
+  .builder-exp-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .btn-generate-cv-main:disabled {
   opacity: 0.55;
   cursor: not-allowed;

@@ -19,6 +19,7 @@ from resume_parser import (
 from voice_service import process_voice_command, generate_audio_speech, transcribe_audio_file
 from interview_service import generate_interview_kit
 from cv_builder_service import (
+    ATS_ROLE_TEMPLATES,
     generate_cv_from_scratch,
     create_docx_resume,
     generate_cv_from_voice_or_chat,
@@ -605,6 +606,12 @@ def api_generate_interview_kit():
 
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
+
+
+@app.route("/api/cv/templates", methods=["GET"])
+def api_get_cv_templates():
+    """Return all supported ATS role templates grouped across majors."""
+    return jsonify({"success": True, "templates": ATS_ROLE_TEMPLATES})
 
 
 @app.route("/api/cv/generate", methods=["POST"])
