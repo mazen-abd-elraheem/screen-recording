@@ -33,99 +33,358 @@ def clean_skill_list(raw_skills: Any) -> List[str]:
     return cleaned
 
 
-def build_experience_bullets(target_role: str, skills: List[str], seniority: str, raw_notes: str, is_ar: bool) -> List[Dict[str, Any]]:
-    """Build high-impact work experience bullet points using action verbs and metrics."""
-    skills_lower = [s.lower() for s in skills]
-    role_lower = target_role.lower()
+def detect_major_domain(target_role: str = "", skills: List[str] = None, education: str = "", target_job: str = "") -> str:
+    """Detect the professional major/domain from role, skills, education, or job description."""
+    combined = " ".join([
+        target_role or "",
+        " ".join(skills or []),
+        education or "",
+        target_job or ""
+    ]).lower()
 
-    if is_ar:
-        # Arabic Experience Template
-        bullets_1 = [
-            f"تصميم وبناء مسارات معالجة بيانات قابلة للتوسع باستخدام {', '.join(skills[:3]) or 'التقنيات الحديثة'}، مما ساهم في خفض زمن المعالجة بنسبة 40%.",
-            f"أتمتة خطوط التكامل والنشر ومراقبة الأداء لضمان موثوقية الأنظمة بنسبة تشغيل بلغت 99.9%.",
-            f"تحسين استعلامات قواعد البيانات وإعادة هيكلة الفهارس مما قلل زمن الاستجابة بمعدل 35% عبر ملايين المعاملات اليومية."
-        ]
-        if raw_notes:
-            bullets_1.append(f"إنجازات إضافية: {raw_notes}")
-
-        bullets_2 = [
-            f"التعاون مع فرق تطوير البرمجيات لتحديث البنية التحتية وتطبيق أفضل ممارسات هندسة البيانات باستخدام {skills[3] if len(skills) > 3 else 'أدوات السحابة'}.",
-            f"إعداد لوحات تحكم تحليلية ومؤشرات قياس أداء لدعم اتخاذ القرارات لفرق الأعمال."
-        ]
-
-        return [
-            {
-                "title": f"{seniority} {target_role}",
-                "company": "شركة التقنيات المتقدمة للحلول الرقمية (Tech Innovations)",
-                "period": "2022 - حتى الآن",
-                "bullets": bullets_1
-            },
-            {
-                "title": f"مهندس برمجيات وبيانات مساعد ({target_role})",
-                "company": "منظومة البيانات السحابية (Cloud Systems Corp)",
-                "period": "2020 - 2022",
-                "bullets": bullets_2
-            }
-        ]
-    else:
-        # English Experience Template (Google XYZ Action Verb Model)
-        bullets_1 = [
-            f"Architected and deployed scalable, fault-tolerant data pipelines using {', '.join(skills[:3]) or 'modern technologies'}, reducing end-to-end latency by 45%.",
-            f"Optimized distributed query execution and database schemas, resulting in a 35% reduction in compute costs across 50M+ daily transactions.",
-            f"Implemented automated CI/CD deployment workflows and proactive health monitoring, maintaining 99.95% production service availability."
-        ]
-        if raw_notes:
-            bullets_1.append(f"Key Focus & Achievements: {raw_notes}")
-
-        bullets_2 = [
-            f"Engineered high-throughput ETL/ELT pipelines and REST services utilizing {skills[3] if len(skills) > 3 else 'cloud services'} and modern data warehousing standards.",
-            f"Collaborated with cross-functional engineering teams to implement data governance, schema validation, and unit test coverage exceeding 90%."
-        ]
-
-        return [
-            {
-                "title": f"{seniority} {target_role}",
-                "company": "Apex Global Solutions & Technologies",
-                "period": "2022 - Present",
-                "bullets": bullets_1
-            },
-            {
-                "title": f"Associate {target_role}",
-                "company": "Nexus Cloud Systems Inc.",
-                "period": "2020 - 2022",
-                "bullets": bullets_2
-            }
-        ]
+    if any(k in combined for k in ["nurse", "nursing", "doctor", "physician", "medical", "clinical", "patient care", "pharmacy", "pharmacist", "ehr", "emr", "bls", "acls", "تمريض", "طبيب", "طب", "صيدل", "رعاية صحية", "مريض"]):
+        return "healthcare"
+    if any(k in combined for k in ["finance", "financial", "accountant", "accounting", "ifrs", "gaap", "audit", "cpa", "cfa", "budgeting", "valuation", "مالي", "محاسب", "محاسبة", "تدقيق", "تمويل"]):
+        return "finance"
+    if any(k in combined for k in ["civil", "structural", "mechanical", "electrical", "autocad", "revit", "sap2000", "etabs", "construction", "site supervision", "hvac", "plc", "مدني", "إنشائي", "ميكانيك", "كهرباء", "معماري", "أوتوكاد"]):
+        return "engineering"
+    if any(k in combined for k in ["marketing", "seo", "sem", "ppc", "google ads", "ga4", "brand", "social media", "sales", "crm", "تسويق", "مبيعات", "علامة تجارية"]):
+        return "marketing"
+    if any(k in combined for k in ["lawyer", "legal", "attorney", "paralegal", "contract drafting", "compliance", "law", "قانون", "محامي", "عقود", "امتثال"]):
+        return "law"
+    if any(k in combined for k in ["teacher", "instructor", "lecturer", "professor", "curriculum", "classroom", "education", "معلم", "مدرس", "أستاذ", "تعليم", "مناهج"]):
+        return "education"
+    if any(k in combined for k in ["graphic design", "ui/ux", "ux/ui", "figma", "photoshop", "illustrator", "interior design", "مصمم", "تصميم جرافيك", "تصميم داخلي"]):
+        return "design"
+    return "tech"
 
 
-def build_projects(target_role: str, skills: List[str], is_ar: bool) -> List[Dict[str, Any]]:
-    """Build production-grade showcase engineering projects."""
-    if is_ar:
-        return [
-            {
-                "name": "منصة تدفق ومعالجة البيانات الحية (Real-Time Ingestion Platform)",
-                "stack": ", ".join(skills[:4]) or "Python, SQL, Cloud, Docker",
-                "description": "بناء مسار بيانات حي لمعالجة تدفقات الأحداث الضخمة وإتاحتها للاستعلام الفوري، مع تطبيق آليات معالجة الأعطال دون انقطاع."
-            },
-            {
-                "name": "محرك تحليلات البيانات وسير العمل الآلي (Automated Analytics Engine)",
-                "stack": ", ".join(skills[2:5]) or "SQL, ETL, Python",
-                "description": "تطوير خطوط استخراج وتحويل وتخزين البيانات بطريقة مؤتمتة ومجدولة مع فحص جودة البيانات وإنشاء تقارير ذكاء أعمال فورية."
-            }
-        ]
-    else:
-        return [
-            {
-                "name": "Enterprise Real-Time Stream Ingestion Engine",
-                "stack": ", ".join(skills[:4]) or "Python, SQL, Cloud, Docker",
-                "description": "Engineered an end-to-end streaming data platform processing 10,000+ events/sec with zero message loss and real-time dashboard analytics."
-            },
-            {
-                "name": "Automated Cloud Data Warehouse & Orchestration Pipeline",
-                "stack": ", ".join(skills[2:5]) or "SQL, ETL, Cloud, Python",
-                "description": "Designed automated batch ingestion workflows featuring data quality anomaly detection, idempotency, and automated stakeholder reporting."
-            }
-        ]
+def build_experience_bullets(target_role: str, skills: List[str], seniority: str, raw_notes: str, is_ar: bool, domain: str = "tech") -> List[Dict[str, Any]]:
+    """Build high-impact work experience bullet points tailored to the candidate's major/domain."""
+    top_skills = ", ".join(skills[:3]) or ("التخصصات الأساسية" if is_ar else "core competencies")
+    fourth_skill = skills[3] if len(skills) > 3 else top_skills
+
+    domain_templates = {
+        "healthcare": {
+            "ar": (
+                "مستشفى الرعاية التخصصية", "مركز الخدمات الطبية المتكاملة", f"أخصائي {target_role} مساعد",
+                [
+                    f"تقديم رعاية سريرية عالية الجودة للمرضى وتطبيق معايير {top_skills} مع الالتزام الكامل ببروتوكولات السلامة.",
+                    "توثيق الحالات الطبية بدقة في السجلات الصحية الإلكترونية (EHR) وتقليل أخطاء التسليم بين الورديات بنسبة 30%.",
+                    "التعامل السريع مع حالات الطوارئ والفرز الطبي بالتنسيق مع الفريق الطبي متعدد التخصصات."
+                ],
+                [
+                    f"متابعة العلامات الحيوية وتنفيذ الخطط العلاجية وإجراءات {fourth_skill} وفق معايير الجودة الصحية.",
+                    "تثقيف المرضى وعائلاتهم حول خطط الرعاية والوقاية من العدوى."
+                ]
+            ),
+            "en": (
+                "Metropolitan Medical Center", "Regional Healthcare Network", f"Associate {target_role}",
+                [
+                    f"Delivered evidence-based patient care utilizing {top_skills}, maintaining 99% compliance with clinical safety protocols.",
+                    "Streamlined EHR/EMR clinical documentation and shift handoffs, reducing charting discrepancies by 30%.",
+                    "Coordinated rapid triage and multidisciplinary treatment plans across high-acuity clinical units."
+                ],
+                [
+                    f"Administered medications, monitored vital signs, and upheld {fourth_skill} standards across daily caseloads.",
+                    "Educated patients and families on discharge care plans and preventive health measures."
+                ]
+            )
+        },
+        "finance": {
+            "ar": (
+                "مجموعة الخليج للاستشارات المالية", "شركة الأفق للتدقيق والمحاسبة", f"محلل / محاسب {target_role} مساعد",
+                [
+                    f"إعداد التقارير المالية الدورية والنماذج التحليلية باستخدام {top_skills} وفق معايير المحاسبة الدولية.",
+                    "تحسين دورة الإغلاق المالي الشهري وتقليل وقت إعداد الميزانيات والتوقعات بنسبة 35%.",
+                    "إجراء عمليات التدقيق الداخلي والمطابقات البنكية وضمان الامتثال الكامل للضوابط الرقابية."
+                ],
+                [
+                    f"تحليل الانحرافات المالية وتقديم توصيات خفض التكاليف باستخدام {fourth_skill}.",
+                    "التنسيق مع المدققين الخارجيين وإعداد ملفات الضرائب والتقارير الإدارية."
+                ]
+            ),
+            "en": (
+                "Apex Financial Advisory Group", "Horizon Audit & Assurance", f"Associate {target_role}",
+                [
+                    f"Prepared monthly/quarterly financial statements and dynamic models using {top_skills}, ensuring 100% regulatory compliance.",
+                    "Accelerated month-end close workflows and variance reporting, reducing turnaround time by 35%.",
+                    "Conducted internal audit reconciliations and risk assessments across multi-entity accounts."
+                ],
+                [
+                    f"Built budgeting forecasts and cost-optimization analyses leveraging {fourth_skill}.",
+                    "Partnered with external auditors and leadership to maintain clean audit trails."
+                ]
+            )
+        },
+        "engineering": {
+            "ar": (
+                "شركة البنيان للاستشارات الهندسية", "مجموعة المشاريع والإنشاءات الحديثة", f"مهندس {target_role} موقع/تصميم",
+                [
+                    f"إعداد ومراجعة المخططات والتصاميم الهندسية باستخدام {top_skills} مع ضمان مطابقتها للكود الهندسي.",
+                    "الإشراف الميداني على تنفيذ الأعمال الهندسية وضبط الجودة والسلامة المهنية مما قلل الهدر بنسبة 25%.",
+                    "إدارة الجداول الزمنية وحصر الكميات والتنسيق الفعال مع المقاولين والاستشاريين."
+                ],
+                [
+                    f"إجراء الحسابات الهندسية ومراجعة طلبات الاعتماد الفني (RFI) باستخدام {fourth_skill}.",
+                    "متابعة اختبارات الجودة الموقعية وإعداد تقارير التقدم الأسبوعية."
+                ]
+            ),
+            "en": (
+                "Sterling Engineering Consultants", "Vanguard Infrastructure Corp.", f"Junior {target_role}",
+                [
+                    f"Executed technical designs, drawings, and structural/system analyses using {top_skills} in full compliance with industry codes.",
+                    "Supervised site execution, quality assurance, and OSHA safety standards, reducing rework and material waste by 25%.",
+                    "Coordinated project schedules, BOQs, and contractor deliverables across multidisciplinary teams."
+                ],
+                [
+                    f"Performed engineering calculations, clash detection, and RFI reviews utilizing {fourth_skill}.",
+                    "Monitored field inspections and authored weekly technical progress reports."
+                ]
+            )
+        },
+        "marketing": {
+            "ar": (
+                "وكالة نمو للتسويق الرقمي", "شركة العلامات التجارية الحديثة", f"أخصائي {target_role} مشارك",
+                [
+                    f"تخطيط وتنفيذ حملات تسويقية متكاملة عبر {top_skills} مما رفع معدل التحويلات بنسبة 42%.",
+                    "تحليل أداء الحملات وسلوك الجمهور عبر لوحات القياس وتحسين عائد الإنفاق الإعلاني (ROAS).",
+                    "إدارة استراتيجية المحتوى وحملات الـ CRM لزيادة ولاء العملاء وتوليد الفرص البيعية."
+                ],
+                [
+                    f"إجراء أبحاث السوق وتحليل المنافسين وتحسين محركات البحث باستخدام {fourth_skill}.",
+                    "التنسيق مع فرق المبيعات والتصميم لإطلاق حملات ترويجية عالية التأثير."
+                ]
+            ),
+            "en": (
+                "GrowthPulse Digital Agency", "Vertex Brand Partners", f"Associate {target_role}",
+                [
+                    f"Planned and executed multi-channel growth campaigns using {top_skills}, increasing qualified conversions by 42%.",
+                    "Analyzed funnel attribution and A/B test performance to optimize ROAS and reduce customer acquisition cost.",
+                    "Managed content strategy and CRM lifecycle workflows to boost retention and lead generation."
+                ],
+                [
+                    f"Conducted market research, competitor benchmarking, and campaign tracking via {fourth_skill}.",
+                    "Collaborated with sales and creative teams to launch high-converting product campaigns."
+                ]
+            )
+        },
+        "law": {
+            "ar": (
+                "مكتب العدالة للاستشارات القانونية", "مجموعة العقود والامتثال التجاري", f"مستشار قانوني مساعد ({target_role})",
+                [
+                    f"صياغة ومراجعة العقود والاتفاقيات التجارية وتطبيق معايير {top_skills} بدقة قانونية عالية.",
+                    "إجراء البحوث القانونية وإعداد المذكرات وتقييم المخاطر التنظيمية للشركات.",
+                    "تمثيل العملاء في المفاوضات وتقديم الاستشارات القانونية الوقائية."
+                ],
+                [
+                    f"متابعة الامتثال التنظيمي وحفظ السجلات القانونية باستخدام {fourth_skill}.",
+                    "مراجعة السياسات الداخلية وضمان توافقها مع اللوائح المعمول بها."
+                ]
+            ),
+            "en": (
+                "Lexington Legal Partners", "Meridian Corporate Counsel", f"Associate {target_role}",
+                [
+                    f"Drafted, reviewed, and negotiated commercial contracts and agreements applying {top_skills} with high precision.",
+                    "Conducted comprehensive legal research, due diligence, and regulatory risk assessments.",
+                    "Advised corporate stakeholders on compliance governance and dispute resolution."
+                ],
+                [
+                    f"Maintained legal documentation and regulatory filings utilizing {fourth_skill}.",
+                    "Reviewed internal policies to ensure alignment with statutory requirements."
+                ]
+            )
+        },
+        "education": {
+            "ar": (
+                "أكاديمية التميز التعليمية", "مؤسسة المعرفة للتدريب والتطوير", f"محاضر / معلم {target_role} مساعد",
+                [
+                    f"تطوير وتدريس المناهج التعليمية وتطبيق استراتيجيات {top_skills} لرفع تحصيل الطلاب بنسبة 30%.",
+                    "إعداد خطط الدروس التفاعلية وتقييمات الأداء الدورية وتقديم التغذية الراجعة البناءة.",
+                    "دمج تقنيات التعليم الحديثة في الفصول الدراسية وتحفيز التفكير النقدي."
+                ],
+                [
+                    f"تنظيم الأنشطة الصفية والورش التدريبية باستخدام {fourth_skill}.",
+                    "التواصل المستمر مع أولياء الأمور والإدارة الأكاديمية لمتابعة تقدم المتعلمين."
+                ]
+            ),
+            "en": (
+                "Horizon International Academy", "BrightFuture Learning Institute", f"Assistant {target_role}",
+                [
+                    f"Designed and delivered engaging curricula using {top_skills}, improving student assessment outcomes by 30%.",
+                    "Developed structured lesson plans, formative assessments, and individualized learning support.",
+                    "Integrated educational technology to foster active participation and critical thinking."
+                ],
+                [
+                    f"Facilitated classroom management and student workshops incorporating {fourth_skill}.",
+                    "Collaborated with faculty and parents to track academic progress."
+                ]
+            )
+        },
+        "design": {
+            "ar": (
+                "استوديو إبداع للتصميم", "شركة الرؤية البصرية الرقمية", f"مصمم {target_role} مشارك",
+                [
+                    f"تصميم واجهات وهويات بصرية متكاملة باستخدام {top_skills} مما حسّن تجربة المستخدم بنسبة 38%.",
+                    "إعداد النماذج الأولية (Prototypes) وإجراء اختبارات قابلية الاستخدام مع العملاء.",
+                    "ضمان اتساق الهوية البصرية عبر جميع المنصات الرقمية والمطبوعة."
+                ],
+                [
+                    f"التعاون مع فرق التطوير والتسويق لتسليم التصاميم بدقة عبر {fourth_skill}.",
+                    "تحديث مكتبة المكونات التصميمية ومعايير إمكانية الوصول."
+                ]
+            ),
+            "en": (
+                "StudioForma Creative", "PixelCraft Digital Lab", f"Junior {target_role}",
+                [
+                    f"Designed cohesive visual systems and user experiences using {top_skills}, lifting user engagement by 38%.",
+                    "Created wireframes, interactive prototypes, and conducted usability testing sessions.",
+                    "Maintained brand consistency and design system standards across digital and print assets."
+                ],
+                [
+                    f"Collaborated with product and marketing teams to deliver production assets via {fourth_skill}.",
+                    "Refined accessibility and responsive layout guidelines."
+                ]
+            )
+        },
+        "tech": {
+            "ar": (
+                "شركة التقنيات المتقدمة للحلول الرقمية", "منظومة الأنظمة السحابية", f"مهندس {target_role} مساعد",
+                [
+                    f"تصميم وبناء أنظمة وحلول برمجية قابلة للتوسع باستخدام {top_skills}، مما ساهم في خفض زمن المعالجة بنسبة 40%.",
+                    "أتمتة خطوط التكامل والنشر ومراقبة الأداء لضمان موثوقية الأنظمة بنسبة تشغيل بلغت 99.9%.",
+                    "تحسين أداء قواعد البيانات وإعادة هيكلة الاستعلامات مما قلل زمن الاستجابة بمعدل 35%."
+                ],
+                [
+                    f"التعاون مع فرق التطوير لتحديث البنية التحتية وتطبيق أفضل الممارسات باستخدام {fourth_skill}.",
+                    "إعداد لوحات تحكم تحليلية ومؤشرات قياس أداء لدعم اتخاذ القرارات."
+                ]
+            ),
+            "en": (
+                "Apex Global Solutions & Technologies", "Nexus Cloud Systems Inc.", f"Associate {target_role}",
+                [
+                    f"Architected and deployed scalable, fault-tolerant solutions using {top_skills}, reducing end-to-end latency by 45%.",
+                    "Optimized system performance and workflows, resulting in a 35% improvement in operational efficiency.",
+                    "Implemented automated testing, CI/CD pipelines, and proactive monitoring, maintaining 99.95% availability."
+                ],
+                [
+                    f"Engineered core modules and integrations utilizing {fourth_skill} and industry best practices.",
+                    "Collaborated with cross-functional teams to enforce quality standards and documentation."
+                ]
+            )
+        }
+    }
+
+    tpl = domain_templates.get(domain, domain_templates["tech"])["ar" if is_ar else "en"]
+    comp1, comp2, title2, bullets1, bullets2 = tpl
+    bullets1 = list(bullets1)
+    if raw_notes:
+        bullets1.append(f"{'إنجازات إضافية' if is_ar else 'Key Focus & Achievements'}: {raw_notes}")
+
+    return [
+        {
+            "title": f"{seniority} {target_role}",
+            "company": comp1,
+            "period": "2022 - حتى الآن" if is_ar else "2022 - Present",
+            "bullets": bullets1
+        },
+        {
+            "title": title2,
+            "company": comp2,
+            "period": "2020 - 2022",
+            "bullets": bullets2
+        }
+    ]
+
+
+def build_projects(target_role: str, skills: List[str], is_ar: bool, domain: str = "tech") -> List[Dict[str, Any]]:
+    """Build domain-relevant showcase projects or case studies."""
+    stack1 = ", ".join(skills[:4]) or target_role
+    stack2 = ", ".join(skills[2:5]) or stack1
+
+    projects_by_domain = {
+        "healthcare": {
+            "ar": [
+                {"name": "برنامج تحسين سلامة المرضى وتقليل العدوى", "stack": stack1, "description": "تطبيق بروتوكولات الفحص الوقائي وتوثيق EHR مما ساهم في خفض معدلات العدوى السريرية بنسبة 28%."},
+                {"name": "مبادرة تسريع الفرز الطبي في الطوارئ", "stack": stack2, "description": "إعادة تنظيم مسار تقييم الحالات الحرجة وتدريب الطاقم الطبي على معايير الاستجابة السريعة."}
+            ],
+            "en": [
+                {"name": "Clinical Patient Safety & Infection Reduction Initiative", "stack": stack1, "description": "Implemented standardized preventive checklists and EHR tracking, reducing unit infection rates by 28%."},
+                {"name": "Emergency Triage Workflow Optimization", "stack": stack2, "description": "Streamlined acute patient intake and multidisciplinary escalation protocols to cut wait times by 22%."}
+            ]
+        },
+        "finance": {
+            "ar": [
+                {"name": "نموذج التقييم المالي والتدفقات النقدية المخصومة (DCF)", "stack": stack1, "description": "بناء نموذج مالي متكامل للقوائم الثلاث مع تحليل الحساسية لدعم قرارات الاستثمار والتوسع."},
+                {"name": "مشروع أتمتة الإغلاق المالي والمطابقات", "stack": stack2, "description": "إعادة هيكلة جداول المطابقة الشهرية وتقليل الأخطاء اليدوية وزمن الإقفال بنسبة 35%."}
+            ],
+            "en": [
+                {"name": "3-Statement Financial & DCF Valuation Model", "stack": stack1, "description": "Built a dynamic valuation and sensitivity model supporting capital allocation and executive forecasting."},
+                {"name": "Automated Month-End Close & Reconciliation Framework", "stack": stack2, "description": "Standardized ERP reconciliation templates, cutting close cycle duration by 35%."}
+            ]
+        },
+        "engineering": {
+            "ar": [
+                {"name": "تصميم وتنفيذ مشروع إنشائي/هندسي متكامل", "stack": stack1, "description": "إعداد المخططات التنفيذية وحساب الأحمال ومراجعة التعارضات الهندسية قبل بدء التنفيذ الموقعي."},
+                {"name": "خطة ضبط الجودة والسلامة الموقعية", "stack": stack2, "description": "تطبيق معايير السلامة المهنية وجدولة الفحوصات الموقعية لضمان التسليم دون حوادث."}
+            ],
+            "en": [
+                {"name": "Integrated Structural & MEP Design Delivery", "stack": stack1, "description": "Produced full construction drawings, load calculations, and clash-free BIM coordination models."},
+                {"name": "Site Quality Assurance & Safety Compliance Program", "stack": stack2, "description": "Instituted field inspection checklists and OSHA safety audits achieving zero lost-time incidents."}
+            ]
+        },
+        "marketing": {
+            "ar": [
+                {"name": "حملة النمو الرقمي وتحسين محركات البحث (SEO)", "stack": stack1, "description": "رفع الزيارات العضوية بنسبة 65% خلال 6 أشهر عبر تحسين المحتوى التقني واستهداف الكلمات المفتاحية."},
+                {"name": "منظومة أتمتة التسويق ورفع التحويلات", "stack": stack2, "description": "تصميم مسارات CRM واختبارات A/B لتحسين معدل تحويل العملاء المحتملين."}
+            ],
+            "en": [
+                {"name": "Organic Growth & Technical SEO Overhaul", "stack": stack1, "description": "Grew organic search traffic by 65% in 6 months through keyword architecture and content optimization."},
+                {"name": "Multi-Channel Paid & CRM Funnel Optimization", "stack": stack2, "description": "Executed A/B landing page tests and CRM nurturing sequences to boost lead conversion by 32%."}
+            ]
+        },
+        "law": {
+            "ar": [
+                {"name": "مراجعة وهيكلة حزمة العقود التجارية", "stack": stack1, "description": "توحيد بنود الحماية القانونية وتقليل مخاطر النزاعات التعاقدية عبر قوالب معتمدة."},
+                {"name": "برنامج الامتثال التنظيمي وحوكمة الشركات", "stack": stack2, "description": "إعداد مصفوفة الامتثال ومراجعة السياسات الداخلية وفق أحدث اللوائح."}
+            ],
+            "en": [
+                {"name": "Commercial Contract Playbook & Risk Standardization", "stack": stack1, "description": "Standardized indemnity and SLA clauses, reducing contract review turnaround by 40%."},
+                {"name": "Corporate Regulatory Compliance Audit", "stack": stack2, "description": "Designed a compliance tracking matrix aligning internal policies with statutory regulations."}
+            ]
+        },
+        "education": {
+            "ar": [
+                {"name": "تصميم منهج تفاعلي وتقييمات مهارية", "stack": stack1, "description": "تطوير وحدات دراسية تطبيقية رفعت نسبة تفاعل الطلاب ونتائج الاختبارات."},
+                {"name": "مبادرة دمج التقنية في التعلم", "stack": stack2, "description": "تطبيق أدوات التعليم الرقمي لتخصيص المسارات التعليمية وفق مستوى كل طالب."}
+            ],
+            "en": [
+                {"name": "Interactive Curriculum & Competency Assessment Redesign", "stack": stack1, "description": "Developed hands-on learning modules that improved student engagement and pass rates."},
+                {"name": "Blended Learning & EdTech Integration", "stack": stack2, "description": "Adopted digital assessment tools to personalize feedback and track student mastery."}
+            ]
+        },
+        "design": {
+            "ar": [
+                {"name": "تصميم نظام هوية بصرية وتجربة مستخدم متكاملة", "stack": stack1, "description": "بناء دليل هوية بصرية ومكتبة مكونات قابلة لإعادة الاستخدام عبر الويب والجوال."},
+                {"name": "إعادة تصميم رحلة المستخدم ورفع سهولة الاستخدام", "stack": stack2, "description": "إجراء اختبارات المستخدمين وتبسيط واجهات الاستخدام لزيادة إتمام المهام."}
+            ],
+            "en": [
+                {"name": "End-to-End Brand Identity & Design System", "stack": stack1, "description": "Created a scalable component library and visual language across web and mobile touchpoints."},
+                {"name": "User Journey Redesign & Usability Study", "stack": stack2, "description": "Conducted user testing and streamlined key flows to raise task completion by 35%."}
+            ]
+        },
+        "tech": {
+            "ar": [
+                {"name": "منصة معالجة وتحليل البيانات الحية (Real-Time Platform)", "stack": stack1, "description": "بناء مسار بيانات حي لمعالجة التدفقات وإتاحتها للاستعلام الفوري مع معالجة الأعطال."},
+                {"name": "منظومة الأتمتة وتكامل الخدمات البرمجية", "stack": stack2, "description": "تطوير خدمات موثوقة ومؤتمتة مع اختبارات شاملة ولوحات مراقبة فورية."}
+            ],
+            "en": [
+                {"name": "Enterprise Real-Time Platform & Automation Engine", "stack": stack1, "description": "Engineered a scalable, fault-tolerant platform with automated monitoring and high throughput."},
+                {"name": "Automated Workflow & Analytics Integration", "stack": stack2, "description": "Designed automated processing workflows featuring validation checks and stakeholder reporting."}
+            ]
+        }
+    }
+    return projects_by_domain.get(domain, projects_by_domain["tech"])["ar" if is_ar else "en"]
 
 
 def generate_cv_from_scratch(data: Dict[str, Any]) -> Dict[str, Any]:
@@ -141,7 +400,6 @@ def generate_cv_from_scratch(data: Dict[str, Any]) -> Dict[str, Any]:
 
     target_role = (data.get("target_role") or "Data Engineer").strip()
     seniority = (data.get("seniority") or "Senior").strip()
-    education = (data.get("education") or "B.Sc. in Computer Science - State University").strip()
     raw_notes = (data.get("raw_notes") or "").strip()
     target_job = (data.get("target_job") or "").strip()
     lang = (data.get("language") or "en").lower()
@@ -155,28 +413,52 @@ def generate_cv_from_scratch(data: Dict[str, Any]) -> Dict[str, Any]:
             if comp not in skills_input and len(comp) > 1:
                 skills_input.append(comp)
 
-    if not skills_input:
-        skills_input = ["Python", "SQL", "Apache Spark", "Airflow", "Kafka", "AWS", "Docker", "Git"]
+    domain = detect_major_domain(target_role, skills_input, data.get("education") or "", target_job)
 
-    # 1. Summary Statement
+    default_education_by_domain = {
+        "healthcare": "B.Sc. in Nursing / Medical Sciences - State University",
+        "finance": "B.Sc. in Finance & Accounting - State University",
+        "engineering": "B.Sc. in Civil / Mechanical Engineering - State University",
+        "marketing": "B.A. in Marketing & Business Administration - State University",
+        "law": "LL.B. Bachelor of Laws - State University",
+        "education": "B.Ed. in Education & Curriculum Studies - State University",
+        "design": "B.F.A. in Graphic & Interactive Design - State University",
+        "tech": "B.Sc. in Computer Science - State University"
+    }
+    education = (data.get("education") or default_education_by_domain.get(domain, default_education_by_domain["tech"])).strip()
+
+    default_skills_by_domain = {
+        "healthcare": ["Patient Care", "EHR / EMR", "Triage", "BLS", "ACLS", "Infection Control", "Clinical Documentation"],
+        "finance": ["Financial Modeling", "IFRS", "GAAP", "Excel", "Budgeting", "Forecasting", "SAP ERP"],
+        "engineering": ["AutoCAD", "Revit", "SAP2000", "Structural Analysis", "Project Management", "OSHA", "Quality Assurance"],
+        "marketing": ["SEO", "Google Ads", "GA4", "Content Strategy", "CRM", "Market Research", "Brand Management"],
+        "law": ["Contract Drafting", "Legal Research", "Compliance", "Due Diligence", "Corporate Law", "Negotiation"],
+        "education": ["Curriculum Development", "Lesson Planning", "Classroom Management", "Student Assessment", "EdTech"],
+        "design": ["Figma", "Adobe Creative Suite", "UI/UX", "Wireframing", "Prototyping", "Brand Identity"],
+        "tech": ["Python", "SQL", "Apache Spark", "Airflow", "Kafka", "AWS", "Docker", "Git"]
+    }
+    if not skills_input:
+        skills_input = default_skills_by_domain.get(domain, default_skills_by_domain["tech"])
+
+    # 1. Summary Statement (domain-aware)
     if is_ar:
         summary = (
-            f"مهندس {target_role} متميز بخبرة عملية في تصميم وبناء البنى التحتية ومسارات البيانات القابلة للتوسع. "
-            f"إتقان مثبت في {', '.join(skills_input[:4])} وتطوير حلول برمجية معتمدة على أفضل ممارسات هندسة البيانات السحابية. "
-            f"شغوف بتحسين أداء الأنظمة وتحويل البيانات المعقدة إلى قيمة أعمال استراتيجية ومستدامة."
+            f"أخصائي {target_role} متميز بخبرة عملية في تطبيق المعايير المهنية وتحقيق نتائج قابلة للقياس. "
+            f"إتقان مثبت في {', '.join(skills_input[:4])} وتطوير حلول عملية عالية الجودة في مجال التخصص. "
+            f"شغوف بالتميز المهني والعمل الجماعي وتحقيق قيمة مستدامة للمؤسسة."
         )
     else:
         summary = (
-            f"Results-driven {seniority} {target_role} with proven expertise in architecting, scaling, and maintaining "
-            f"production-grade data pipelines and distributed systems. Demonstrated mastery in {', '.join(skills_input[:4])} "
-            f"with strong background in high-availability database optimization, CI/CD automation, and cloud infrastructure. "
-            f"Passionate about delivering high-impact, fault-tolerant engineering solutions that drive business scale."
+            f"Results-driven {seniority} {target_role} with proven expertise in delivering high-impact outcomes "
+            f"and upholding industry best practices. Demonstrated mastery in {', '.join(skills_input[:4])} "
+            f"with a strong track record of quality execution, cross-functional collaboration, and measurable performance. "
+            f"Passionate about driving continuous improvement and organizational excellence."
         )
 
     # 2. Categorized Skills
     skills_str = ", ".join(skills_input)
-    experiences = build_experience_bullets(target_role, skills_input, seniority, raw_notes, is_ar)
-    projects = build_projects(target_role, skills_input, is_ar)
+    experiences = build_experience_bullets(target_role, skills_input, seniority, raw_notes, is_ar, domain=domain)
+    projects = build_projects(target_role, skills_input, is_ar, domain=domain)
 
     # 3. Compile Raw Text representation (Clean, ATS-ready for parsing)
     if is_ar:
@@ -423,7 +705,21 @@ def parse_freeform_or_voice_requirements(text: str, target_job_context: str = ""
         (r'backend|back-end|مطور\s*خلفيات', "Backend Developer" if not is_ar else "مطور خلفيات برمجية (Backend Developer)"),
         (r'full\s*stack|مطور\s*شامل', "Full Stack Developer" if not is_ar else "مطور ويب شامل (Full Stack)"),
         (r'devops|cloud\s*engineer|مهندس\s*سحابي', "DevOps & Cloud Engineer" if not is_ar else "مهندس سحابي وعمليات (DevOps Engineer)"),
-        (r'data\s*scientist|عالم\s*بيانات', "Data Scientist" if not is_ar else "عالم بيانات (Data Scientist)")
+        (r'data\s*scientist|عالم\s*بيانات', "Data Scientist" if not is_ar else "عالم بيانات (Data Scientist)"),
+        (r'civil\s*engineer|structural\s*engineer|مهندس\s*مدني|مهندس\s*إنشائي', "Civil & Structural Engineer" if not is_ar else "مهندس مدني وإنشائي"),
+        (r'mechanical\s*engineer|مهندس\s*ميكانيك', "Mechanical Engineer" if not is_ar else "مهندس ميكانيك"),
+        (r'electrical\s*engineer|مهندس\s*كهرباء', "Electrical Engineer" if not is_ar else "مهندس كهرباء"),
+        (r'architect|مهندس\s*معماري', "Architect" if not is_ar else "مهندس معماري"),
+        (r'financial\s*analyst|محلل\s*مالي', "Financial Analyst" if not is_ar else "محلل مالي"),
+        (r'accountant|محاسب', "Senior Accountant" if not is_ar else "محاسب"),
+        (r'nurse|ممرض|تمريض', "Registered Nurse" if not is_ar else "أخصائي تمريض"),
+        (r'doctor|physician|طبيب', "Physician / Medical Doctor" if not is_ar else "طبيب"),
+        (r'pharmacist|صيدل', "Clinical Pharmacist" if not is_ar else "صيدلي إكلينيكي"),
+        (r'marketing|مسوق|تسويق', "Digital Marketing Specialist" if not is_ar else "أخصائي تسويق رقمي"),
+        (r'lawyer|legal|محامي|مستشار\s*قانوني', "Legal Counsel / Lawyer" if not is_ar else "مستشار قانوني / محامي"),
+        (r'teacher|instructor|معلم|مدرس', "Teacher / Educator" if not is_ar else "معلم / محاضر"),
+        (r'hr|human\s*resources|موارد\s*بشرية', "HR Specialist" if not is_ar else "أخصائي موارد بشرية"),
+        (r'designer|مصمم', "UI/UX & Graphic Designer" if not is_ar else "مصمم جرافيك وواجهات"),
     ]
 
     for pat, role_name in role_patterns:
@@ -532,11 +828,32 @@ def parse_freeform_or_voice_requirements(text: str, target_job_context: str = ""
                 skills_extracted.append(dt)
 
     # 6. Extract Education
-    edu_match = re.search(r'(?:بكالوريوس|ماجستير|دكتوراه|b\.?sc|bachelor|master|phd|degree|جامعة|كلية)\s*([^\n,،\.]+)', raw_text, re.IGNORECASE)
+    edu_match = re.search(r'(?:بكالوريوس|ماجستير|دكتوراه|b\.?sc|b\.?a|bachelor|master|phd|degree|جامعة|كلية)\s*([^\n,،\.]+)', raw_text, re.IGNORECASE)
     if edu_match:
         education = edu_match.group(0).strip()
     else:
-        education = "بكالوريوس في علوم الحاسب والمعلومات - جامعة القاهرة" if is_ar else "B.Sc. in Computer Science & Information Systems - State University"
+        detected_dom = detect_major_domain(target_role, skills_extracted, "", target_job_context)
+        ar_edu_map = {
+            "healthcare": "بكالوريوس في التمريض / العلوم الطبية - جامعة القاهرة",
+            "finance": "بكالوريوس في التجارة والمحاسبة والمالية - جامعة القاهرة",
+            "engineering": "بكالوريوس في الهندسة المدنية / الميكانيكية - جامعة القاهرة",
+            "marketing": "بكالوريوس في إدارة الأعمال والتسويق - جامعة القاهرة",
+            "law": "ليسانس في الحقوق والقانون - جامعة القاهرة",
+            "education": "بكالوريوس في التربية والمناهج - جامعة القاهرة",
+            "design": "بكالوريوس في الفنون الجميلة والتصميم - جامعة القاهرة",
+            "tech": "بكالوريوس في علوم الحاسب والمعلومات - جامعة القاهرة"
+        }
+        en_edu_map = {
+            "healthcare": "B.Sc. in Nursing / Medical Sciences - State University",
+            "finance": "B.Sc. in Finance & Accounting - State University",
+            "engineering": "B.Sc. in Civil / Mechanical Engineering - State University",
+            "marketing": "B.A. in Marketing & Business Administration - State University",
+            "law": "LL.B. Bachelor of Laws - State University",
+            "education": "B.Ed. in Education & Curriculum Studies - State University",
+            "design": "B.F.A. in Graphic & Interactive Design - State University",
+            "tech": "B.Sc. in Computer Science & Information Systems - State University"
+        }
+        education = ar_edu_map.get(detected_dom, ar_edu_map["tech"]) if is_ar else en_edu_map.get(detected_dom, en_edu_map["tech"])
 
     # 7. Contact Info
     email_match = re.search(r'[\w\.-]+@[\w\.-]+\.\w+', raw_text)

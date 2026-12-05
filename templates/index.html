@@ -257,6 +257,34 @@
             </svg>
             <span data-i18n="preset_react">Frontend React Developer</span>
           </button>
+          <button type="button" class="preset-btn" id="presetBtnFinance" onclick="loadPreset('finance-analyst')">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="1" x2="12" y2="23"></line>
+              <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+            </svg>
+            <span data-i18n="preset_finance">Finance &amp; Accounting</span>
+          </button>
+          <button type="button" class="preset-btn" id="presetBtnCivil" onclick="loadPreset('civil-engineer')">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M2 20h20"></path>
+              <path d="M5 20V8l7-5 7 5v12"></path>
+            </svg>
+            <span data-i18n="preset_civil">Civil Engineering</span>
+          </button>
+          <button type="button" class="preset-btn" id="presetBtnNurse" onclick="loadPreset('healthcare-nurse')">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+            </svg>
+            <span data-i18n="preset_nurse">Healthcare &amp; Nursing</span>
+          </button>
+          <button type="button" class="preset-btn" id="presetBtnMkt" onclick="loadPreset('digital-marketing')">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="2" y1="12" x2="22" y2="12"></line>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+            </svg>
+            <span data-i18n="preset_mkt">Digital Marketing</span>
+          </button>
           <button type="button" class="preset-btn secondary" id="presetBtnClear" onclick="clearAll()">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
               <polyline points="1 4 1 10 7 10"></polyline>
@@ -500,7 +528,7 @@
               class="textarea-custom"
               rows="6"
               data-i18n-placeholder="step1_placeholder"
-              placeholder="Paste or write target job requirements (e.g., Python, SQL, Apache Spark, Airflow, Kafka, Docker)..."
+              placeholder="Paste or write target job requirements for any major (e.g., Python/SQL, AutoCAD/Revit, IFRS/Excel, Patient Care/EHR, SEO/GA4)..."
             ></textarea>
           </div>
 
@@ -733,13 +761,13 @@
               </div>
 
               <div class="form-group-builder">
-                <label for="builderSkills" data-i18n="b_skills">Technical Skills &amp; Tools</label>
-                <textarea id="builderSkills" class="builder-textarea" rows="2" placeholder="e.g. Python, SQL, Apache Spark, Airflow, Kafka, AWS, Docker, Git">Python, SQL, PySpark, Apache Airflow, Kafka, PostgreSQL, AWS, Docker, Git</textarea>
+                <label for="builderSkills" data-i18n="b_skills">Skills &amp; Domain Tools</label>
+                <textarea id="builderSkills" class="builder-textarea" rows="2" placeholder="e.g. Python, SQL, AutoCAD, IFRS, Patient Care, SEO, Project Management">Python, SQL, PySpark, Apache Airflow, Kafka, PostgreSQL, AWS, Docker, Git</textarea>
               </div>
 
               <div class="form-group-builder">
-                <label for="builderEducation" data-i18n="b_education">Education &amp; Degree</label>
-                <input type="text" id="builderEducation" class="builder-input" placeholder="e.g. B.Sc. in Computer Science" value="B.Sc. in Computer Science & Information Systems - Cairo University">
+                <label for="builderEducation" data-i18n="b_education">Education &amp; Major</label>
+                <input type="text" id="builderEducation" class="builder-input" placeholder="e.g. B.Sc. in Computer Science, Civil Engineering, Finance, Nursing" value="B.Sc. in Computer Science & Information Systems - Cairo University">
               </div>
 
               <div class="form-group-builder">

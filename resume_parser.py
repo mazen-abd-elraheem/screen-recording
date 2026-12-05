@@ -221,11 +221,15 @@ def is_valid_resume(text: str) -> tuple[bool, str, dict]:
     if has_contact:
         score += 1
 
-    # Check for technical job title / skill keywords
+    # Check for cross-major professional job title / skill keywords
     tech_keywords = [
         "python", "sql", "react", "docker", "spark", "kafka", "aws", "cloud",
         "developer", "engineer", "designer", "architect", "analyst", "manager",
-        "backend", "frontend", "fullstack", "machine learning", "data", "software"
+        "backend", "frontend", "fullstack", "machine learning", "data", "software",
+        "accountant", "finance", "financial", "audit", "marketing", "sales", "seo",
+        "nurse", "clinical", "patient", "doctor", "medical", "pharmacist", "healthcare",
+        "civil", "mechanical", "electrical", "autocad", "revit", "lawyer", "legal",
+        "compliance", "teacher", "instructor", "curriculum", "hr", "recruitment"
     ]
     tech_hits = sum(1 for k in tech_keywords if k in text_lower)
     if tech_hits >= 2:
@@ -331,14 +335,14 @@ def audit_cv_and_identify_gaps(cv_text: str, job_desc: str = "") -> dict:
     actionable_steps = []
     if job_alignment and job_alignment["missing_skills"]:
         missing_top = ", ".join(job_alignment["missing_skills"][:5])
-        actionable_steps.append(f"إضافة المهارات التقنية الأساسية المطلوبة للوظيفة: {missing_top}.")
+        actionable_steps.append(f"إضافة المهارات الأساسية المطلوبة للوظيفة: {missing_top}.")
     if job_alignment and job_alignment["negated_skills"]:
         neg_top = ", ".join(job_alignment["negated_skills"][:3])
         actionable_steps.append(f"تعديل العبارات السلبية أو المقيدة المتعلقة بـ ({neg_top}) لتجنب استبعادك في الفرز الآلي.")
     if not has_summary:
         actionable_steps.append("كتابة ملخص مهني احترافي (Professional Summary) في بداية الـ CV من 3-4 أسطر يبرز تخصصك وسنوات خبرتك.")
     if not has_projects:
-        actionable_steps.append("إضافة قسم للمشاريع العملية (Projects) مع شرح للأدوات المستخدمة ورابط GitHub/Portfolio.")
+        actionable_steps.append("إضافة قسم للمشاريع أو الإنجازات العملية (Projects / Portfolio) مع توضيح الأدوات والنتائج.")
     if not has_metrics:
         actionable_steps.append("تعزيز قسم الخبرات بنتائج وأرقام مقاسة (مثل: تحسين الأداء بنسبة 25%، معالجة 10 آلاف معاملة) لاجتياز فحص الـ ATS.")
     if not (has_email and has_phone):

@@ -81,6 +81,51 @@ TOOL_INTERVIEW_KNOWLEDGE = {
         "model_answer_ar": "يجب أن يوضح أن قفل GIL يمنع المعالجة المتوازية للعمليات المعتمدة على المعالج (CPU-bound) في الـ Threads، وبالتالي تتطلب Multiprocessing، بينما مهام الاتصال والشبكة (I/O-bound) تناسبها Asyncio.",
         "rubric_en": "Strong: Accurately maps CPU vs I/O workloads to multiprocessing vs asyncio. Weak: Claims multithreading speeds up heavy mathematical CPU calculations.",
         "rubric_ar": "درجة ممتازة: يميز بدقة بين مهام الذاكرة والمعالج والاتصال. درجة ضعيفة: يعتقد أن الـ Threads تسرع الحسابات الثقيلة في بايثون."
+    },
+    "autocad": {
+        "title": "AutoCAD & Technical Drafting",
+        "question_en": "How do you organize layers, XREFs, and BIM/Revit coordination in AutoCAD to prevent clashes and ensure accurate construction drawings?",
+        "question_ar": "كيف تنظم الطبقات (Layers) والملفات المرجعية (XREFs) والتنسيق مع Revit/BIM في AutoCAD لتجنب التعارضات وضمان دقة المخططات الهندسية؟",
+        "model_answer_en": "Candidate should explain standardized layer naming (AIA/ISO), clean XREF attachment vs overlay, scale/annotation styles, and clash detection workflows with multidisciplinary teams.",
+        "model_answer_ar": "يجب أن يوضح المرشح توحيد تسمية الطبقات، وإدارة الملفات المرجعية XREF، وضبط المقاييس، وآلية اكتشاف التعارضات مع التخصصات الأخرى.",
+        "rubric_en": "Strong: Follows CAD standards and cross-discipline coordination. Weak: Draws everything on Layer 0 without standards.",
+        "rubric_ar": "درجة ممتازة: يلتزم بمعايير الرسم الهندسي والتنسيق. درجة ضعيفة: يرسم دون تنظيم طبقات أو معايير."
+    },
+    "ifrs": {
+        "title": "IFRS / Financial Reporting & Compliance",
+        "question_en": "Walk us through how you apply IFRS revenue recognition or lease accounting standards during a complex audit or quarterly close.",
+        "question_ar": "اشرح كيف تطبق معايير التقارير المالية الدولية (IFRS) للاعتراف بالإيرادات أو عقود الإيجار أثناء الإغلاق المالي أو التدقيق؟",
+        "model_answer_en": "Candidate should reference IFRS 15 (5-step revenue model) or IFRS 16 (right-of-use assets & lease liabilities), reconciliation controls, and audit trail documentation.",
+        "model_answer_ar": "يجب أن يشير المرشح إلى معيار IFRS 15 أو IFRS 16، وضوابط المطابقة المالية، وتوثيق مسار التدقيق.",
+        "rubric_en": "Strong: Cites specific IFRS standards and practical journal impact. Weak: Gives vague accounting definitions.",
+        "rubric_ar": "درجة ممتازة: يستشهد بالمعايير المحددة والأثر المحاسبي. درجة ضعيفة: إجابات عامة غير دقيقة."
+    },
+    "financial modeling": {
+        "title": "Financial Modeling & Valuation",
+        "question_en": "How do you structure a 3-statement financial model and perform sensitivity analysis for a capital budgeting or valuation decision?",
+        "question_ar": "كيف تبني نموذجاً مالياً متكاملاً للقوائم الثلاث وتُجري تحليل الحساسية (Sensitivity Analysis) لاتخاذ قرار استثماري أو تقييم؟",
+        "model_answer_en": "Candidate should describe linking Income Statement, Balance Sheet, and Cash Flow Statement, DCF assumptions (WACC, terminal value), error checks, and scenario/sensitivity tables.",
+        "model_answer_ar": "يجب أن يشرح ربط قائمة الدخل والميزانية والتدفقات النقدية، وافتراضات التدفقات المخصومة (DCF/WACC)، وفحوصات الأخطاء وتحليل السيناريوهات.",
+        "rubric_en": "Strong: Explains dynamic linking, circularity handling, and key valuation drivers. Weak: Treats statements independently without balance checks.",
+        "rubric_ar": "درجة ممتازة: يشرح الربط الديناميكي ومعاملات التقييم. درجة ضعيفة: يفصل القوائم دون توازن."
+    },
+    "patient care": {
+        "title": "Clinical Patient Care & Triage",
+        "question_en": "Describe how you prioritize multiple high-acuity patients during a sudden shift surge while maintaining safety and accurate EHR documentation.",
+        "question_ar": "اشرح كيف ترتب أولويات الرعاية لعدة حالات حرجة في وقت واحد أثناء ضغط العمل مع الحفاظ على سلامة المرضى ودقة التوثيق في السجل الطبي (EHR)؟",
+        "model_answer_en": "Candidate should discuss ABC (Airway, Breathing, Circulation) triage prioritization, delegation to support staff, medication safety double-checks, and timely EHR charting.",
+        "model_answer_ar": "يجب أن يوضح فرز الحالات وفق الأولوية السريرية (ABC)، وتفويض المهام، وإجراءات سلامة الدواء، والتوثيق الفوري في EHR.",
+        "rubric_en": "Strong: Clear clinical triage framework and patient safety focus. Weak: Unstructured approach without prioritization.",
+        "rubric_ar": "درجة ممتازة: منهجية فرز سريري واضحة وتركيز على السلامة. درجة ضعيفة: غياب ترتيب الأولويات."
+    },
+    "seo": {
+        "title": "SEO & Digital Growth Analytics",
+        "question_en": "If organic traffic drops by 30% after a site update, how do you diagnose technical SEO, content, and GA4 conversion issues?",
+        "question_ar": "إذا انخفضت الزيارات العضوية بنسبة 30% بعد تحديث الموقع، كيف تشخص مشاكل الـ SEO التقنية والمحتوى وتحليلات GA4؟",
+        "model_answer_en": "Candidate should check Google Search Console indexing/crawl errors, redirects/canonicals, Core Web Vitals, keyword ranking shifts, and GA4 funnel drop-offs.",
+        "model_answer_ar": "يجب أن يفحص Google Search Console وأخطاء الفهرسة والتحويلات (Redirects) وسرعة الموقع، ومؤشرات التحويل في GA4.",
+        "rubric_en": "Strong: Structured diagnostic checklist across technical, on-page, and analytics. Weak: Suggests buying ads instead of diagnosing root cause.",
+        "rubric_ar": "درجة ممتازة: فحص منهجي تقني وتحليلي. درجة ضعيفة: حلول سطحية دون تشخيص."
     }
 }
 
@@ -169,34 +214,104 @@ def generate_interview_kit(candidate_name: str, job_desc: str, resume_text: str,
             })
             q_counter += 1
 
-    # 3. Systems Design, Scale & Reliability Question
-    questions.append({
-        "id": q_counter,
-        "type": "system_design",
-        "category_en": "Architecture & Failure Recovery",
-        "category_ar": "تصميم الأنظمة وإدارة الأعطال البرمجية",
-        "target_competency": "System Reliability & Observability",
-        "question_en": "Describe a scenario where a critical data service or API you built failed in production or faced massive data loss. How did you diagnose the root cause, mitigate immediate damage, and automate post-mortem prevention?",
-        "question_ar": "اشرح موقفاً واجهت فيه عطلاً حرجاً أو فقداناً للبيانات في نظام قمت ببنائه أثناء مرحلة الإنتاج (Production). كيف قمت بتشخيص السبب الجذري ومعالجة الأثر الفوري وضمان عدم تكرار المشكلة؟",
-        "model_answer_en": "Candidate should detail structured incident response: rollback/failover, analyzing distributed logs/traces (OpenTelemetry/ELK), identifying the root trigger, creating regression tests, and implementing circuit breakers or dead-letter queues.",
-        "model_answer_ar": "يجب أن يشرح تسلسلاً منهجياً لمعالجة الأعطال: تشغيل الأنظمة البديلة (Failover)، وفحص السجلات الموزعة (Logs)، وتحديد السبب الجذري، وكتابة اختبارات وقائية وتطبيق قواطع الدوائر (Circuit Breakers).",
-        "rubric_en": "Strong: Pragmatic, accountable, focuses on observability and automated prevention. Weak: Blames external infrastructure without systemic solutions.",
-        "rubric_ar": "درجة ممتازة: مسؤول وواقعي، يركز على المراقبة والأتمتة الوقائية. درجة ضعيفة: يلقي اللوم على الخوادم دون تقديم حلول معمارية."
-    })
+    # 3. Domain Execution, Quality & Problem-Solving Question (adapts to job major)
+    jd_lower = (job_desc or "").lower()
+    if any(k in jd_lower for k in ["nurse", "patient", "clinical", "medical", "doctor", "pharmacy", "ehr", "bls", "acls"]):
+        q3 = {
+            "id": q_counter,
+            "type": "domain_execution",
+            "category_en": "Clinical Safety & Incident Response",
+            "category_ar": "السلامة السريرية وإدارة الطوارئ",
+            "target_competency": "Clinical Quality & Patient Safety",
+            "question_en": "Describe a high-pressure clinical situation where a patient's condition deteriorated unexpectedly. How did you assess, escalate, and document the response?",
+            "question_ar": "اشرح موقفاً سريرياً حرجاً تدهورت فيه حالة مريض بشكل مفاجئ. كيف قمت بالتقييم والتصعيد والتعامل الطبي والتوثيق؟",
+            "model_answer_en": "Candidate should demonstrate rapid clinical assessment, protocol adherence (BLS/ACLS), clear SBAR communication with the care team, and accurate documentation.",
+            "model_answer_ar": "يجب أن يوضح سرعة التقييم السريري، والالتزام بالبروتوكولات، والتواصل الواضح (SBAR) مع الفريق الطبي، والتوثيق الدقيق.",
+            "rubric_en": "Strong: Structured clinical protocol and calm team coordination. Weak: Hesitant or skips safety/escalation steps.",
+            "rubric_ar": "درجة ممتازة: التزام واضح بالبروتوكول والتنسيق. درجة ضعيفة: يتجاهل خطوات السلامة."
+        }
+        q4_q_en = "How do you communicate complex care instructions or difficult updates to patients and families while coordinating with physicians?"
+        q4_q_ar = "كيف توصل التعليمات الطبية المعقدة أو التحديثات الحساسة للمرضى وعائلاتهم بالتنسيق مع الأطباء؟"
+    elif any(k in jd_lower for k in ["finance", "accountant", "ifrs", "gaap", "audit", "cpa", "cfa", "budget"]):
+        q3 = {
+            "id": q_counter,
+            "type": "domain_execution",
+            "category_en": "Financial Controls & Risk Mitigation",
+            "category_ar": "الرقابة المالية وإدارة المخاطر",
+            "target_competency": "Audit Readiness & Accuracy",
+            "question_en": "Describe a time you uncovered a significant financial discrepancy or reporting risk before an audit or close. How did you investigate and resolve it?",
+            "question_ar": "اشرح موقفاً اكتشفت فيه فرقاً مالياً أو مخاطرة في التقارير قبل الإغلاق أو التدقيق. كيف حققت في السبب وعالجته؟",
+            "model_answer_en": "Candidate should explain variance/reconciliation tracing, root-cause documentation, adjusting entries under IFRS/GAAP, and implementing preventive internal controls.",
+            "model_answer_ar": "يجب أن يشرح تتبع الفروقات والمطابقات، وتوثيق السبب الجذري، ومعالجة القيود وفق المعايير، ووضع ضوابط رقابية وقائية.",
+            "rubric_en": "Strong: Systematic reconciliation and preventive control mindset. Weak: Patches numbers without investigating root cause.",
+            "rubric_ar": "درجة ممتازة: منهجية تدقيق وضوابط وقائية. درجة ضعيفة: معالجة شكلية دون بحث السبب."
+        }
+        q4_q_en = "How do you present complex financial trade-offs and budget constraints to non-finance department heads?"
+        q4_q_ar = "كيف تعرض المفاضلات المالية وقيود الميزانية لمديري الأقسام غير الماليين بوضوح وإقناع؟"
+    elif any(k in jd_lower for k in ["civil", "structural", "autocad", "revit", "mechanical", "electrical", "site supervision", "osha"]):
+        q3 = {
+            "id": q_counter,
+            "type": "domain_execution",
+            "category_en": "Engineering Quality, Safety & Field Execution",
+            "category_ar": "الجودة الهندسية والسلامة والتنفيذ الميداني",
+            "target_competency": "Design Integrity & Site Safety",
+            "question_en": "Describe a critical design clash or site execution issue you encountered on a project. How did you resolve it without compromising safety or budget?",
+            "question_ar": "اشرح مشكلة هندسية أو تعارضاً في المخططات واجهته أثناء التنفيذ. كيف عالجته دون الإخلال بمعايير السلامة أو الميزانية؟",
+            "model_answer_en": "Candidate should discuss root-cause engineering analysis, RFI/change-order management, coordination with contractors/consultants, and OSHA/code compliance.",
+            "model_answer_ar": "يجب أن يوضح التحليل الهندسي للمشكلة، وإدارة طلبات الاستفسار (RFI)، والتنسيق مع المقاولين، والالتزام بكود البناء والسلامة.",
+            "rubric_en": "Strong: Balances engineering codes, safety, cost, and schedule. Weak: Ignores compliance or blames contractors.",
+            "rubric_ar": "درجة ممتازة: يوازن بين الكود الهندسي والسلامة والتكلفة. درجة ضعيفة: يتجاهل المعايير."
+        }
+        q4_q_en = "How do you handle unrealistic project schedule demands from clients or stakeholders without compromising engineering safety standards?"
+        q4_q_ar = "كيف تتعامل مع ضغط الجداول الزمنية من العملاء دون التنازل عن معايير السلامة والجودة الهندسية؟"
+    elif any(k in jd_lower for k in ["marketing", "seo", "ga4", "google ads", "brand", "campaign", "sales", "crm"]):
+        q3 = {
+            "id": q_counter,
+            "type": "domain_execution",
+            "category_en": "Campaign ROI & Conversion Optimization",
+            "category_ar": "عائد الحملات وتحسين التحويلات",
+            "target_competency": "Data-Driven Growth Execution",
+            "question_en": "Tell us about a campaign that underperformed against its target KPIs. How did you diagnose the funnel and turn performance around?",
+            "question_ar": "حدثنا عن حملة تسويقية لم تحقق النتائج المستهدفة. كيف حللت مسار التحويل (Funnel) وعدّلت الاستراتيجية؟",
+            "model_answer_en": "Candidate should cite specific metrics (CTR, CAC, ROAS, conversion rate), A/B testing changes, audience/messaging refinement, and measurable recovery.",
+            "model_answer_ar": "يجب أن يستشهد بمؤشرات محددة (CTR, CAC, ROAS)، واختبارات A/B، وتحسين الاستهداف والرسالة التسويقية.",
+            "rubric_en": "Strong: Metrics-driven iteration and clear attribution. Weak: Focuses only on vanity metrics like impressions.",
+            "rubric_ar": "درجة ممتازة: يعتمد على الأرقام والاختبار المستمر. درجة ضعيفة: يركز على المشاهدات فقط."
+        }
+        q4_q_en = "How do you align marketing messaging and lead quality expectations with sales and leadership teams?"
+        q4_q_ar = "كيف تنسق رسائل التسويق ومعايير جودة العملاء المحتملين مع فرق المبيعات والإدارة؟"
+    else:
+        q3 = {
+            "id": q_counter,
+            "type": "system_design",
+            "category_en": "Architecture & Failure Recovery",
+            "category_ar": "تصميم الأنظمة وإدارة الأعطال البرمجية",
+            "target_competency": "System Reliability & Observability",
+            "question_en": "Describe a scenario where a critical system or workflow you managed failed in production. How did you diagnose the root cause, mitigate damage, and prevent recurrence?",
+            "question_ar": "اشرح موقفاً واجهت فيه عطلاً حرجاً في نظام أو مسار عمل تديره. كيف قمت بتشخيص السبب الجذري ومعالجة الأثر وضمان عدم تكرار المشكلة؟",
+            "model_answer_en": "Candidate should detail structured incident response: containment/rollback, root-cause tracing, validation checks, and preventive safeguards.",
+            "model_answer_ar": "يجب أن يشرح تسلسلاً منهجياً لمعالجة الأعطال: الاحتواء، وتحديد السبب الجذري، ووضع ضوابط وقائية.",
+            "rubric_en": "Strong: Pragmatic, accountable, focuses on observability and automated prevention. Weak: Blames external factors without systemic solutions.",
+            "rubric_ar": "درجة ممتازة: مسؤول وواقعي، يركز على المراقبة والوقاية. درجة ضعيفة: يلقي اللوم دون تقديم حلول."
+        }
+        q4_q_en = "How do you handle situations where stakeholders demand impossible delivery deadlines for complex work? Walk us through a specific negotiation."
+        q4_q_ar = "كيف تتصرف عندما يطلب أصحاب المصلحة مواعيد تسليم غير واقعية لمهام معقدة؟ اشرح كيف تفاوض وتصل لحل متوازن دون التضحية بالجودة."
+
+    questions.append(q3)
     q_counter += 1
 
     # 4. Behavioral & Cross-functional Delivery Question
     questions.append({
         "id": q_counter,
         "type": "collaboration",
-        "category_en": "Technical Leadership & Collaboration",
-        "category_ar": "القيادة التقنية والتواصل الفعال",
-        "target_competency": "Cross-Functional Engineering",
-        "question_en": "How do you handle situations where non-technical product managers demand impossible delivery deadlines for complex technical pipelines? Walk us through a specific negotiation.",
-        "question_ar": "كيف تتصرف عندما يطلب منك مسؤولو المنتج غير التقنيين مواعيد تسليم غير واقعية لأنظمة تقنية معقدة؟ اشرح كيف تفاوض وتصل لحل متوازن دون التضحية بجودة الكود.",
-        "model_answer_en": "Candidate should show empathy and business awareness: breaking down the deliverable into an MVP (Minimum Viable Product), presenting concrete trade-offs (scope vs. timeline vs. technical debt), and using data-driven estimations.",
-        "model_answer_ar": "يجب أن يظهر المرشح وعياً بمتطلبات العمل: تقسيم المشروع إلى منتج أولي (MVP)، وعرض المفاضلات بوضوح (تقليل النطاق مقابل سرعة التسليم)، والتفاوض بناءً على تقديرات تقنية واقعية.",
-        "rubric_en": "Strong: Balances technical excellence with business pragmatism. Weak: Rigid confrontation or accepting unachievable work that inevitably crashes.",
+        "category_en": "Leadership & Cross-Functional Communication",
+        "category_ar": "القيادة والتواصل الفعال",
+        "target_competency": "Cross-Functional Collaboration",
+        "question_en": q4_q_en,
+        "question_ar": q4_q_ar,
+        "model_answer_en": "Candidate should show empathy and business awareness: breaking down deliverables into clear phases, presenting concrete trade-offs (scope vs. timeline vs. quality), and using data-driven estimations.",
+        "model_answer_ar": "يجب أن يظهر المرشح وعياً بمتطلبات العمل: تقسيم العمل إلى مراحل واضحة، وعرض المفاضلات بوضوح، والتفاوض بناءً على تقديرات واقعية.",
+        "rubric_en": "Strong: Balances quality standards with practical stakeholder alignment. Weak: Rigid confrontation or accepting unachievable commitments.",
         "rubric_ar": "درجة ممتازة: يوازن بين الجودة وسرعة الإنجاز بمرونة واحترافية. درجة ضعيفة: يتعنت في الرفض أو يوافق على ما لا يمكن تنفيذه."
     })
 

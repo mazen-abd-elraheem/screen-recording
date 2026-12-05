@@ -109,10 +109,59 @@ TECH_ALIASES = {
     "nlp": ["natural language processing", "text mining", "llm"],
     "llm": ["large language models", "generative ai", "nlp", "llms"],
     "llms": ["large language models", "generative ai", "nlp", "llm"],
+
+    # Engineering & Architecture (Civil, Mechanical, Electrical, Industrial)
+    "autocad": ["cad", "drafting", "technical drawing", "2d/3d cad"],
+    "cad": ["autocad", "solidworks", "technical drawing", "3d modeling"],
+    "solidworks": ["cad", "3d modeling", "mechanical design"],
+    "revit": ["bim", "building information modeling", "architectural design"],
+    "bim": ["revit", "building information modeling"],
+    "sap2000": ["structural analysis", "etabs", "civil engineering"],
+    "etabs": ["structural analysis", "sap2000", "structural design"],
+    "matlab": ["simulink", "numerical computing", "signal processing"],
+    "plc": ["scada", "industrial automation", "control systems"],
+    "six sigma": ["lean manufacturing", "quality assurance", "process improvement"],
+    "osha": ["hse", "health and safety", "workplace safety"],
+
+    # Business, Finance, Accounting & HR
+    "ifrs": ["financial reporting", "gaap", "accounting", "auditing"],
+    "gaap": ["financial reporting", "ifrs", "accounting"],
+    "cpa": ["accounting", "auditing", "taxation", "financial reporting"],
+    "cfa": ["financial analysis", "investment management", "valuation"],
+    "financial modeling": ["valuation", "dcf", "excel", "forecasting"],
+    "excel": ["spreadsheets", "pivot tables", "vlookup", "financial modeling"],
+    "sap": ["erp", "enterprise resource planning"],
+    "erp": ["sap", "oracle erp", "enterprise resource planning"],
+    "pmp": ["project management", "agile", "scrum", "risk management"],
+    "hris": ["human resources", "talent acquisition", "payroll", "hr"],
+    "recruitment": ["talent acquisition", "hiring", "interviewing", "hr"],
+
+    # Healthcare & Medicine
+    "ehr": ["electronic health records", "emr", "clinical documentation"],
+    "emr": ["electronic health records", "ehr", "clinical documentation"],
+    "bls": ["basic life support", "cpr", "emergency care"],
+    "acls": ["advanced cardiac life support", "critical care", "emergency medicine"],
+    "patient care": ["clinical care", "bedside care", "triage", "patient assessment"],
+    "pharmacology": ["medication administration", "clinical pharmacy", "drug safety"],
+
+    # Marketing, Sales & Design
+    "seo": ["search engine optimization", "sem", "digital marketing"],
+    "sem": ["search engine marketing", "google ads", "ppc", "seo"],
+    "ppc": ["google ads", "paid search", "sem"],
+    "ga4": ["google analytics", "web analytics", "marketing analytics"],
+    "google analytics": ["ga4", "web analytics", "marketing analytics"],
+    "crm": ["salesforce", "hubspot", "customer relationship management"],
+    "salesforce": ["crm", "sales pipeline", "lead generation"],
+    "figma": ["ui/ux", "wireframing", "prototyping", "product design"],
+
+    # Law & Education
+    "contract drafting": ["legal drafting", "contract law", "negotiation"],
+    "compliance": ["regulatory compliance", "corporate governance", "risk management"],
+    "curriculum development": ["instructional design", "lesson planning", "pedagogy"],
 }
 
 COMMON_TECH_PATTERNS = [
-    # Multi-word technical patterns
+    # Multi-word technical & cross-major competency patterns
     "data pipeline", "data pipelines", "data engineering", "data science",
     "data analysis", "data warehousing", "data warehouse", "data lake",
     "machine learning", "deep learning", "apache airflow", "apache spark",
@@ -121,7 +170,18 @@ COMMON_TECH_PATTERNS = [
     "web applications", "front end", "frontend", "back end", "backend",
     "full stack", "fullstack", "scikit-learn", "tailwind css", "next.js",
     "node.js", "sql databases", "relational database", "nosql database",
-    "ci/cd", "continuous integration", "unit testing", "large language models"
+    "ci/cd", "continuous integration", "unit testing", "large language models",
+    # Engineering, Finance, Healthcare, Marketing, Law, Education, Design
+    "structural analysis", "project management", "quality assurance", "supply chain",
+    "lean manufacturing", "six sigma", "control systems", "site supervision",
+    "financial analysis", "financial modeling", "financial reporting", "risk management",
+    "strategic planning", "business development", "talent acquisition", "human resources",
+    "patient care", "clinical trials", "electronic health records", "infection control",
+    "digital marketing", "content strategy", "search engine optimization", "google analytics",
+    "market research", "brand management", "social media", "customer relationship management",
+    "legal research", "contract drafting", "regulatory compliance", "due diligence",
+    "curriculum development", "classroom management", "lesson planning", "graphic design",
+    "user research", "adobe creative suite",
 ]
 
 

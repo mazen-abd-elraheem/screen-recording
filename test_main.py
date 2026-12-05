@@ -515,3 +515,76 @@ class TestVoiceAndChatCvBuilder:
         assert "cv_data" in data
         assert "Data Engineer" in data["cv_data"]["target_role"] or "بيانات" in data["cv_data"]["target_role"]
 
+
+class TestUnknownQuestionAndMultiMajor:
+    """Verify unknown-question database response and multi-major support."""
+
+    def test_unknown_question_english_not_in_database(self):
+        from app import generate_smart_recruitment_reply
+        reply = generate_smart_recruitment_reply("What is the capital of France?", "", [])
+        assert "not in the database" in reply.lower()
+
+    def test_unknown_question_arabic_not_in_database(self):
+        from app import generate_smart_recruitment_reply
+        reply = generate_smart_recruitment_reply("ما هي عاصمة فرنسا؟", "", [])
+        assert "غير موجود في قاعدة البيانات" in reply
+
+    def test_chat_endpoint_unknown_question(self):
+        from app import app
+        client = app.test_client()
+        res = client.post("/api/ollama/chat", json={
+            "message": "Who won the 2022 World Cup?",
+            "context": {}
+        })
+        assert res.status_code == 200
+        data = res.get_json()
+        assert data["success"] is True
+        assert "not in the database" in data["reply"].lower()
+        assert data.get("in_database") is False
+
+    def test_majors_inquiry_in_chat(self):
+        from app import generate_smart_recruitment_reply
+        reply = generate_smart_recruitment_reply("What majors do you support?", "", [])
+        assert "Engineering" in reply
+        assert "Healthcare" in reply
+        assert "Finance" in reply
+
+    def test_non_cs_screening_finance_and_healthcare(self):
+        from main import rank_resumes
+        job_desc = "Registered Nurse with Patient Care, EHR, Triage, BLS and ACLS"
+        resumes = {
+            "Nurse Salma": "Registered Nurse with 5 years Patient Care, EHR, Triage, BLS, ACLS.",
+            "Dev Alex": "Frontend React and TypeScript developer."
+        }
+        ranked = rank_resumes(job_desc, resumes)
+        assert ranked[0][0] == "Nurse Salma"
+        assert ranked[0][1] > ranked[1][1]
+
+    def test_non_cs_cv_builder_civil_engineer(self):
+        from cv_builder_service import generate_cv_from_scratch
+        from resume_parser import is_valid_resume
+        cv = generate_cv_from_scratch({
+            "full_name": "Youssef Ibrahim",
+            "target_role": "Civil Engineer",
+            "skills": ["AutoCAD", "Revit", "SAP2000", "OSHA"],
+            "language": "en"
+        })
+        assert cv["success"] is True
+        assert "Civil" in cv["raw_text"]
+        assert "AutoCAD" in cv["raw_text"]
+        is_valid, _, _ = is_valid_resume(cv["raw_text"])
+        assert is_valid is True
+
+    def test_non_cs_interview_kit_finance(self):
+        from interview_service import generate_interview_kit
+        kit = generate_interview_kit(
+            candidate_name="Nadia Hassan",
+            job_desc="Senior Financial Analyst with IFRS, Financial Modeling, Excel, and Budgeting",
+            resume_text="Financial Analyst experienced in Excel and Budgeting. No IFRS experience.",
+            language="en"
+        )
+        assert kit["total_questions"] >= 3
+        titles = " ".join(q.get("target_competency", "") for q in kit["questions"])
+        assert "IFRS" in titles or "Audit" in titles
+
+

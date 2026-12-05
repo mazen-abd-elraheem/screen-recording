@@ -47,6 +47,10 @@ const I18N = {
     preset_de: 'Data Engineer (Spark/ETL)',
     preset_ml: 'Python & Machine Learning',
     preset_react: 'Frontend React Developer',
+    preset_finance: 'Finance & Accounting',
+    preset_civil: 'Civil Engineering',
+    preset_nurse: 'Healthcare & Nursing',
+    preset_mkt: 'Digital Marketing',
     preset_clear: 'Clear All',
     preset_builder: 'Step 4: Resume Builder',
     voice_title: 'Voice Screener & Audio Assistant',
@@ -66,7 +70,7 @@ const I18N = {
     step1_title: 'Job Description',
     btn_dictate_req: 'Dictate',
     step1_label: 'Target Competencies & Requirements',
-    step1_placeholder: 'Paste or write target job requirements (e.g., Python, SQL, Apache Spark, Airflow, Kafka, Docker)...',
+    step1_placeholder: 'Paste or write target job requirements for any major (e.g., Python/SQL, AutoCAD/Revit, IFRS/Excel, Patient Care/EHR, SEO/GA4)...',
     step2_title: 'Candidate Resumes',
     tab_text: 'Text Input',
     tab_upload: 'Upload Files',
@@ -90,8 +94,8 @@ const I18N = {
     b_phone: 'Phone',
     b_seniority: 'Seniority Level',
     b_location: 'Location',
-    b_skills: 'Technical Skills & Tools',
-    b_education: 'Education & Degree',
+    b_skills: 'Skills & Domain Tools',
+    b_education: 'Education & Major',
     b_notes: 'Achievements & Project Highlights (Optional)',
     btn_generate_cv: 'Generate ATS Resume',
     builder_empty_title: 'No Resume Generated Yet',
@@ -142,6 +146,10 @@ const I18N = {
     preset_de: 'مهندس بيانات (Spark/ETL)',
     preset_ml: 'بايثون وتعلم الآلة',
     preset_react: 'مطور واجهات React',
+    preset_finance: 'المالية والمحاسبة',
+    preset_civil: 'الهندسة المدنية',
+    preset_nurse: 'التمريض والرعاية الصحية',
+    preset_mkt: 'التسويق الرقمي',
     preset_clear: 'مسح الكل',
     preset_builder: 'الخطوة 4: صانع السيرة',
     voice_title: 'المساعد الصوتي والفرز بالصوت',
@@ -161,7 +169,7 @@ const I18N = {
     step1_title: 'الوصف الوظيفي',
     btn_dictate_req: 'إملاء صوتي',
     step1_label: 'المهارات والمتطلبات المستهدفة',
-    step1_placeholder: 'اكتب أو الصق متطلبات الوظيفة (مثل Python, SQL, Apache Spark, Airflow, Docker)...',
+    step1_placeholder: 'اكتب أو الصق متطلبات الوظيفة لأي تخصص (مثل Python/SQL أو AutoCAD أو IFRS/Excel أو Patient Care أو SEO)...',
     step2_title: 'سير المرشحين الذاتية',
     tab_text: 'إدخال نصي',
     tab_upload: 'رفع ملفات',
@@ -185,8 +193,8 @@ const I18N = {
     b_phone: 'رقم الهاتف',
     b_seniority: 'المستوى الوظيفي',
     b_location: 'المدينة / الدولة',
-    b_skills: 'المهارات والأدوات التقنية',
-    b_education: 'التعليم والمؤهل الأكاديمي',
+    b_skills: 'المهارات والأدوات التخصصية',
+    b_education: 'التعليم والتخصص الأكاديمي',
     b_notes: 'الإنجازات وأبرز المشاريع (اختياري)',
     btn_generate_cv: 'إنشاء السيرة الذاتية',
     builder_empty_title: 'لم يتم إنشاء سيرة ذاتية بعد',
@@ -2469,22 +2477,44 @@ function autofillBuilderFromJob() {
   const skillsInput = document.getElementById('builderSkills');
 
   const jLower = jobDesc.toLowerCase();
+  const eduInput = document.getElementById('builderEducation');
   if (jLower.includes('data engineer')) {
     if (roleInput) roleInput.value = 'Data Engineer';
+    if (eduInput) eduInput.value = 'B.Sc. in Computer Science & Information Systems';
   } else if (jLower.includes('machine learning') || jLower.includes('data scientist')) {
     if (roleInput) roleInput.value = 'Machine Learning Engineer';
+    if (eduInput) eduInput.value = 'B.Sc. in Computer Science / Data Science';
   } else if (jLower.includes('frontend') || jLower.includes('react')) {
     if (roleInput) roleInput.value = 'Frontend React Developer';
+    if (eduInput) eduInput.value = 'B.Sc. in Computer Science / Software Engineering';
   } else if (jLower.includes('devops') || jLower.includes('cloud')) {
     if (roleInput) roleInput.value = 'Cloud & DevOps Engineer';
+    if (eduInput) eduInput.value = 'B.Sc. in Computer Engineering';
+  } else if (jLower.includes('financial') || jLower.includes('accountant') || jLower.includes('ifrs')) {
+    if (roleInput) roleInput.value = 'Financial Analyst & Senior Accountant';
+    if (eduInput) eduInput.value = 'B.Sc. in Finance & Accounting';
+  } else if (jLower.includes('civil') || jLower.includes('structural') || jLower.includes('autocad')) {
+    if (roleInput) roleInput.value = 'Civil & Structural Engineer';
+    if (eduInput) eduInput.value = 'B.Sc. in Civil Engineering';
+  } else if (jLower.includes('nurse') || jLower.includes('patient care') || jLower.includes('clinical')) {
+    if (roleInput) roleInput.value = 'Registered Nurse';
+    if (eduInput) eduInput.value = 'B.Sc. in Nursing & Clinical Sciences';
+  } else if (jLower.includes('marketing') || jLower.includes('seo') || jLower.includes('ga4')) {
+    if (roleInput) roleInput.value = 'Digital Marketing Specialist';
+    if (eduInput) eduInput.value = 'B.A. in Marketing & Business Administration';
   }
 
-  // Extract common tech keywords
+  // Extract common competencies across all majors
   const techTerms = [
     'Python', 'SQL', 'PostgreSQL', 'PySpark', 'Spark', 'Apache Spark', 'Kafka', 'Apache Kafka',
     'Airflow', 'Apache Airflow', 'AWS', 'GCP', 'Azure', 'Docker', 'Kubernetes', 'Snowflake',
     'BigQuery', 'dbt', 'Databricks', 'Git', 'Linux', 'ETL', 'React', 'TypeScript', 'Next.js',
-    'Node.js', 'scikit-learn', 'TensorFlow', 'pandas', 'NumPy', 'Flask', 'FastAPI'
+    'Node.js', 'scikit-learn', 'TensorFlow', 'pandas', 'NumPy', 'Flask', 'FastAPI',
+    'IFRS', 'GAAP', 'Excel', 'Financial Modeling', 'Valuation', 'Budgeting', 'Forecasting', 'SAP', 'Oracle', 'CFA', 'CPA',
+    'AutoCAD', 'Revit', 'BIM', 'SAP2000', 'ETABS', 'Structural Analysis', 'Site Supervision', 'Project Management', 'OSHA', 'Six Sigma',
+    'Patient Care', 'EHR', 'EMR', 'Triage', 'Clinical Assessment', 'BLS', 'ACLS', 'Infection Control', 'Pharmacology',
+    'SEO', 'SEM', 'Google Ads', 'PPC', 'GA4', 'Google Analytics', 'Content Strategy', 'CRM', 'HubSpot', 'Salesforce', 'Brand Management',
+    'Contract Drafting', 'Legal Research', 'Compliance', 'Curriculum Development', 'Figma', 'UI/UX'
   ];
 
   const matched = [];

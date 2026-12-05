@@ -124,6 +124,110 @@ PRESET_JOBS = [
                 "text": "Machine Learning Engineer specializing in Python, TensorFlow, scikit-learn, pandas, and data visualization. Basic HTML/CSS knowledge."
             }
         ]
+    },
+    {
+        "id": "finance-analyst",
+        "title": "Financial Analyst & Accountant (IFRS, Excel, Modeling)",
+        "job_desc": (
+            "We are seeking a Financial Analyst & Senior Accountant to manage financial reporting and forecasting.\n"
+            "Requirements:\n"
+            "- Strong proficiency in Financial Modeling, Valuation, Budgeting, and Forecasting\n"
+            "- Expert in Excel (Pivot Tables, VBA) and ERP systems (SAP or Oracle)\n"
+            "- Deep knowledge of IFRS, GAAP, auditing, and regulatory compliance\n"
+            "- CFA or CPA certification is a strong plus"
+        ),
+        "candidates": [
+            {
+                "name": "Nadia Hassan",
+                "text": "Senior Financial Analyst with 5 years experience in Financial Modeling, Valuation, Budgeting, and Forecasting. Expert in Excel, SAP ERP, IFRS, and GAAP reporting. CFA Level II candidate."
+            },
+            {
+                "name": "Karim Mansour",
+                "text": "Staff Accountant experienced in GAAP auditing, Excel Pivot Tables, and monthly reconciliations. Familiar with Oracle ERP. No financial modeling or valuation experience."
+            },
+            {
+                "name": "Alex Rivera",
+                "text": "Frontend Web Developer specializing in React and TypeScript. No accounting, IFRS, or financial analysis background."
+            }
+        ]
+    },
+    {
+        "id": "civil-engineer",
+        "title": "Civil & Structural Engineer (AutoCAD, Revit, SAP2000)",
+        "job_desc": (
+            "Looking for a Civil & Structural Engineer to oversee structural design and site execution.\n"
+            "Requirements:\n"
+            "- Hands-on proficiency in AutoCAD, Revit (BIM), and SAP2000 or ETABS\n"
+            "- Experience in structural analysis, site supervision, and quantity surveying\n"
+            "- Knowledge of Project Management, OSHA workplace safety, and quality assurance\n"
+            "- Strong coordination with contractors and multidisciplinary teams"
+        ),
+        "candidates": [
+            {
+                "name": "Eng. Youssef Ibrahim",
+                "text": "Civil & Structural Engineer with 6 years experience in structural analysis, AutoCAD, Revit BIM, SAP2000, and ETABS. Managed site supervision, quantity surveying, and OSHA safety compliance."
+            },
+            {
+                "name": "Omar Farouk",
+                "text": "Site Engineer experienced in AutoCAD drafting, project management, and contractor coordination. Limited structural analysis and no Revit BIM experience."
+            },
+            {
+                "name": "Riya Patel",
+                "text": "Python and Machine Learning Developer with Flask and SQL experience. No civil engineering or AutoCAD background."
+            }
+        ]
+    },
+    {
+        "id": "healthcare-nurse",
+        "title": "Registered Nurse & Clinical Care (Patient Care, EHR, BLS)",
+        "job_desc": (
+            "Seeking a Registered Nurse (RN) to deliver high-quality clinical patient care.\n"
+            "Requirements:\n"
+            "- Proven experience in Patient Care, Triage, and Clinical Assessment\n"
+            "- Proficiency in Electronic Health Records (EHR / EMR) and clinical documentation\n"
+            "- Active BLS and ACLS certifications with strict infection control standards\n"
+            "- Experience in pharmacology and medication administration"
+        ),
+        "candidates": [
+            {
+                "name": "Dr. Salma Nabil",
+                "text": "Registered Clinical Nurse with 5 years ICU experience in Patient Care, Triage, Clinical Assessment, and medication administration. Certified in BLS and ACLS. Proficient in EHR / EMR documentation and infection control."
+            },
+            {
+                "name": "Heba Tarek",
+                "text": "Junior Clinic Nurse with 2 years experience in patient care, vital signs, and BLS. Limited EHR experience and no ACLS certification."
+            },
+            {
+                "name": "Mazen Abd Elraheem",
+                "text": "Data Engineer specializing in PySpark, Kafka, and Airflow. No clinical nursing or healthcare background."
+            }
+        ]
+    },
+    {
+        "id": "digital-marketing",
+        "title": "Digital Marketing & Growth Specialist (SEO, Ads, GA4)",
+        "job_desc": (
+            "We are hiring a Digital Marketing Specialist to drive organic and paid growth.\n"
+            "Requirements:\n"
+            "- Hands-on experience with SEO, SEM, Google Ads (PPC), and Content Strategy\n"
+            "- Proficient in Google Analytics (GA4), market research, and conversion optimization\n"
+            "- Experience managing CRM workflows (HubSpot or Salesforce) and social media campaigns\n"
+            "- Strong copywriting and brand management skills"
+        ),
+        "candidates": [
+            {
+                "name": "Lina Adel",
+                "text": "Digital Marketing Specialist with 4 years in SEO, Google Ads (PPC), Content Strategy, and GA4 analytics. Managed HubSpot CRM campaigns, social media, and brand management."
+            },
+            {
+                "name": "Ziad Sami",
+                "text": "Social Media Coordinator with experience in content creation and market research. Limited SEO and no Google Analytics (GA4) or CRM experience."
+            },
+            {
+                "name": "Nikhil Sharma",
+                "text": "Java Backend Developer with Spring Boot and SQL. No digital marketing or SEO background."
+            }
+        ]
     }
 ]
 
@@ -818,24 +922,24 @@ def generate_smart_recruitment_reply(user_query: str, job_desc: str, candidates:
             )
 
     # 5. How to write CV sections (Experience, Projects, Skills)
-    if any(k in q_lower for k in ["خبرة", "خبرات", "مشاريع", "مشروع", "مهارات", "ملخص", "experience", "project", "projects", "skill", "summary"]):
+    if any(k in q_lower for k in ["خبرة", "خبرات", "مشاريع", "مشروع", "مهارات", "ملخص", "تعليم", "شهادات", "experience", "project", "projects", "skill", "summary", "education", "certification", "certifications"]):
         if is_ar:
             return (
                 "### كيفية كتابة وتنسيق أقسام السيرة الذاتية\n\n"
-                "1. **الملخص المهني**: 3 إلى 4 أسطر في البداية تلخص سنوات خبرتك وتخصصك التقني وأبرز قيمة تضيفها.\n"
-                "2. **قسم الخبرات**: ابدأ كل نقطة بفعل قيادي واضح واذكر النتيجة بالأرقام.\n"
-                "3. **قسم المشاريع**: اذكر اسم المشروع والمشكلة التي حلها والتقنيات المستخدمة ورابط المشروع.\n"
-                "4. **قسم المهارات**: قسّم المهارات إلى فئات واضحة (لغات البرمجة، أطر العمل، قواعد البيانات، السحابة).\n"
+                "1. **الملخص المهني**: 3 إلى 4 أسطر في البداية تلخص سنوات خبرتك وتخصصك المهني وأبرز قيمة تضيفها.\n"
+                "2. **قسم الخبرات**: ابدأ كل نقطة بفعل قيادي واضح واذكر النتيجة بالأرقام (لجميع التخصصات: هندسة، طب، مالية، تقنية، تسويق، إلخ).\n"
+                "3. **قسم المشاريع أو الإنجازات**: اذكر اسم المشروع أو الحالة العملية والمشكلة التي عالجتها والأدوات المستخدمة والنتيجة.\n"
+                "4. **قسم المهارات**: قسّم المهارات إلى فئات واضحة (المهارات التخصصية، البرامج والأدوات، الشهادات المهنية، اللغات).\n"
                 "5. **تجنب النفي**: تجنب عبارات مثل 'لا أملك خبرة في...' لأن محركات الفرز تخصم من التقييم.\n\n"
                 "*أرسل أي قسم من سيرتك الذاتية هنا لمراجعته وإعادة صياغته.*"
             )
         else:
             return (
                 "### Best Practices for Key CV Sections\n\n"
-                "1. **Professional Summary**: Write 3 to 4 concise sentences covering specialty, experience level, and core output.\n"
-                "2. **Work Experience**: Start each bullet with an action verb and include measurable outcomes.\n"
-                "3. **Projects**: State the problem solved, the technical stack used, and repository or live links.\n"
-                "4. **Skills**: Group tools by domain (Languages, Frameworks, Cloud, Databases) for fast scanning.\n"
+                "1. **Professional Summary**: Write 3 to 4 concise sentences covering your major/specialty, experience level, and core impact.\n"
+                "2. **Work Experience**: Start each bullet with an action verb and include measurable outcomes (applicable to any field: Engineering, Healthcare, Finance, Tech, Marketing, Law, etc.).\n"
+                "3. **Projects / Portfolio / Case Studies**: State the challenge addressed, tools or methodologies applied, and measurable results.\n"
+                "4. **Skills**: Group competencies by category (Domain Skills, Software & Tools, Certifications, Languages) for fast scanning.\n"
                 "5. **Avoid Negative Phrasing**: Omit disclaimers such as 'no experience with' because screening engines penalize negated terms.\n\n"
                 "*Paste any resume section here to review and refine it.*"
             )
@@ -848,42 +952,42 @@ def generate_smart_recruitment_reply(user_query: str, job_desc: str, candidates:
             top_score = top.get("score_percent", "N/A")
             top_matched = top.get("matched_keywords", [])
             top_missing = top.get("missing_keywords", [])
-            missing_str = ", ".join(top_missing[:3]) if top_missing else "advanced architectural system design"
+            missing_str = ", ".join(top_missing[:3]) if top_missing else "advanced domain problem-solving"
 
             if is_ar:
                 return (
-                    f"### أسئلة المقابلة التقنية للمرشح المتصدر: **{top_name}** ({top_score})\n\n"
-                    f"1. **التحقق من المهارات الأساسية**: في مشاريعك السابقة، كيف وظفت مهاراتك في ({', '.join(top_matched[:2]) or 'تخصصك'}) لحل مشكلات التوسع والأداء؟\n"
-                    f"2. **اختبار النواقص ({missing_str})**: لاحظنا عدم ذكر خبرة كافية في ({missing_str})، هل تعاملت مع بدائل مماثلة؟\n"
-                    f"3. **البنية المعمارية والموثوقية**: اشرح كيف تتعامل مع معالجة الأخطاء والمراقبة والاختبار الآلي لضمان استقرار الأنظمة.\n"
-                    f"4. **العمل الجماعي**: كيف تترجم متطلبات العمل إلى حلول تقنية قابلة للتطبيق؟"
+                    f"### أسئلة المقابلة المخصصة للمرشح المتصدر: **{top_name}** ({top_score})\n\n"
+                    f"1. **التحقق من المهارات الأساسية**: في خبراتك السابقة، كيف وظفت مهاراتك في ({', '.join(top_matched[:2]) or 'تخصصك'}) لتحقيق نتائج ملموسة؟\n"
+                    f"2. **اختبار النواقص ({missing_str})**: لاحظنا عدم ذكر خبرة كافية في ({missing_str})، هل تعاملت مع بدائل أو معايير مماثلة؟\n"
+                    f"3. **الجودة وحل المشكلات**: اشرح موقفاً واجهت فيه تحدياً عملياً حرجاً في مجال عملك وكيف تعاملت معه.\n"
+                    f"4. **العمل الجماعي والتواصل**: كيف تنسق مع الفرق الأخرى وتترجم متطلبات العمل إلى نتائج عملية؟"
                 )
             else:
                 return (
-                    f"### Targeted Technical Interview Questions for **{top_name}** ({top_score} Match)\n\n"
-                    f"1. **Core Competency Validation**: In your previous projects, how did you apply {', '.join(top_matched[:2]) or 'your core skills'} to resolve scalability bottlenecks?\n"
-                    f"2. **Gap Assessment ({missing_str})**: We noted limited explicit experience in {missing_str}. Have you worked with comparable alternatives?\n"
-                    f"3. **Architecture and Reliability**: How do you handle error recovery, monitoring, and automated testing in production?\n"
-                    f"4. **Cross-Functional Execution**: How do you translate stakeholder requirements into resilient technical deliverables?"
+                    f"### Targeted Interview Questions for **{top_name}** ({top_score} Match)\n\n"
+                    f"1. **Core Competency Validation**: In your previous roles, how did you apply {', '.join(top_matched[:2]) or 'your core skills'} to deliver measurable impact?\n"
+                    f"2. **Gap Assessment ({missing_str})**: We noted limited explicit experience in {missing_str}. Have you worked with comparable tools or methodologies?\n"
+                    f"3. **Problem Solving & Quality**: Describe a critical operational or domain challenge you resolved and how you prevented recurrence.\n"
+                    f"4. **Cross-Functional Collaboration**: How do you align with stakeholders from different departments to meet deadlines?"
                 )
         else:
             if is_ar:
                 return (
-                    "### أهم أسئلة المقابلات التقنية لمهندسي البرمجيات والبيانات\n\n"
-                    "1. **تصميم الأنظمة**: كيف تبني بنية تحتية قابلة للتوسع وتتعامل مع تدفق البيانات العالي دون توقف؟\n"
-                    "2. **تحسين الأداء**: ما استراتيجياتك لتحسين استعلامات SQL ومعالجة اختناقات الذاكرة؟\n"
-                    "3. **إدارة الأخطاء والموثوقية**: كيف تضمن سلامة البيانات أثناء انقطاع الاتصال أو فشل أحد الخدمات؟\n"
-                    "4. **الحوسبة السحابية وDevOps**: كيف تنشر وتؤمن الحاويات وتفعل خطوط التكامل والنشر المستمر؟\n\n"
-                    "*اختر وظيفة ومرشحين من الشاشة الرئيسية لتوليد أسئلة مخصصة لكل مرشح.*"
+                    "### أهم أسئلة المقابلات الاحترافية لمختلف التخصصات\n\n"
+                    "1. **الكفاءة التخصصية**: ما أبرز مشروع أو إنجاز عملي طبقت فيه مهاراتك الأساسية وحققت نتائج قابلة للقياس؟\n"
+                    "2. **إدارة الأزمات والجودة**: كيف تتعامل مع الأخطاء الحرجة أو ضغط العمل مع الحفاظ على معايير الجودة والسلامة؟\n"
+                    "3. **التطوير المستمر**: ما أحدث الأدوات أو المعايير في تخصصك التي تعلمتها مؤخراً؟\n"
+                    "4. **التواصل والعمل الجماعي**: كيف تشرح قراراتك المهنية لأشخاص من خارج تخصصك؟\n\n"
+                    "*اختر وظيفة ومرشحين من الشاشة الرئيسية لتوليد أسئلة مخصصة لكل مرشح وتخصص.*"
                 )
             else:
                 return (
-                    "### Technical Interview Questions for Engineering Candidates\n\n"
-                    "1. **System Scalability**: How do you design distributed pipelines to handle throughput spikes with low latency?\n"
-                    "2. **Performance Optimization**: What strategies do you use to optimize slow database queries and resolve bottlenecks?\n"
-                    "3. **Fault Tolerance**: How do you maintain data consistency during service outages and network partitions?\n"
-                    "4. **Cloud and CI/CD**: How do you manage containerized workloads and automate deployment verification?\n\n"
-                    "*Select a job preset or screen candidates to generate candidate-specific questions automatically.*"
+                    "### Professional Interview Questions Across Majors\n\n"
+                    "1. **Core Domain Competency**: Walk us through a major project or case where your core skills produced measurable results.\n"
+                    "2. **Quality & Risk Management**: How do you handle high-pressure situations or critical errors while maintaining quality and compliance?\n"
+                    "3. **Continuous Learning**: Which recent tools, standards, or methodologies in your major have you adopted?\n"
+                    "4. **Stakeholder Communication**: How do you explain complex domain decisions to non-specialist colleagues or clients?\n\n"
+                    "*Select a job preset or screen candidates to generate candidate- and major-specific questions automatically.*"
                 )
 
     # 7. Comparison Intent
@@ -926,26 +1030,79 @@ def generate_smart_recruitment_reply(user_query: str, job_desc: str, candidates:
         elif candidates:
             return f"يوجد مرشح واحد حالياً في القائمة ({candidates[0].get('name', 'المرشح الأول')}). أضف مرشحين آخرين لإجراء مقارنة تفصيلية."
 
-    # 8. Friendly Greeting / General Overview
+    # 8. Supported Majors / Fields Inquiry
+    if any(k in q_lower for k in ["major", "majors", "field", "fields", "specialty", "specialties", "discipline", "تخصص", "تخصصات", "مجال", "مجالات"]):
+        if is_ar:
+            return (
+                "### التخصصات والمجالات المدعومة في النظام\n\n"
+                "النظام يدعم فرز السير الذاتية، وبناء السيرة الذاتية، وأسئلة المقابلات لمختلف التخصصات وليس علوم الحاسب فقط:\n\n"
+                "- **علوم الحاسب وتقنية المعلومات**: هندسة البيانات، الذكاء الاصطناعي، تطوير الويب، الشبكات والأمن السيبراني.\n"
+                "- **الهندسة**: الهندسة المدنية، المعمارية، الميكانيكية، الكهربائية، والصناعية (AutoCAD, Revit, SAP2000, PLC).\n"
+                "- **الطب والرعاية الصحية**: التمريض، الطب البشري، الصيدلة، وإدارة المستشفيات (EHR, BLS, ACLS, Patient Care).\n"
+                "- **إدارة الأعمال والمالية**: المحاسبة، التحليل المالي، الموارد البشرية، وإدارة المشاريع (IFRS, CFA, Excel, PMP).\n"
+                "- **التسويق والمبيعات**: التسويق الرقمي، SEO، إدارة العلامات التجارية، وCRM.\n"
+                "- **القانون والتعليم والتصميم**: العقود والامتثال، تطوير المناهج، والتصميم الجرافيكي وUI/UX.\n\n"
+                "*اختر أحد النماذج الجاهزة أو اكتب وصف الوظيفة لأي تخصص في الخطوة 1.*"
+            )
+        else:
+            return (
+                "### Supported Majors & Career Fields\n\n"
+                "The platform supports CV screening, resume building, and interview generation across many majors — not just Computer Science:\n\n"
+                "- **Computer Science & IT**: Data Engineering, Machine Learning, Web/Software Development, Cloud & DevOps.\n"
+                "- **Engineering & Architecture**: Civil, Structural, Mechanical, Electrical, Industrial (AutoCAD, Revit, SAP2000, Six Sigma).\n"
+                "- **Medicine & Healthcare**: Nursing, Medicine, Pharmacy, Clinical Care (Patient Care, EHR/EMR, BLS, ACLS).\n"
+                "- **Business, Finance & HR**: Accounting, Financial Analysis, Project Management, Talent Acquisition (IFRS, CFA, Excel, PMP).\n"
+                "- **Marketing & Sales**: Digital Marketing, SEO/SEM, Google Analytics, CRM.\n"
+                "- **Law, Education & Design**: Legal Research, Compliance, Curriculum Development, Graphic & UI/UX Design.\n\n"
+                "*Choose a preset or enter any major's job description in Step 1.*"
+            )
+
+    # 9. Friendly Greeting / Help Overview (only for actual greetings or help requests)
+    greeting_pattern = r"^(?:hi|hello|hey|help|good\s*(?:morning|afternoon|evening)|what\s+can\s+you\s+do|who\s+are\s+you|مرحبا|مرحباً|اهلا|أهلا|أهلاً|السلام\s+عليكم|هاي|مساعدة|ماذا\s+تفعل|كيف\s+تساعدني)[\s!?.،؟]*$"
+    if re.match(greeting_pattern, q_lower):
+        if is_ar:
+            return (
+                "### المساعد الذكي لمراجعة السير الذاتية والتوظيف\n\n"
+                "يمكنني مساعدتك في الجوانب التالية لجميع التخصصات:\n\n"
+                "- **تحليل النواقص والمطلوب**: أرفق أي سيرة ذاتية لتحديد المهارات الناقصة وهيكل السيرة وما هو مطلوب للتأهل.\n"
+                "- **إرشادات ATS وتنسيق الأقسام**: اسأل عن كتابة الخبرات والمشاريع والمهارات والملخص المهني.\n"
+                "- **الاستماع الصوتي**: اضغط على أيقونة السماعة بجانب أي رد للاستماع إليه.\n"
+                "- **أسئلة المقابلات والمقارنات**: قارن بين المرشحين وولد أسئلة مقابلة مخصصة.\n\n"
+                "*أرفق سيرة ذاتية عبر زر الإرفاق أو اكتب سؤالك للمتابعة.*"
+            )
+        else:
+            return (
+                "### AI Recruiter and Resume Consultant\n\n"
+                "I can assist with CV analysis, candidate screening, and interview prep across all majors:\n\n"
+                "- **Gap and Requirements Analysis**: Attach a CV to identify missing skills and structural gaps.\n"
+                "- **ATS Formatting**: Ask how to structure work experience, projects, summary, and skills.\n"
+                "- **Voice Readout**: Use the speaker icon on any response to hear it aloud.\n"
+                "- **Interview Questions and Comparison**: Generate targeted interview questions and candidate comparisons.\n\n"
+                "*Attach a CV using the attachment button or type your question.*"
+            )
+
+    # 10. Unknown Question -> Explicitly state it is not in the database
     if is_ar:
         return (
-            "### المساعد الذكي لمراجعة السير الذاتية والتوظيف\n\n"
-            "يمكنني مساعدتك في الجوانب التالية:\n\n"
-            "- **تحليل النواقص والمطلوب**: أرفق أي سيرة ذاتية لتحديد المهارات الناقصة وهيكل السيرة وما هو مطلوب للتأهل.\n"
-            "- **إرشادات ATS وتنسيق الأقسام**: اسأل عن كتابة الخبرات والمشاريع والمهارات والملخص المهني.\n"
-            "- **الاستماع الصوتي**: اضغط على أيقونة السماعة بجانب أي رد للاستماع إليه.\n"
-            "- **أسئلة المقابلات والمقارنات**: قارن بين المرشحين وولد أسئلة مقابلة تقنية مخصصة.\n\n"
-            "*أرفق سيرة ذاتية عبر زر الإرفاق أو اكتب سؤالك للمتابعة.*"
+            "### هذا السؤال غير موجود في قاعدة البيانات\n\n"
+            "عذراً، **هذا السؤال غير موجود في قاعدة البيانات** الحالية أو يقع خارج نطاق استشارات التوظيف وفحص السير الذاتية.\n\n"
+            "**يمكنك طرح أسئلة ضمن الموضوعات المتوفرة في قاعدة البيانات:**\n"
+            "- **فحص السيرة الذاتية والنواقص**: أرفق أو الصق السيرة الذاتية لتحديد المهارات الناقصة.\n"
+            "- **تقييم ومقارنة المرشحين**: اسأل عن مرشح بالاسم أو اطلب مقارنة بين أفضل مرشحين.\n"
+            "- **أسئلة المقابلات**: اطلب توليد أسئلة مقابلة مخصصة.\n"
+            "- **إرشادات ATS وكتابة السيرة**: اسأل عن اجتياز ATS أو كتابة الخبرات والمهارات.\n"
+            "- **التخصصات المدعومة**: اسأل عن التخصصات المتاحة في النظام."
         )
     else:
         return (
-            "### AI Recruiter and Resume Consultant\n\n"
-            "I can assist with CV analysis, candidate screening, and interview prep:\n\n"
-            "- **Gap and Requirements Analysis**: Attach a CV to identify missing skills and structural gaps.\n"
-            "- **ATS Formatting**: Ask how to structure work experience, projects, summary, and skills.\n"
-            "- **Voice Readout**: Use the speaker icon on any response to hear it aloud.\n"
-            "- **Interview Questions and Comparison**: Generate targeted interview questions and candidate comparisons.\n\n"
-            "*Attach a CV using the attachment button or type your question.*"
+            "### Question Not Found in Database\n\n"
+            "Sorry, **this question is not in the database** or falls outside the recruitment and CV screening knowledge base.\n\n"
+            "**Topics available in the database:**\n"
+            "- **CV Gap & Requirements Audit**: Attach or paste a CV to check missing skills and ATS readiness.\n"
+            "- **Candidate Insights & Comparison**: Ask about a candidate by name or compare the top 2 candidates.\n"
+            "- **Interview Questions**: Request tailored interview questions for any major or role.\n"
+            "- **ATS & CV Writing Tips**: Ask about ATS optimization, summary, experience, skills, or projects.\n"
+            "- **Supported Majors**: Ask about supported majors across Engineering, Healthcare, Finance, CS, Marketing, Law, Education, and Design."
         )
 
 
@@ -1139,7 +1296,8 @@ def ollama_chat():
             "STRICT ANTI-HALLUCINATION & FACTUAL ACCURACY RULES (CRITICAL):\n"
             "1. Grounding Rule: Base your assessment EXCLUSIVELY on the verified ground truth facts and resume text provided above. Never assume, fabricate, or extrapolate unstated skills, tools, degrees, previous employers, or certifications.\n"
             "2. Negative Constraint: If a skill or qualification is not explicitly present in the text, you MUST declare it as MISSING. Never infer familiarity (e.g. knowing Python does NOT imply knowing PySpark unless explicitly written).\n"
-            "3. If asked about information not found in the context, explicitly state that it is not present in the document rather than guessing.\n\n"
+            "3. If asked about information not found in the context, explicitly state that it is not present in the document rather than guessing.\n"
+            "4. Database Scope Rule: If the user asks a general knowledge or out-of-domain question that is NOT related to recruitment, CVs, job screening, interviews, or career majors and is not in the provided context, explicitly respond: 'This question is not in the database.' (or 'هذا السؤال غير موجود في قاعدة البيانات.' in Arabic).\n\n"
             "Output Guidelines:\n"
             "- When analyzing any CV or candidate, provide a clear 3-part structured breakdown:\n"
             "  1. Matched vs. Missing Job Competencies (strictly citing verified skills).\n"
@@ -1189,11 +1347,13 @@ def ollama_chat():
 
         # Intelligent Fallback Recruitment Analyst Engine
         fallback_reply = generate_smart_recruitment_reply(user_message, job_desc, candidates_ranked, cv_text=cv_text)
+        not_in_db = ("not in the database" in fallback_reply.lower()) or ("غير موجود في قاعدة البيانات" in fallback_reply)
         return jsonify({
             "success": True,
             "reply": fallback_reply,
+            "in_database": not not_in_db,
             "model": f"{model} (Rule-Based Fallback)",
-            "source": "fallback"
+            "source": "not_in_database" if not_in_db else "fallback"
         })
 
     except Exception as e:
