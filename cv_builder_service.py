@@ -48,7 +48,7 @@ def detect_major_domain(target_role: str = "", skills: List[str] = None, educati
         return "finance"
     if any(k in combined for k in ["civil", "structural", "mechanical", "electrical", "autocad", "revit", "sap2000", "etabs", "construction", "site supervision", "hvac", "plc", "مدني", "إنشائي", "ميكانيك", "كهرباء", "معماري", "أوتوكاد"]):
         return "engineering"
-    if any(k in combined for k in ["marketing", "seo", "sem", "ppc", "google ads", "ga4", "brand", "social media", "sales", "crm", "تسويق", "مبيعات", "علامة تجارية"]):
+    if any(k in combined for k in ["marketing", "marketer", "marketeer", "seo", "sem", "ppc", "google ads", "ga4", "brand", "social media", "sales", "crm", "advertising", "copywriter", "تسويق", "مسوق", "مبيعات", "علامة تجارية"]):
         return "marketing"
     if any(k in combined for k in ["lawyer", "legal", "attorney", "paralegal", "contract drafting", "compliance", "law", "قانون", "محامي", "عقود", "امتثال"]):
         return "law"
@@ -405,17 +405,26 @@ def generate_cv_from_scratch(data: Dict[str, Any]) -> Dict[str, Any]:
     lang = (data.get("language") or "en").lower()
     is_ar = lang.startswith("ar")
 
-    # If job description provided, dynamically extract competencies to merge with user skills
+    # Determine major/domain from explicit major, or detect from target_role + skills + education
     skills_input = clean_skill_list(data.get("skills", []))
-    if target_job:
-        job_comps = extract_competencies(target_job)
-        for comp in job_comps:
-            if comp not in skills_input and len(comp) > 1:
-                skills_input.append(comp)
-
     explicit_major = (data.get("major") or "").strip().lower()
     valid_domains = {"tech", "engineering", "healthcare", "finance", "marketing", "law", "education", "design"}
-    domain = explicit_major if explicit_major in valid_domains else detect_major_domain(target_role, skills_input, data.get("education") or "", target_job)
+    detected_from_role = detect_major_domain(target_role, skills_input, data.get("education") or "", "")
+
+    if explicit_major in valid_domains and not (explicit_major == "tech" and detected_from_role != "tech"):
+        domain = explicit_major
+    else:
+        domain = detected_from_role if detected_from_role != "tech" or not target_job else detect_major_domain(target_role, skills_input, data.get("education") or "", target_job)
+
+    # Only merge competencies from target_job if it matches the candidate's domain
+    if target_job:
+        job_domain = detect_major_domain("", [], "", target_job)
+        if job_domain == domain:
+            filler_words = {"experienced", "experience", "requirements", "required", "design", "build", "maintain", "scalable", "strong", "proficient", "seeking", "ability", "knowledge", "using", "working", "years"}
+            job_comps = extract_competencies(target_job)
+            for comp in job_comps:
+                if comp.lower() not in filler_words and comp not in skills_input and len(comp) > 1:
+                    skills_input.append(comp)
 
     default_education_by_domain = {
         "healthcare": "B.Sc. in Nursing / Medical Sciences - State University",
@@ -427,7 +436,12 @@ def generate_cv_from_scratch(data: Dict[str, Any]) -> Dict[str, Any]:
         "design": "B.F.A. in Graphic & Interactive Design - State University",
         "tech": "B.Sc. in Computer Science - State University"
     }
-    education = (data.get("education") or default_education_by_domain.get(domain, default_education_by_domain["tech"])).strip()
+    # If user didn't provide custom education and current value is the generic CS default for a non-tech major, use domain default
+    raw_edu = (data.get("education") or "").strip()
+    if not raw_edu or (domain != "tech" and "computer science" in raw_edu.lower() and not any(k in (target_role or "").lower() for k in ["software", "data", "developer", "ml", "ai"])):
+        education = default_education_by_domain.get(domain, default_education_by_domain["tech"])
+    else:
+        education = raw_edu
 
     default_skills_by_domain = {
         "healthcare": ["Patient Care", "EHR / EMR", "Triage", "BLS", "ACLS", "Infection Control", "Clinical Documentation"],

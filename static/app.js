@@ -2530,7 +2530,8 @@ const BUILDER_MAJOR_DEFAULTS = {
 function onBuilderMajorChange() {
   const majorSelect = document.getElementById('builderMajor');
   if (!majorSelect) return;
-  const major = majorSelect.value || 'tech';
+  const major = majorSelect.value || 'auto';
+  if (major === 'auto') return;
   const preset = BUILDER_MAJOR_DEFAULTS[major] || BUILDER_MAJOR_DEFAULTS.tech;
   const langSelect = document.getElementById('builderLangSelect');
   const isAr = (langSelect && langSelect.value === 'ar') || getUiLang() === 'ar';
@@ -2724,13 +2725,13 @@ function renderCvPaperPreview(sec, lang) {
     <div class="cv-paper-section-title">${isAr ? 'الملخص المهني' : 'Professional Summary'}</div>
     <div class="cv-paper-summary">${escapeHtml(sec.summary)}</div>
 
-    <div class="cv-paper-section-title">${isAr ? 'المهارات التقنية الأساسية' : 'Core Technical Skills'}</div>
+    <div class="cv-paper-section-title">${isAr ? 'المهارات والكفاءات الأساسية' : 'Core Skills &amp; Competencies'}</div>
     <div class="cv-paper-skills-wrap">${skillsHtml}</div>
 
     <div class="cv-paper-section-title">${isAr ? 'الخبرات المهنية' : 'Professional Work Experience'}</div>
     <div>${expHtml}</div>
 
-    <div class="cv-paper-section-title">${isAr ? 'المشاريع الهندسية والعملية' : 'Engineering Projects'}</div>
+    <div class="cv-paper-section-title">${isAr ? 'المشاريع والإنجازات العملية' : 'Key Projects &amp; Achievements'}</div>
     <div>${prjHtml}</div>
 
     <div class="cv-paper-section-title">${isAr ? 'التعليم والمؤهلات' : 'Education & Credentials'}</div>

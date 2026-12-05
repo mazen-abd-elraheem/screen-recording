@@ -603,5 +603,27 @@ class TestUnknownQuestionAndMultiMajor:
         assert "Patient Care" in data["raw_text"]
         assert "Nursing" in data["raw_text"]
 
+    def test_api_cv_generate_marketeer_ignores_unrelated_step1_job(self):
+        from app import app
+        client = app.test_client()
+        res = client.post("/api/cv/generate", json={
+            "full_name": "Mazen Abd Elraheem",
+            "major": "auto",
+            "target_role": "Marketeer",
+            "skills": "",
+            "education": "B.Sc. in Computer Science & Information Systems - Cairo University",
+            "target_job": "Data Engineer with Python, SQL, Apache Spark, Airflow, Kafka",
+            "language": "en"
+        })
+        assert res.status_code == 200
+        data = res.get_json()
+        assert data["success"] is True
+        raw = data["raw_text"]
+        assert "Marketeer" in raw
+        assert "SEO" in raw or "Google Ads" in raw
+        assert "Apache Spark" not in raw
+        assert "Marketing" in raw
+
+
 
 
